@@ -8,5 +8,5 @@ C="gcc -std=gnu11 -fno-short-enums -fwrapv -O2 -w $opts -I$W/src -I$E/examples/h
 for f in $W/src/*.c test/hostviews.c; do $C -c $f -o $W/$(basename $f .c).o & done
 $C -DI_FinishUpdate=headless_finish -c $E/tests/headless/headless.c -o $W/headless.o & wait
 gcc $W/*.o -o ~/sadoom/host54/views; rm -r "$W"
-for n in 1 2 3; do ~/sadoom/host54/views ../build/femto.wad ../StDoom/build/host/demo$n.lmp 2> $O/demo$n.views > /dev/null & done; wait
+for n in 1 2 3; do ~/sadoom/host54/views ../build/femto.wad ../st018doom/build/host/demo$n.lmp 2> $O/demo$n.views > /dev/null & done; wait
 wc -l $O/*.views

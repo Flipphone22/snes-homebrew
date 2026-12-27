@@ -1,7 +1,7 @@
 # sa1doom (SaDoom-108)
 
 Doom (shareware) for the SNES with the SA-1, from [femto-doom](https://github.com/embedded-doom/femto-doom), with a view of 108 x 144
-pixels. It follows on from SaDoom, an earlier version with 80 x 58, and StDoom, the same for the ST018; neither is in this repository yet. It is drawn in low detail: 54 columns, each two pixels wide. The ROM is `build/v108-game/sadoom.sfc`: 4 MB, 128 KB BW-RAM;
+pixels. It follows on from SaDoom, an earlier version with 80 x 58 that is not here, and [st018doom](../st018doom), the same for the ST018. It is drawn in low detail: 54 columns, each two pixels wide. The ROM is `build/v108-game/sadoom.sfc`: 4 MB, 128 KB BW-RAM;
 the last one with all 108 columns was x136. Y or X fires, A or B uses and confirms, L and R strafe, Select is the map, Start the menu.
 
 Only sources are here: no ROM and no game data.
@@ -33,10 +33,10 @@ This does not build from this repository alone. In WSL: `TOOLS=... SDK=... FEMTO
 
 - `TOOLS`, `SDK`: a modified llvm-mos for the 65816, which is not public
 - `FEMTO`: femto-doom, commit 08fb7e7, by default `../ext/femto-doom`
-- `GEN`: what StDoom's tools make of the shareware WAD (`assets.h`, `assets.bin`, `femto_ids.wad`), by default `../StDoom/build/gen`
+- `GEN`: what building [st018doom](../st018doom) makes of the shareware WAD, by default `../st018doom/build/gen`
 - `CC65`: cc65 for Windows, by default `../tools/cc65`
 
-Some tests also need StDoom's test files and a changed Mesen. Use `-Os`; `-O2` does not fit the code banks.
+Some tests also need st018doom's test files and its changes to MesenCE. Use `-Os`; `-O2` does not fit the code banks.
 
 - `engine/`, `sa1/`, `snes/` and `tools/mkrom.py` are edited by hand. `tools/mkengine.py check` rebuilds `engine/` from femto-doom's
   files and `tools/engine.patch` and compares; `save` after an edit. The scripts that made SaDoom's are not used here.

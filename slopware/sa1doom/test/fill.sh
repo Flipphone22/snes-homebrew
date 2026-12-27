@@ -12,4 +12,4 @@ open(sys.argv[2],'wb').write(d)
 P
  cp $h/Saves/sadoom.srm $h/start.srm
  timeout 200 ~/mesen-st018/bin/st018run build/$R/sadoom.sfc -home $h -out $h/out -trace -frames $F > $h/out.txt 2>&1
- echo "$f: $(python3 test/cmpviews.py $h/out/log.txt build/host/$D.views) $(python3 ../StDoom/test/compare.py ../StDoom/build/host/$D.trace $h/out/trace.txt | tail -1 | cut -c1-60)" ) & done; wait
+ echo "$f: $(python3 test/cmpviews.py $h/out/log.txt build/host/$D.views) $(python3 ../st018doom/test/compare.py ../st018doom/build/host/$D.trace $h/out/trace.txt | tail -1 | cut -c1-60)" ) & done; wait

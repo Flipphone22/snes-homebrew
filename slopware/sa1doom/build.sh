@@ -3,7 +3,7 @@
 # TOOLS: the compiler's binaries, SDK: its SDK prefix. FEMTO, GEN, CC65: femto-doom, StDoom's generated files, cc65 (README.md)
 cd "$(dirname "$0")" || exit 1
 for a in "$@"; do export "${a?}"; done
-FEMTO=${FEMTO:-../ext/femto-doom}; GEN=${GEN:-../StDoom/build/gen}; CC65=${CC65:-../tools/cc65}
+FEMTO=${FEMTO:-../ext/femto-doom}; GEN=${GEN:-../st018doom/build/gen}; CC65=${CC65:-../tools/cc65}
 TOOLS=${TOOLS:-$HOME/v329-sa1}; SDK=${SDK:-$HOME/mos-v329/sdk-prefix}
 name=v108-${TEST:-${DEMO:-game}}${NODRAW:+-nodraw}${WARP:+-warp$WARP}$TAG; W=$HOME/sadoom/$name; OUT=${OUT:-build/$name}
 mkdir -p "$W/src" "$OUT"

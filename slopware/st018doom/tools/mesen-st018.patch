@@ -1,0 +1,816 @@
+diff --git a/Core/SNES/BaseCartridge.cpp b/Core/SNES/BaseCartridge.cpp
+index 9362bbc..149f0bf 100644
+--- a/Core/SNES/BaseCartridge.cpp
++++ b/Core/SNES/BaseCartridge.cpp
+@@ -522,6 +522,12 @@ void BaseCartridge::LoadEmbeddedFirmware()
+ 			firmwareSize = 0xD000;
+ 		}
+ 
++		_embeddedFirmware.resize(firmwareSize);
++		memcpy(_embeddedFirmware.data(), _prgRom + (_prgRomSize - firmwareSize), firmwareSize);
++		_prgRomSize -= firmwareSize;
++	} else if(_coprocessorType == CoprocessorType::ST018 && (_prgRomSize & 0x3FFFF) == 0x28000) {
++		//Homebrew: 128 KB program ROM and 32 KB data ROM after the cartridge's own (a multiple of 256 KB)
++		uint32_t firmwareSize = 0x28000;
+ 		_embeddedFirmware.resize(firmwareSize);
+ 		memcpy(_embeddedFirmware.data(), _prgRom + (_prgRomSize - firmwareSize), firmwareSize);
+ 		_prgRomSize -= firmwareSize;
+@@ -562,7 +568,7 @@ void BaseCartridge::InitCoprocessor()
+ 		_cx4 = dynamic_cast<Cx4*>(_coprocessor.get());
+ 		_needCoprocSync = true;
+ 	} else if(_coprocessorType == CoprocessorType::ST018) {
+-		_coprocessor.reset(new St018(_console));
++		_coprocessor.reset(new St018(_console, _embeddedFirmware));
+ 		_st018 = dynamic_cast<St018*>(_coprocessor.get());
+ 	} else if(_coprocessorType == CoprocessorType::OBC1 && _saveRamSize > 0) {
+ 		_coprocessor.reset(new Obc1(_console, _saveRam, _saveRamSize));
+diff --git a/Core/SNES/Coprocessors/SA1/Sa1.cpp b/Core/SNES/Coprocessors/SA1/Sa1.cpp
+index e22f582..285a259 100644
+--- a/Core/SNES/Coprocessors/SA1/Sa1.cpp
++++ b/Core/SNES/Coprocessors/SA1/Sa1.cpp
+@@ -1,6 +1,7 @@
+ #include "pch.h"
+ #include "SNES/Coprocessors/SA1/Sa1.h"
+ #include "SNES/Coprocessors/SA1/Sa1Cpu.h"
++#include "SNES/Coprocessors/SA1/Sa1Profiler.h"
+ #include "SNES/Coprocessors/SA1/Sa1VectorHandler.h"
+ #include "SNES/Coprocessors/SA1/Sa1IRamHandler.h"
+ #include "SNES/Coprocessors/SA1/Sa1BwRamHandler.h"
+@@ -19,6 +20,8 @@
+ #include "Utilities/Serializer.h"
+ #include "Shared/MemoryOperationType.h"
+ 
++Sa1Profiler* Sa1::Profiler = nullptr;
++
+ Sa1::Sa1(SnesConsole* console)
+ {
+ 	_console = console;
+@@ -80,6 +83,13 @@ Sa1::~Sa1()
+ 
+ void Sa1::Sa1RegisterWrite(uint16_t addr, uint8_t value)
+ {
++	if(Profiler && addr >= 0x22F0 && addr <= 0x22FF) {
++		if(Profiler->OnDebug) {
++			Profiler->OnDebug(addr & 0x0F, value);
++		}
++		return;
++	}
++
+ 	switch(addr) {
+ 		case 0x2209:
+ 			//SCNT (SNES CPU Control)
+@@ -583,7 +593,25 @@ void Sa1::Run()
+ 		} else if(_state.DmaRunning) {
+ 			RunDma();
+ 		} else {
+-			_cpu->Exec();
++			if(Profiler) {
++				SnesCpuState& state = _cpu->GetState();
++				uint32_t pc = (state.K << 16) | state.PC;
++				uint64_t start = _cpu->GetCycleCount();
++				_cpu->Exec();
++				if(Profiler->Measure) {
++					Profiler->Cycles[pc] += _cpu->GetCycleCount() - start;
++					Profiler->Execs[pc]++;
++				}
++				uint16_t soft = _iRam[Profiler->StackBank0Pointer] | (_iRam[Profiler->StackBank0Pointer + 1] << 8);
++				if(state.SP < 0x800 && state.SP >= 0x200) {
++					Profiler->LowestStack = std::min(Profiler->LowestStack, state.SP);
++				}
++				if(soft >= 0x6000 && soft < 0x8000) {
++					Profiler->LowestSoftwareStack = std::min(Profiler->LowestSoftwareStack, soft);
++				}
++			} else {
++				_cpu->Exec();
++			}
+ 		}
+ 	}
+ }
+diff --git a/Core/SNES/Coprocessors/SA1/Sa1.h b/Core/SNES/Coprocessors/SA1/Sa1.h
+index db7d247..84b38e0 100644
+--- a/Core/SNES/Coprocessors/SA1/Sa1.h
++++ b/Core/SNES/Coprocessors/SA1/Sa1.h
+@@ -16,6 +16,8 @@ enum class MemoryOperationType;
+ //TODO: Implement write protection flags
+ //TODO: Timers
+ 
++struct Sa1Profiler;
++
+ class Sa1 : public BaseCoprocessor
+ {
+ private:
+@@ -64,6 +66,8 @@ private:
+ 	void WriteBwRam(uint32_t addr, uint8_t value);
+ 
+ public:
++	static Sa1Profiler* Profiler; //development aid, see Sa1Profiler.h
++
+ 	Sa1(SnesConsole* console);
+ 	virtual ~Sa1();
+ 
+diff --git a/Core/SNES/Coprocessors/SA1/Sa1Profiler.h b/Core/SNES/Coprocessors/SA1/Sa1Profiler.h
+new file mode 100644
+index 0000000..7acae9f
+--- /dev/null
++++ b/Core/SNES/Coprocessors/SA1/Sa1Profiler.h
+@@ -0,0 +1,16 @@
++#pragma once
++#include "pch.h"
++#include <functional>
++
++//Development aid: what the SA-1 spends its cycles on, how deep its stacks get, and a debug port:
++//writes to $22F0-$22FF, which do nothing on the console. Off unless Sa1::Profiler is set.
++struct Sa1Profiler
++{
++	vector<uint64_t> Cycles = vector<uint64_t>(0x1000000);
++	vector<uint64_t> Execs = vector<uint64_t>(0x1000000);
++	std::function<void(uint8_t port, uint8_t value)> OnDebug;
++	uint8_t StackBank0Pointer = 0x40; //direct page address of the compiler's software stack pointer
++	uint16_t LowestStack = 0xFFFF;
++	uint16_t LowestSoftwareStack = 0xFFFF;
++	bool Measure = false;
++};
+diff --git a/Core/SNES/Coprocessors/ST018/St018.cpp b/Core/SNES/Coprocessors/ST018/St018.cpp
+index e3e03bc..20940f2 100644
+--- a/Core/SNES/Coprocessors/ST018/St018.cpp
++++ b/Core/SNES/Coprocessors/ST018/St018.cpp
+@@ -10,7 +10,9 @@
+ #include "Shared/FirmwareHelper.h"
+ #include "GBA/GbaCpu.h"
+ 
+-St018::St018(SnesConsole* console)
++St018Profiler* St018::Profiler = nullptr;
++
++St018::St018(SnesConsole* console, vector<uint8_t>& embeddedFirmware)
+ {
+ 	_emu = console->GetEmulator();
+ 	_console = console;
+@@ -28,8 +30,10 @@ St018::St018(SnesConsole* console)
+ 	_workRam = new uint8_t[St018::WorkRamSize];
+ 	_console->InitializeRam(_workRam, St018::WorkRamSize);
+ 
+-	vector<uint8_t> firmwareData;
+-	FirmwareHelper::LoadSt018Firmware(_emu, firmwareData);
++	vector<uint8_t> firmwareData = embeddedFirmware;
++	if(firmwareData.size() != 0x28000) {
++		FirmwareHelper::LoadSt018Firmware(_emu, firmwareData);
++	}
+ 	if(firmwareData.size() == 0x28000) {
+ 		memcpy(_prgRom, firmwareData.data(), St018::PrgRomSize);
+ 		memcpy(_dataRom, firmwareData.data() + St018::PrgRomSize, St018::DataRomSize);
+@@ -66,7 +70,29 @@ void St018::Run()
+ 	}
+ 
+ 	while(state.CycleCount < targetCycle) {
+-		_cpu->Exec();
++		if(Profiler) {
++			uint32_t word = state.Pipeline.Execute.Address / 4;
++			uint64_t start = state.CycleCount;
++			if(word * 4 == Profiler->WatchPc && !state.Pipeline.ReloadRequested) {
++				uint32_t caller = (state.R[14] / 4) % St018Profiler::PrgWords;
++				Profiler->Callers[caller]++;
++				Profiler->CallerArgs[caller] += state.R[2];
++			}
++			_cpu->Exec();
++			if(word < St018Profiler::PrgWords) {
++				Profiler->Cycles[word] += state.CycleCount - start;
++				Profiler->Execs[word]++;
++			}
++		} else {
++			_cpu->Exec();
++		}
++	}
++}
++
++void St018::CheckFault(bool fault, uint64_t St018Profiler::* counter)
++{
++	if(fault && Profiler) {
++		Profiler->Fault(Profiler->*counter, _cpu->GetState().Pipeline.Execute.Address, _memoryManager->GetMasterClock());
+ 	}
+ }
+ 
+@@ -81,6 +107,10 @@ uint8_t St018::Read(uint32_t addr)
+ 
+ 	switch(addr & 0xFF06) {
+ 		case 0x3800:
++			CheckFault(!_state.HasDataForSnes, &St018Profiler::SnesReadEmpty);
++			if(Profiler && Profiler->OnByteToSnes) {
++				Profiler->OnByteToSnes(_state.DataSnes, _memoryManager->GetMasterClock());
++			}
+ 			_state.HasDataForSnes = false;
+ 			return _state.DataSnes;
+ 
+@@ -119,6 +149,10 @@ void St018::Write(uint32_t addr, uint8_t value)
+ 
+ 	switch(addr & 0xFF06) {
+ 		case 0x3802:
++			CheckFault(_state.HasDataForArm, &St018Profiler::SnesOverwrote);
++			if(Profiler) {
++				Profiler->BytesToArm++;
++			}
+ 			_state.DataArm = value;
+ 			_state.HasDataForArm = true;
+ 			break;
+@@ -199,6 +233,7 @@ uint8_t St018::ReadCpuByte(uint32_t addr)
+ 		case 0x04:
+ 			switch(addr & 0x3F) {
+ 				case 0x10:
++					CheckFault(!_state.HasDataForArm, &St018Profiler::ArmReadEmpty);
+ 					_state.HasDataForArm = false;
+ 					return _state.DataArm;
+ 
+@@ -280,6 +315,10 @@ void St018::WriteCpuByte(uint32_t addr, uint8_t value)
+ 		case 0x04:
+ 			switch(addr & 0x3F) {
+ 				case 0x00:
++					CheckFault(_state.HasDataForSnes, &St018Profiler::ArmOverwrote);
++					if(Profiler) {
++						Profiler->BytesToSnes++;
++					}
+ 					_state.HasDataForSnes = true;
+ 					_state.DataSnes = value;
+ 					break;
+diff --git a/Core/SNES/Coprocessors/ST018/St018.h b/Core/SNES/Coprocessors/ST018/St018.h
+index 8bc186f..12e857f 100644
+--- a/Core/SNES/Coprocessors/ST018/St018.h
++++ b/Core/SNES/Coprocessors/ST018/St018.h
+@@ -4,6 +4,7 @@
+ #include "SNES/Coprocessors/ST018/ArmV3Types.h"
+ #include "SNES/Coprocessors/ST018/ArmV3Cpu.h"
+ #include "SNES/Coprocessors/BaseCoprocessor.h"
++#include "SNES/Coprocessors/ST018/St018Profiler.h"
+ 
+ class SnesConsole;
+ class Emulator;
+@@ -31,9 +32,12 @@ private:
+ 	__forceinline void WriteCpuByte(uint32_t addr, uint8_t value);
+ 
+ 	uint8_t GetStatus();
++	void CheckFault(bool fault, uint64_t St018Profiler::* counter);
+ 
+ public:
+-	St018(SnesConsole* console);
++	static St018Profiler* Profiler;
++
++	St018(SnesConsole* console, vector<uint8_t>& embeddedFirmware);
+ 	virtual ~St018();
+ 
+ 	void Reset() override;
+diff --git a/Core/SNES/Coprocessors/ST018/St018Profiler.h b/Core/SNES/Coprocessors/ST018/St018Profiler.h
+new file mode 100644
+index 0000000..da0a564
+--- /dev/null
++++ b/Core/SNES/Coprocessors/ST018/St018Profiler.h
+@@ -0,0 +1,38 @@
++#pragma once
++#include "pch.h"
++
++//Optional instrumentation for homebrew: set St018::Profiler before running to collect it.
++//Mailbox faults are bytes that got lost or were read twice because one side did not wait for the other.
++struct St018Profiler
++{
++	static constexpr uint32_t PrgWords = 0x20000 / 4;
++
++	uint64_t Cycles[PrgWords] = {}; //By address of the instruction
++	uint64_t Execs[PrgWords] = {};
++
++	uint32_t WatchPc = 0xFFFFFFFF; //Counts who calls the function here, by return address, with its third argument summed up
++	uint32_t Callers[PrgWords] = {};
++	uint64_t CallerArgs[PrgWords] = {};
++
++	uint64_t SnesReadEmpty = 0; //SNES read $3800 with nothing in it
++	uint64_t ArmOverwrote = 0; //ARM wrote before the SNES took the last byte
++	uint64_t ArmReadEmpty = 0;
++	uint64_t SnesOverwrote = 0;
++	uint32_t FirstFaultPc = 0; //ARM address when the first one happened
++	uint64_t FirstFaultClock = 0;
++
++	uint64_t BytesToSnes = 0;
++	uint64_t BytesToArm = 0;
++
++	//Every byte the SNES reads from $3800, with the master clock
++	void (*OnByteToSnes)(uint8_t value, uint64_t clock) = nullptr;
++
++	void Fault(uint64_t& counter, uint32_t armPc, uint64_t clock)
++	{
++		if(!(SnesReadEmpty | ArmOverwrote | ArmReadEmpty | SnesOverwrote)) {
++			FirstFaultPc = armPc;
++			FirstFaultClock = clock;
++		}
++		counter++;
++	}
++};
+diff --git a/St018Run/St018Run.cpp b/St018Run/St018Run.cpp
+new file mode 100644
+index 0000000..14836ec
+--- /dev/null
++++ b/St018Run/St018Run.cpp
+@@ -0,0 +1,493 @@
++//Headless runner for ST018 homebrew: screenshots, scripted input, an ARM cycle profile, mailbox
++//faults and, for programs speaking StDoom's protocol, what each command costs.
++#include "pch.h"
++#include <atomic>
++#include <map>
++#include "Shared/Emulator.h"
++#include "SNES/SnesConsole.h"
++#include "SNES/SnesPpu.h"
++#include "SNES/SnesCpu.h"
++#include "SNES/SnesDmaController.h"
++#include "Shared/EmuSettings.h"
++#include "Shared/Audio/SoundMixer.h"
++#include "Shared/KeyManager.h"
++#include "Shared/NotificationManager.h"
++#include "Shared/RenderedFrame.h"
++#include "Shared/Interfaces/IKeyManager.h"
++#include "Shared/Interfaces/INotificationListener.h"
++#include "SNES/Coprocessors/ST018/St018.h"
++#include "SNES/Coprocessors/SA1/Sa1.h"
++#include "SNES/Coprocessors/SA1/Sa1Profiler.h"
++#include "Utilities/FolderUtilities.h"
++#include "Utilities/PNGHelper.h"
++#include "Utilities/VirtualFile.h"
++
++struct Press { uint32_t From; uint32_t Key; uint32_t Frames; };
++
++static const char* ButtonNames[12] = { "a", "b", "x", "y", "l", "r", "up", "down", "left", "right", "start", "select" };
++static const char* CommandNames[] = { "nop", "fetch", "sys", "column", "flat", "fuzz", "view", "clear", "pixel", "patch",
++	"sprite", "screen", "restore", "palette", "frame", "sound", "song", "log", "fatal", "trap", "debug" };
++static const int CommandArgs[] = { 0, 4, 0, 7, 4, 7, 0, 0, 3, 3, 3, 1, 5, 1, 0, 3, 2, -1, -1, 0, -1 };
++static constexpr int CommandCount = 21;
++
++static vector<Press> _keys;
++static std::atomic<uint32_t> _frame{ 0 };
++static std::atomic<bool> _done{ false };
++static St018Profiler _prof;
++static string _out = ".";
++
++class ScriptedKeys : public IKeyManager
++{
++public:
++	void RefreshState() {}
++	void UpdateDevices() {}
++	bool IsMouseButtonPressed(MouseButton button) { return false; }
++	bool IsKeyPressed(uint16_t keyCode)
++	{
++		for(Press& p : _keys) {
++			if(p.Key == keyCode && _frame >= p.From && _frame < p.From + p.Frames) {
++				return true;
++			}
++		}
++		return false;
++	}
++	vector<uint16_t> GetPressedKeys() { return {}; }
++	string GetKeyName(uint16_t keyCode) { return ""; }
++	uint16_t GetKeyCode(string keyName) { return 0; }
++	bool SetKeyState(uint16_t scanCode, bool state) { return false; }
++	void ResetKeyState() {}
++	void SetDisabled(bool disabled) {}
++};
++
++//StDoom's commands, decoded from the bytes the SNES takes
++struct Decoder
++{
++	int Cmd = 0;
++	int Left = 0;
++	bool Length = false;
++	uint32_t FetchLength = 0;
++	vector<uint8_t> Args;
++	uint64_t Start = 0;
++	bool Measure = false;
++	uint64_t Calls[CommandCount] = {};
++	uint64_t Clocks[CommandCount] = {};
++	uint64_t Pixels = 0;
++	uint32_t Shown = 0;
++	std::map<int, uint64_t> Lengths;
++	std::map<uint32_t, uint64_t> Where;
++	FILE* Trace = nullptr;
++	FILE* Fetches = nullptr;
++	FILE* Log = nullptr;
++	uint64_t Records = 0;
++
++	void Finish()
++	{
++		switch(Cmd) {
++			case 1:
++				if(FetchLength) {
++					uint32_t offset = ((Args[0] << 16 | Args[1] << 8 | Args[2]) - 0xC10000 + 36 - FetchLength) & 0xFFFFFF;
++					Args = { (uint8_t)offset, (uint8_t)(offset >> 8), (uint8_t)(offset >> 16), (uint8_t)FetchLength };
++				}
++				if(Measure) {
++					Lengths[Args[3]]++;
++					Where[Args[0] | Args[1] << 8 | Args[2] << 16]++;
++				}
++				if(Fetches) {
++					fwrite(Args.data(), 1, 4, Fetches);
++				}
++				break;
++			case 3: case 5: if(Measure) { Pixels += Args[2]; } break;
++			case 14: Shown++; break;
++			case 17: case 18:
++				fprintf(Log, "%u %s%.*s", (uint32_t)_frame, Cmd == 18 ? "FATAL " : "", (int)Args.size(), (char*)Args.data());
++				if(Cmd == 18) {
++					fprintf(Log, "\n");
++					_done = true;
++				}
++				fflush(Log);
++				break;
++			case 19: fprintf(Log, "%u ARM exception\n", (uint32_t)_frame); fflush(Log); _done = true; break;
++			case 20:
++				Records++;
++				if(Trace) {
++					for(size_t i = 0; i + 3 < Args.size(); i += 4) {
++						fprintf(Trace, "%s%d", i ? " " : "", (int32_t)(Args[i] | Args[i + 1] << 8 | Args[i + 2] << 16 | (uint32_t)Args[i + 3] << 24));
++					}
++					fprintf(Trace, "\n");
++				}
++				break;
++		}
++	}
++
++	void Byte(uint8_t value, uint64_t clock)
++	{
++		if(Left > 0) {
++			Args.push_back(value);
++			if(--Left == 0) {
++				if((Cmd == 3 || Cmd == 5) && Args.size() == 7) {
++					if(Cmd == 3) {
++						//the entry into an unrolled loop of 64 times 11 bytes and a jump
++						Args[2] = 64 - (Args[2] | Args[3] << 8) % (64 * 11 + 3) / 11;
++					}
++					Left = Args[2];
++				} else {
++					Finish();
++				}
++			}
++			return;
++		}
++		if(Length) {
++			Length = false;
++			Left = value;
++			if(!Left) {
++				Finish();
++			}
++			return;
++		}
++		if(Measure && Start) {
++			Clocks[Cmd] += clock - Start;
++			Calls[Cmd]++;
++		}
++		Start = clock;
++		FetchLength = 0;
++		if(!(value & 1) && value >= 0x32 && value <= 0x30 + 2 * 36) {
++			//the fetches of a fixed length: bank, high, low
++			FetchLength = (value - 0x30) / 2;
++			Cmd = 1;
++			Args.clear();
++			Left = 3;
++			return;
++		}
++		if((value & 1) || value / 2 >= CommandCount) {
++			fprintf(Log, "%u bad command %02X after %s\n", (uint32_t)_frame, value, CommandNames[Cmd]);
++			fflush(Log);
++			_done = true;
++			return;
++		}
++		Cmd = value / 2;
++		Args.clear();
++		Left = CommandArgs[Cmd];
++		if(Left < 0) {
++			Length = true;
++			Left = 0;
++		} else if(Left == 0) {
++			Finish();
++		}
++	}
++};
++static Decoder _decoder;
++
++//SaDoom's debug port: 0 the log's text, 1 and 2 a trace record, 3 a frame is finished
++static Sa1Profiler _sa1;
++static string _sa1Line;
++static vector<uint8_t> _sa1Record;
++static bool _sa1Used = false;
++static FILE* _times = nullptr; //when each trace record (T) and each frame (V) was finished, in master clocks
++static Emulator* _clock = nullptr;
++
++static void Sa1Debug(uint8_t port, uint8_t value)
++{
++	_sa1Used = true;
++	switch(port) {
++		case 0:
++			_sa1Line += (char)value;
++			if(value == '\n') {
++				fprintf(_decoder.Log, "%u %s", (uint32_t)_frame, _sa1Line.c_str());
++				fflush(_decoder.Log);
++				_done = _done || !_sa1Line.compare(0, 5, "FATAL");
++				_sa1Line.clear();
++			}
++			break;
++		case 1: _sa1Record.push_back(value); break;
++		case 2:
++			_decoder.Records++;
++			if(_times) {
++				fprintf(_times, "T %llu %u\n", (unsigned long long)_clock->GetMasterClock(), (uint32_t)_frame);
++			}
++			if(_decoder.Trace) {
++				for(size_t i = 0; i + 3 < _sa1Record.size(); i += 4) {
++					fprintf(_decoder.Trace, "%s%d", i ? " " : "", (int32_t)(_sa1Record[i] | _sa1Record[i + 1] << 8 | _sa1Record[i + 2] << 16 | (uint32_t)_sa1Record[i + 3] << 24));
++				}
++				fprintf(_decoder.Trace, "\n");
++			}
++			_sa1Record.clear();
++			break;
++		case 3:
++			_decoder.Shown++;
++			if(_times) {
++				fprintf(_times, "V %llu %u\n", (unsigned long long)_clock->GetMasterClock(), (uint32_t)_frame);
++			}
++			break;
++	}
++}
++
++class Listener : public INotificationListener
++{
++public:
++	Emulator* Emu = nullptr;
++	vector<uint32_t> Shots;
++	uint32_t Last = 0;
++	uint32_t From = 0;
++	uint32_t To = 0;
++	uint32_t ShownFrom = 0;
++	uint32_t FpsFrame = 0;
++	uint32_t FpsShown = 0;
++	uint64_t ClockFrom = 0;
++
++	void Report()
++	{
++		uint64_t clocks = Emu->GetMasterClock() - ClockFrom;
++		uint32_t shown = std::max(1u, _decoder.Shown - ShownFrom);
++		FILE* f = fopen((_out + "/profile.txt").c_str(), "w");
++		fprintf(f, "%u frames, %.2f fps, %.0f kclk a frame, %.0f textured pixels\n", shown, shown * 21477270.0 / clocks, clocks / 1000.0 / shown, (double)_decoder.Pixels / shown);
++		for(int i = 0; i < CommandCount; i++) {
++			if(_decoder.Calls[i]) {
++				//until the next command: the ARM's work after it is included
++				fprintf(f, "%-8s %8.1f calls %8.1f kclk a frame %7.0f clk each\n", CommandNames[i], (double)_decoder.Calls[i] / shown,
++					_decoder.Clocks[i] / 1000.0 / shown, (double)_decoder.Clocks[i] / _decoder.Calls[i]);
++			}
++		}
++		fprintf(f, "fetch lengths:");
++		for(auto& l : _decoder.Lengths) {
++			fprintf(f, " %d:%.0f", l.first, (double)l.second / shown);
++		}
++		fprintf(f, "\n");
++		fclose(f);
++		f = fopen((_out + "/fetches.txt").c_str(), "w");
++		for(auto& w : _decoder.Where) {
++			fprintf(f, "%u %.3f\n", w.first, (double)w.second / shown);
++		}
++		fclose(f);
++		f = fopen((_out + "/callers.txt").c_str(), "w");
++		for(uint32_t i = 0; i < St018Profiler::PrgWords; i++) {
++			if(_prof.Callers[i]) {
++				fprintf(f, "%x %.2f %.1f\n", i * 4, (double)_prof.Callers[i] / shown, (double)_prof.CallerArgs[i] / _prof.Callers[i]);
++			}
++		}
++		fclose(f);
++		f = fopen((_out + "/cycles.txt").c_str(), "w");
++		fprintf(f, "%u\n", shown);
++		for(uint32_t i = 0; i < St018Profiler::PrgWords; i++) {
++			if(_prof.Execs[i]) {
++				fprintf(f, "%x %llu %llu\n", i * 4, (unsigned long long)_prof.Cycles[i], (unsigned long long)_prof.Execs[i]);
++			}
++		}
++		fclose(f);
++	}
++
++	string Out() { return _out; }
++
++	void ReportSa1()
++	{
++		FILE* f = fopen((_out + "/cycles.txt").c_str(), "w");
++		fprintf(f, "%u\n", std::max(1u, _decoder.Shown - ShownFrom));
++		for(uint32_t i = 0; i < _sa1.Execs.size(); i++) {
++			if(_sa1.Execs[i]) {
++				fprintf(f, "%x %llu %llu\n", i, (unsigned long long)_sa1.Cycles[i], (unsigned long long)_sa1.Execs[i]);
++			}
++		}
++		fclose(f);
++	}
++
++	void ProcessNotification(ConsoleNotificationType type, void* parameter) override
++	{
++		if(type != ConsoleNotificationType::PpuFrameDone || _done) {
++			return;
++		}
++		uint32_t frame = ++_frame;
++		if(frame == From) {
++			memset(_prof.Callers, 0, sizeof(_prof.Callers));
++			memset(_prof.CallerArgs, 0, sizeof(_prof.CallerArgs));
++			memset(_prof.Cycles, 0, sizeof(_prof.Cycles));
++			memset(_prof.Execs, 0, sizeof(_prof.Execs));
++			_decoder.Measure = true;
++			_sa1.Measure = true;
++			std::fill(_sa1.Cycles.begin(), _sa1.Cycles.end(), 0);
++			std::fill(_sa1.Execs.begin(), _sa1.Execs.end(), 0);
++			ClockFrom = Emu->GetMasterClock();
++			ShownFrom = _decoder.Shown;
++		}
++		if(frame == To) {
++			_decoder.Measure = false;
++			_sa1.Measure = false;
++			Report();
++			if(std::any_of(_sa1.Execs.begin(), _sa1.Execs.end(), [](uint64_t n) { return n != 0; })) {
++				ReportSa1();
++			}
++		}
++		if(std::find(Shots.begin(), Shots.end(), frame) != Shots.end()) {
++			PpuFrameInfo r = Emu->GetPpuFrame();
++			vector<uint32_t> rgb(r.Width * r.Height);
++			for(size_t i = 0; i < rgb.size(); i++) {
++				uint32_t c = ((uint16_t*)r.FrameBuffer)[i];
++				auto x = [](uint32_t v) { return (v & 31) << 3 | (v & 31) >> 2; };
++				rgb[i] = 0xFF000000 | x(c) << 16 | x(c >> 5) << 8 | x(c >> 10);
++			}
++			char name[32];
++			snprintf(name, sizeof(name), "/%05u.png", frame);
++			PNGHelper::WritePNG(_out + name, rgb.data(), r.Width, r.Height, 32);
++			fprintf(_decoder.Log, "%u shown %u, %.1f fps\n", frame, _decoder.Shown, (_decoder.Shown - FpsShown) * 60.1 / (frame - FpsFrame));
++			fflush(_decoder.Log);
++			FpsFrame = frame;
++			FpsShown = _decoder.Shown;
++		}
++		if(frame >= Last) {
++			_done = true;
++		}
++	}
++};
++
++int main(int argc, char* argv[])
++{
++	if(argc < 2) {
++		printf("st018run rom [-frames n] [-shots f,f] [-keys f:button:frames,...] [-out folder] [-profile from:to] [-trace] [-fetches] [-wav file] [-home folder]\n");
++		return 2;
++	}
++	std::shared_ptr<Listener> listener(new Listener());
++	string home;
++	string wav;
++	uint32_t frames = 600;
++	bool trace = false;
++	bool fetches = false;
++	for(int i = 2; i < argc; i++) {
++		string a = argv[i];
++		if(a == "-trace") {
++			trace = true;
++			continue;
++		}
++		if(a == "-fetches") {
++			fetches = true;
++			continue;
++		}
++		if(++i >= argc) {
++			break;
++		}
++		std::stringstream v(argv[i]);
++		string part;
++		if(a == "-frames") {
++			v >> frames;
++		} else if(a == "-out") {
++			_out = argv[i];
++		} else if(a == "-watch") {
++			_prof.WatchPc = strtoul(argv[i], nullptr, 16);
++		} else if(a == "-wav") {
++			wav = argv[i];
++		} else if(a == "-home") {
++			home = argv[i];
++		} else if(a == "-profile") {
++			sscanf(argv[i], "%u:%u", &listener->From, &listener->To);
++		} else if(a == "-shots") {
++			while(std::getline(v, part, ',')) {
++				listener->Shots.push_back(atoi(part.c_str()));
++			}
++		} else if(a == "-keys") {
++			while(std::getline(v, part, ',')) {
++				Press p;
++				char name[16];
++				if(sscanf(part.c_str(), "%u:%15[a-z]:%u", &p.From, name, &p.Frames) == 3) {
++					for(int k = 0; k < 12; k++) {
++						if(!strcmp(name, ButtonNames[k])) {
++							p.Key = k + 1;
++							_keys.push_back(p);
++						}
++					}
++				}
++			}
++		}
++	}
++	listener->Last = std::max({ frames, listener->To });
++
++	_decoder.Log = fopen((_out + "/log.txt").c_str(), "w");
++	if(!_decoder.Log) {
++		printf("cannot write to %s\n", _out.c_str());
++		return 2;
++	}
++	if(trace) {
++		_decoder.Trace = fopen((_out + "/trace.txt").c_str(), "w");
++	}
++	if(fetches) {
++		_decoder.Fetches = fopen((_out + "/fetches.bin").c_str(), "wb");
++	}
++	_prof.OnByteToSnes = [](uint8_t value, uint64_t clock) { _decoder.Byte(value, clock); };
++	St018::Profiler = &_prof;
++	_sa1.OnDebug = Sa1Debug;
++	Sa1::Profiler = &_sa1;
++
++	FolderUtilities::SetHomeFolder(home.empty() ? _out : home);
++	ScriptedKeys keys;
++	KeyManager::RegisterKeyManager(&keys);
++	unique_ptr<Emulator> emu(new Emulator());
++	listener->Emu = emu.get();
++	_clock = emu.get();
++	_times = trace ? fopen((_out + "/times.txt").c_str(), "w") : nullptr;
++	KeyManager::SetSettings(emu->GetSettings());
++	emu->Initialize();
++
++	SnesConfig& cfg = emu->GetSettings()->GetSnesConfig();
++	cfg.Port1.Type = ControllerType::SnesController;
++	KeyMapping& m = cfg.Port1.Keys.Mapping1;
++	m.A = 1; m.B = 2; m.X = 3; m.Y = 4; m.L = 5; m.R = 6; m.Up = 7; m.Down = 8; m.Left = 9; m.Right = 10; m.Start = 11; m.Select = 12;
++	emu->GetSettings()->SetFlag(EmulationFlags::MaximumSpeed);
++	emu->GetNotificationManager()->RegisterNotificationListener(listener);
++
++	if(!emu->LoadRom((VirtualFile)string(argv[1]), VirtualFile())) {
++		printf("cannot load %s\n", argv[1]);
++		return 2;
++	}
++	if(!wav.empty()) {
++		emu->GetSoundMixer()->StartRecording(wav);
++	}
++	while(!_done) {
++		std::this_thread::sleep_for(std::chrono::milliseconds(5));
++	}
++	if(!wav.empty()) {
++		emu->GetSoundMixer()->StopRecording();
++	}
++	for(auto& m : { std::pair<MemoryType, string>(MemoryType::SnesWorkRam, "wram"), { MemoryType::SnesVideoRam, "vram" }, { MemoryType::SnesCgRam, "cgram" }, { MemoryType::SnesSaveRam, "bwram" }, { MemoryType::Sa1InternalRam, "iram" } }) {
++		ConsoleMemoryInfo mem = emu->GetMemory(m.first);
++		if(mem.Memory && mem.Size) {
++			FILE* f = fopen((listener->Out() + "/" + m.second + ".bin").c_str(), "wb");
++			fwrite(mem.Memory, 1, mem.Size, f);
++			fclose(f);
++		}
++	}
++	{
++		SnesCpuState& cpu = ((SnesConsole*)emu->GetConsoleUnsafe())->GetCpu()->GetState();
++		fprintf(_decoder.Log, "SNES: %02X:%04X A %04X X %04X Y %04X S %04X P %02X\n", cpu.K, cpu.PC, cpu.A, cpu.X, cpu.Y, cpu.SP, cpu.PS);
++		SnesPpuState ppu = ((SnesConsole*)emu->GetConsoleUnsafe())->GetPpu()->GetState();
++		fprintf(_decoder.Log, "PPU: blank %d, brightness %d, mode %d, layers %02X, line %d\n", ppu.ForcedBlank, ppu.ScreenBrightness, ppu.BgMode, ppu.MainScreenLayers, ppu.Scanline);
++		SnesDmaControllerState& dma = ((SnesConsole*)emu->GetConsoleUnsafe())->GetDmaController()->GetState();
++		fprintf(_decoder.Log, "HDMA: on %02X", dma.HdmaChannels);
++		for(int i = 4; i < 8; i++) {
++			DmaChannelConfig& c = dma.Channel[i];
++			fprintf(_decoder.Log, "; %d: to 21%02X mode %d indirect %d from %02X%04X at %04X line %02X", i, c.DestAddress, c.TransferMode, c.HdmaIndirectAddressing, c.SrcBank, c.SrcAddress, c.HdmaTableAddress, c.HdmaLineCounterAndRepeat);
++		}
++		fprintf(_decoder.Log, "\n");
++	}
++	emu->Stop(false);
++
++	fprintf(_decoder.Log, "%u frames, %u shown, %llu records; mailbox: %llu to SNES, %llu to ARM\n", (uint32_t)_frame, _decoder.Shown,
++		(unsigned long long)_decoder.Records, (unsigned long long)_prof.BytesToSnes, (unsigned long long)_prof.BytesToArm);
++	uint64_t faults = _prof.SnesReadEmpty + _prof.ArmOverwrote + _prof.ArmReadEmpty + _prof.SnesOverwrote;
++	fprintf(_decoder.Log, "mailbox faults: SNES read empty %llu, ARM overwrote %llu, ARM read empty %llu, SNES overwrote %llu",
++		(unsigned long long)_prof.SnesReadEmpty, (unsigned long long)_prof.ArmOverwrote, (unsigned long long)_prof.ArmReadEmpty, (unsigned long long)_prof.SnesOverwrote);
++	if(faults) {
++		fprintf(_decoder.Log, "; first at ARM %X", _prof.FirstFaultPc);
++	}
++	fprintf(_decoder.Log, "\n");
++	if(std::any_of(_sa1.Execs.begin(), _sa1.Execs.end(), [](uint64_t n) { return n != 0; })) {
++		fprintf(_decoder.Log, "SA-1 stacks: %u hardware, %u software\n", 0x7FF - _sa1.LowestStack, 0x8000 - _sa1.LowestSoftwareStack);
++	}
++	fclose(_decoder.Log);
++	if(_times) {
++		fclose(_times);
++	}
++	if(_decoder.Trace) {
++		fclose(_decoder.Trace);
++	}
++	if(_decoder.Fetches) {
++		fclose(_decoder.Fetches);
++	}
++	fflush(stdout);
++	_Exit(faults ? 1 : 0);
++}
+diff --git a/makefile b/makefile
+index 3ab517c..76d6ddc 100644
+--- a/makefile
++++ b/makefile
+@@ -203,6 +203,10 @@ ui: InteropDLL/$(OBJFOLDER)/$(SHAREDLIB)
+ 
+ core: InteropDLL/$(OBJFOLDER)/$(SHAREDLIB)
+ 
++#Headless runner for ST018 homebrew, without SDL: LTO=false make st018run
++st018run: $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) St018Run/St018Run.o
++	mkdir -p bin && $(CXX) $(CXXFLAGS) -o bin/st018run $^ -pthread $(FSLIB)
++
+ pgohelper: InteropDLL/$(OBJFOLDER)/$(SHAREDLIB)
+ 	mkdir -p PGOHelper/$(OBJFOLDER) && cd PGOHelper/$(OBJFOLDER) && $(CXX) $(CXXFLAGS) $(LINKCHECKUNRESOLVED) -o pgohelper ../PGOHelper.cpp ../../bin/pgohelperlib.so -pthread $(FSLIB) $(LIBEVDEVLIB)
+ 

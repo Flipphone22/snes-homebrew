@@ -1,4 +1,4 @@
-s=open('../StDoom/arm/platform.c').read()
+s=open('../st018doom/arm/platform.c').read()
 def cut(a,b,new=''):
     global s
     i=s.index(a); j=s.index(b,i); s=s[:i]+new+s[j:]

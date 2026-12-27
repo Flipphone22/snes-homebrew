@@ -6,5 +6,5 @@ here=$(pwd -W); O=build/run/stock-$1; home=build/mesen-$1; mkdir -p "$O" "$home"
 [ -f "$home/settings.json" ] || echo '{}' > "$home/settings.json"
 SHOT_DIR=$here/$O SNES_LBL=$here/build/game/snes.lbl SHOT_FRAMES=$2 SHOT_KEYS=$3 \
 timeout ${LIMIT:-55} "$home/Mesen.exe" --testRunner --doNotSaveSettings --snes.port1.type=SnesController --timeout=50 \
-  --debug.scriptWindow.allowIoOsAccess=true "$here/../StDoom/test/shots.lua" "$here/build/game/sadoom.sfc"
+  --debug.scriptWindow.allowIoOsAccess=true "$here/../st018doom/test/shots.lua" "$here/build/game/sadoom.sfc"
 echo "exit $?"; cat "$O/log.txt"

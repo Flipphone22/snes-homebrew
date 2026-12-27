@@ -1,0 +1,6 @@
+# sources only: no ROMs, no game data
+/build/
+__pycache__/
+*.sfc
+*.rom
+*.wad

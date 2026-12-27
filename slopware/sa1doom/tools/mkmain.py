@@ -1,5 +1,5 @@
 import re
-s=open('../StDoom/snes/main.s').read(); snd=open('../StDoom/snes/sound.inc').read()
+s=open('../st018doom/snes/main.s').read(); snd=open('../st018doom/snes/sound.inc').read()
 def cut(s,a,b,new=''):
     i=s.index(a); j=s.index(b,i); return s[:i]+new+s[j:]
 def sub(a,b,n=1):
