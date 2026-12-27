@@ -1,0 +1,4 @@
+mobj_s mobjext_t restmobj_t effectmobj_t restvisit_t effectvisit_t degenmobj_t thinker_s
+sector_t mover_t side_t player_s pspdef_t
+plat_t vldoor_t floormove_t lightflash_t strobe_t glow_t scroll_t button_t
+drawseg_t vissprite_t intercept_t divline_t draw_column_vars_t memblock_t channel_t event_t
