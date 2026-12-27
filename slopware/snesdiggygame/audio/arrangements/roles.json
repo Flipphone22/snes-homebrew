@@ -1,0 +1,132 @@
+{
+  "status": "source-based role annotations validate overlap.json; listening acceptance pending",
+  "indexing": "Original XM channels and instruments are one-based. Physical slots remain zero-based in depth.json.",
+  "tracks": {
+    "my-street": {
+      "source_channel_roles": [
+        "square/sine lead",
+        "noise percussion; pitched ending event",
+        "triangle bass",
+        "wavetable harmony A",
+        "wavetable harmony B",
+        "upper sine/square figure",
+        "sine/square answer",
+        "high sine accents"
+      ],
+      "tonal_instruments": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "percussion_instruments": [
+        2
+      ],
+      "notes": [
+        "Channel 2 is not exclusively percussion: the ending switches it to instrument 6.",
+        "The six-slot adaptation alternates original channels 4/5 and 6/7; role checks must retain both members."
+      ]
+    },
+    "ognomo-7basement": {
+      "source_channel_roles": [
+        "square bass",
+        "pulse answer A",
+        "pulse answer B",
+        "vibes/sitar melody",
+        "sitar primary",
+        "sitar echo",
+        "shaker/tambourine pulse",
+        "tabla drum figure"
+      ],
+      "tonal_instruments": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "percussion_instruments": [
+        2,
+        6,
+        7
+      ],
+      "notes": [
+        "Original channels 2/3 and 5/6 become two monophonic slots.",
+        "Percussion classification describes function; it does not assert that the sampled tabla is unpitched."
+      ]
+    },
+    "devhell1": {
+      "source_channel_roles": [
+        "Melo lead",
+        "mixed hits and screech",
+        "screech texture A",
+        "screech texture B",
+        "mixed hits and screech",
+        "upper hits",
+        "global commands only",
+        "global commands only"
+      ],
+      "tonal_instruments": [
+        1,
+        2
+      ],
+      "percussion_instruments": [
+        3,
+        4
+      ],
+      "notes": [
+        "Channels 2 and 5 change between percussion and tonal instruments; a slot-level percussion exemption would be incorrect."
+      ]
+    },
+    "devhell2": {
+      "source_channel_roles": [
+        "low screech drone",
+        "lower hit pulse",
+        "upper hit pulse",
+        "octave screech drone",
+        "high piano figure",
+        "global commands only",
+        "global commands only",
+        "global commands only"
+      ],
+      "tonal_instruments": [
+        1,
+        2
+      ],
+      "percussion_instruments": [
+        3,
+        4
+      ],
+      "notes": [
+        "The sixth physical music slot is empty.",
+        "The two screech voices use notes an octave apart; preserve both long envelopes when reviewing transitions."
+      ]
+    }
+  },
+  "pair_review": [
+    {
+      "from": "my-street",
+      "to": "ognomo-7basement",
+      "concerns": [
+        "120 versus 180 BPM, with speeds 5 and 6: neither arbitrary rows nor complete bars are aligned.",
+        "Current physical slot 0 changes lead to bass while slot 2 changes bass to melody; a simple fixed slot order can temporarily expose two bass or melody roles."
+      ]
+    },
+    {
+      "from": "ognomo-7basement",
+      "to": "devhell1",
+      "concerns": [
+        "180 versus 123 BPM; no common bar grid is implied.",
+        "Incoming slots 1 and 4 change instrument roles within the song. A static percussion-only allowlist cannot authorize their complete event streams."
+      ]
+    },
+    {
+      "from": "devhell1",
+      "to": "devhell2",
+      "concerns": [
+        "123 versus 115 BPM, with speeds 6 and 4.",
+        "Both scores contain pitched screech layers; their shared sample type does not establish harmonic compatibility."
+      ]
+    }
+  ]
+}

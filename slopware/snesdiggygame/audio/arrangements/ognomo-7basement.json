@@ -1,0 +1,15 @@
+{
+  "source_id": "ognomo-7basement",
+  "status": "authored six-slot adaptation; complete-loop SPC and automation tests implemented; listening acceptance pending",
+  "slots": [1, {"sources": [2, 3], "mode": "latest_note"}, 4, {"sources": [5, 6], "mode": "latest_note"}, 7, 8],
+  "decisions": [
+    "Keep the bass/lead, upper melody, percussion and drum channels in their own slots.",
+    "Fold source channels 2/3 into one alternating figure. Preserve every trigger at its original row; a new note cuts the preceding source channel's remaining tail.",
+    "Fold source channels 5/6 into a monophonic sitar/echo figure. Preserve the primary and delayed echo triggers; the echo replaces the primary sustain at its original one-row delay.",
+    "Discard only local commands addressing a tail that has already lost its slot, and list each such command in the audit. Never discard a global command.",
+    "Reject simultaneous triggers or effect-memory dependencies in a shared slot rather than silently choosing a part."
+  ],
+  "global_commands": "retain all source channels; reject any global command that cannot be represented",
+  "entry_order": 0,
+  "entry_row": 0
+}

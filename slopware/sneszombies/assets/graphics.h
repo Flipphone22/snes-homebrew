@@ -1,0 +1,6 @@
+#define BG_BYTES 6144
+#define OBJ_OFFSET 6144
+#define OBJ_BYTES 8192
+#define FONT_OFFSET 14336
+#define FONT_BYTES 8192
+#define PAL_OFFSET 22528

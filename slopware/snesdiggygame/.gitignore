@@ -1,0 +1,9 @@
+# sources only
+/build/
+/audio/build/
+__pycache__/
+*.sfc
+*.srm
+*.elf
+*.zip
+*.exe

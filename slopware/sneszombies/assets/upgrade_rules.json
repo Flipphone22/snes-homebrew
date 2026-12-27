@@ -1,0 +1,296 @@
+{
+  "reference_url": "https://chat.kongregate.com/game_files/0000/0739/boxhead-2play-rooms.swf?kongregate_game_version=1362440964",
+  "reference_sha256": "4bc8d6b73566ae9b221bc826356248eac6f5e8025a3c40e72b770675ccdfb02a",
+  "milestones": [
+    {
+      "multiplier": 3,
+      "weapon": "PISTOL",
+      "effect": "FastFire"
+    },
+    {
+      "multiplier": 5,
+      "weapon": "UZI",
+      "effect": "Unlock"
+    },
+    {
+      "multiplier": 8,
+      "weapon": "PISTOL",
+      "effect": "DoubleDamage"
+    },
+    {
+      "multiplier": 10,
+      "weapon": "SHOTGUN",
+      "effect": "Unlock"
+    },
+    {
+      "multiplier": 13,
+      "weapon": "UZI",
+      "effect": "RapidFire"
+    },
+    {
+      "multiplier": 15,
+      "weapon": "BARRELS",
+      "effect": "Unlock"
+    },
+    {
+      "multiplier": 17,
+      "weapon": "UZI",
+      "effect": "DoubleAmmo"
+    },
+    {
+      "multiplier": 18,
+      "weapon": "SHOTGUN",
+      "effect": "FastFire"
+    },
+    {
+      "multiplier": 20,
+      "weapon": "GRENADE",
+      "effect": "Unlock"
+    },
+    {
+      "multiplier": 21,
+      "weapon": "SHOTGUN",
+      "effect": "DoubleAmmo"
+    },
+    {
+      "multiplier": 23,
+      "weapon": "UZI",
+      "effect": "LongShot"
+    },
+    {
+      "multiplier": 26,
+      "weapon": "BARRELS",
+      "effect": "DoubleAmmo"
+    },
+    {
+      "multiplier": 30,
+      "weapon": "WALLS",
+      "effect": "Unlock"
+    },
+    {
+      "multiplier": 31,
+      "weapon": "SHOTGUN",
+      "effect": "WideShot"
+    },
+    {
+      "multiplier": 32,
+      "weapon": "BARRELS",
+      "effect": "BigBang"
+    },
+    {
+      "multiplier": 33,
+      "weapon": "GRENADE",
+      "effect": "ClusterExplode"
+    },
+    {
+      "multiplier": 35,
+      "weapon": "SHOTGUN",
+      "effect": "LongShot"
+    },
+    {
+      "multiplier": 36,
+      "weapon": "BARRELS",
+      "effect": "QuadAmmo"
+    },
+    {
+      "multiplier": 37,
+      "weapon": "WALLS",
+      "effect": "DoubleAmmo"
+    },
+    {
+      "multiplier": 39,
+      "weapon": "UZI",
+      "effect": "QuadAmmo"
+    },
+    {
+      "multiplier": 40,
+      "weapon": "MINES",
+      "effect": "Unlock"
+    },
+    {
+      "multiplier": 41,
+      "weapon": "SHOTGUN",
+      "effect": "QuadAmmo"
+    },
+    {
+      "multiplier": 42,
+      "weapon": "GRENADE",
+      "effect": "DoubleAmmo"
+    },
+    {
+      "multiplier": 43,
+      "weapon": "SHOTGUN",
+      "effect": "RapidFire"
+    },
+    {
+      "multiplier": 44,
+      "weapon": "BARRELS",
+      "effect": "BiggerBang"
+    },
+    {
+      "multiplier": 45,
+      "weapon": "GRENADE",
+      "effect": "BigBang"
+    },
+    {
+      "multiplier": 47,
+      "weapon": "MINES",
+      "effect": "ClusterExplode"
+    },
+    {
+      "multiplier": 48,
+      "weapon": "UZI",
+      "effect": "DoubleDamage"
+    },
+    {
+      "multiplier": 50,
+      "weapon": "ROCKET",
+      "effect": "Unlock"
+    },
+    {
+      "multiplier": 51,
+      "weapon": "SHOTGUN",
+      "effect": "WiderShot"
+    },
+    {
+      "multiplier": 52,
+      "weapon": "GRENADE",
+      "effect": "QuadAmmo"
+    },
+    {
+      "multiplier": 53,
+      "weapon": "WALLS",
+      "effect": "QuadAmmo"
+    },
+    {
+      "multiplier": 54,
+      "weapon": "MINES",
+      "effect": "DoubleAmmo"
+    },
+    {
+      "multiplier": 55,
+      "weapon": "CHARGES",
+      "effect": "Unlock"
+    },
+    {
+      "multiplier": 56,
+      "weapon": "SHOTGUN",
+      "effect": "DoubleDamage"
+    },
+    {
+      "multiplier": 57,
+      "weapon": "GRENADE",
+      "effect": "BiggerBang"
+    },
+    {
+      "multiplier": 58,
+      "weapon": "MINES",
+      "effect": "BigBang"
+    },
+    {
+      "multiplier": 59,
+      "weapon": "ROCKET",
+      "effect": "FastFire"
+    },
+    {
+      "multiplier": 61,
+      "weapon": "UZI",
+      "effect": "InfinateRange"
+    },
+    {
+      "multiplier": 62,
+      "weapon": "MINES",
+      "effect": "BiggerBang"
+    },
+    {
+      "multiplier": 63,
+      "weapon": "CHARGES",
+      "effect": "ClusterExplode"
+    },
+    {
+      "multiplier": 64,
+      "weapon": "MINES",
+      "effect": "QuadAmmo"
+    },
+    {
+      "multiplier": 66,
+      "weapon": "ROCKET",
+      "effect": "DoubleAmmo"
+    },
+    {
+      "multiplier": 68,
+      "weapon": "CHARGES",
+      "effect": "DoubleAmmo"
+    },
+    {
+      "multiplier": 70,
+      "weapon": "RAIL",
+      "effect": "Unlock"
+    },
+    {
+      "multiplier": 72,
+      "weapon": "ROCKET",
+      "effect": "BigBang"
+    },
+    {
+      "multiplier": 74,
+      "weapon": "CHARGES",
+      "effect": "BigBang"
+    },
+    {
+      "multiplier": 76,
+      "weapon": "CHARGES",
+      "effect": "QuadAmmo"
+    },
+    {
+      "multiplier": 78,
+      "weapon": "RAIL",
+      "effect": "FastFire"
+    },
+    {
+      "multiplier": 80,
+      "weapon": "RAIL",
+      "effect": "DoubleAmmo"
+    },
+    {
+      "multiplier": 85,
+      "weapon": "ROCKET",
+      "effect": "QuadAmmo"
+    },
+    {
+      "multiplier": 90,
+      "weapon": "UZI",
+      "effect": "QuadDamage"
+    },
+    {
+      "multiplier": 95,
+      "weapon": "CHARGES",
+      "effect": "BiggerBang"
+    },
+    {
+      "multiplier": 100,
+      "weapon": "RAIL",
+      "effect": "RapidFire"
+    },
+    {
+      "multiplier": 105,
+      "weapon": "ROCKET",
+      "effect": "BiggerBang"
+    },
+    {
+      "multiplier": 110,
+      "weapon": "RAIL",
+      "effect": "QuadAmmo"
+    },
+    {
+      "multiplier": 120,
+      "weapon": "ROCKET",
+      "effect": "RapidFire"
+    },
+    {
+      "multiplier": 125,
+      "weapon": "RAIL",
+      "effect": "LongShot"
+    }
+  ]
+}

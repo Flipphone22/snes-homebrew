@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/8bitbubsy/ft2-clone",
+  "revision": "aeb2fd89187735df45fc12a0ae339acd344b883e",
+  "upstream_sha256": {
+    "src/ft2_replayer.c": "14e474f437bfc69d4d95f70d995f98bd5a7e02e9b4d3392104e87ea70dd72131",
+    "src/ft2_replayer.h": "0fbac6d03a15119ea74ffcce0e64053eb694994851c3d5b4917d6458320edf54",
+    "src/ft2_tables.c": "a4f558c10bf2efce63562e7bddca847f569de990bcc86ba4b3abc9f9ae6e7a02",
+    "LICENSE": "5245b2cfbde89276fe6b7083b0fe385dabdb67e18184519b8b5fac579461b1fa"
+  },
+  "extracted_sha256": "c55f4eea91036943f6fb427c15f8e30e8bb9ff38d33b1ad849842d13a6985d93",
+  "scope": "Unmodified envelope, auto-vibrato, key-off, trigger, pitch-slide, linear-portamento, manual vibrato, global volume and pattern-loop functions; test-only bridge drives source XM events. Semitone portamento is outside scope and aborts if reached."
+}

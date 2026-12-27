@@ -1,0 +1,58 @@
+{
+  "status": "authored sparse percussion bridges in overlap.json; listening acceptance pending",
+  "band_width_rows": 48,
+  "endpoint_hysteresis_rows": 4,
+  "entry_cue": {
+    "order": 0,
+    "row": 0
+  },
+  "pairs": [
+    {
+      "from": "my-street",
+      "to": "ognomo-7basement",
+      "start_row": 96,
+      "slots": [
+        3,
+        4,
+        5,
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "from": "ognomo-7basement",
+      "to": "devhell1",
+      "start_row": 276,
+      "slots": [
+        3,
+        1,
+        2,
+        0,
+        4,
+        5
+      ]
+    },
+    {
+      "from": "devhell1",
+      "to": "devhell2",
+      "start_row": 456,
+      "slots": [
+        5,
+        3,
+        2,
+        1,
+        0,
+        4
+      ]
+    }
+  ],
+  "notes": [
+    "Slots are zero-based physical slots. The slots lists retain the low-level context diagnostic order; the depth runtime uses overlap.json.",
+    "Each authored 64-step segment fades an outgoing part down or an incoming part up; the same curves apply in reverse.",
+    "Tonal layers from different songs are separated by a sparse percussion bridge.",
+    "Contexts initialize at order 0 row 0; incoming ownership waits for a fresh source note after the DSP silence delay.",
+    "Source role validation does not replace listening acceptance."
+  ],
+  "overlap_policy": "overlap.json"
+}

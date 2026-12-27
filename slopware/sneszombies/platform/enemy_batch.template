@@ -1,0 +1,175 @@
+.Lbatch:
+ .byte 0xa4,batch_index
+ sep #$20
+ lda !used,y
+ beq .Lunused
+ rep #$20
+ jmp .Lnext
+.Lunused:
+ rep #$20
+ .byte 0xa6,batch_ptr
+ lda 4,x
+ .byte 0x29,0xff,0
+ bne .Lalive
+ jmp .Lnext
+.Lalive:
+ lda 2,x
+ sec
+ sbc !g+34
+ clc
+ .byte 0x69,24,0
+ .byte 0x85,batch_top
+ .byte 0xc9,208,0
+ bcc .Lbatchyearly
+ jmp .Lnext
+.Lbatchyearly:
+ .byte 0xc9,1,0
+ bcs .Lbatchyvisible
+ jmp .Lnext
+.Lbatchyvisible:
+ lsr a
+ lsr a
+ lsr a
+ tay
+ .byte 0x84,batch_pair
+ lda !scanline_tiles,y
+ clc
+ .byte 0x69,1,1
+ .byte 0x29,32,32
+ beq .Lbatchbandroom
+ jmp .Lnext
+.Lbatchbandroom:
+ lda 0,x
+ sec
+ sbc !g+32
+ sec
+ .byte 0xe9,8,0
+ .byte 0x85,batch_left
+ clc
+ .byte 0x69,16,0
+ .byte 0xc9,0x10,1 ; unsigned left+16 <272
+ bcc .Lxok
+ jmp .Lnext
+.Lxok:
+.Lyok:
+ ; Partial packs can emit several bodies; enforce the OAM limit explicitly.
+.Lspace:
+ .byte 0xa6,batch_pair
+ .byte 0xa5,batch_top
+ .byte 0x29,7,0
+ beq .Lbudgettwo
+ sep #$20
+ lda !scanline_tiles+2,x
+ cmp #31
+ bcc .Lbudgetok2
+ rep #$20
+ jmp .Lnext
+.Lbudgetok2:
+ clc
+ adc #2
+ sta !scanline_tiles+2,x
+ rep #$20
+.Lbudgettwo:
+ lda !scanline_tiles,x
+ clc
+ .byte 0x69,2,2
+ sta !scanline_tiles,x
+ .byte 0xa6,batch_ptr
+ lda 5,x
+ .byte 0x29,255,0
+ bne .Lbatch_specialtile
+ lda 10,x
+ .byte 0x29,255,0
+ bne .Lbatch_specialtile
+ lda 0,x
+ cmp !enemy_target_x
+ .byte 0xa9,72,52
+ bcc .Lbatch_normalframe
+ .byte 0xa9,104,52
+.Lbatch_normalframe:
+ .byte 0x85,batch_tile
+ lda !enemy_anim
+ .byte 0x45,batch_index
+ .byte 0x29,1,0
+ asl a
+ clc
+ .byte 0x65,batch_tile
+ .byte 0x85,batch_tile
+ jmp .Ldraw
+.Lbatch_specialtile:
+ lda 0,x
+ cmp !enemy_target_x
+ bcc .Lright
+ .byte 0xa9,104,0
+ bra .Ltile
+.Lright:
+ .byte 0xa9,72,0
+.Ltile:
+ .byte 0x85,batch_tile
+ lda 5,x
+ .byte 0x29,0xff,0
+ beq .Lordinary
+ .byte 0xa5,batch_tile
+ clc
+ .byte 0x69,64,0
+ .byte 0x85,batch_tile
+ .byte 0xa9,0,0x36
+ bra .Lattr
+.Lordinary:
+ .byte 0xa9,0,0x34
+.Lattr:
+ .byte 0x85,batch_attr
+ lda 10,x
+ .byte 0x29,0xff,0
+ beq .Lframe
+ .byte 0xa9,0,0x38
+ .byte 0x85,batch_attr
+.Lframe:
+ lda !enemy_anim
+ .byte 0x29,1,0
+ clc
+ .byte 0x65,batch_index
+ .byte 0x29,1,0
+ asl a
+ clc
+ .byte 0x65,batch_tile
+ .byte 0x05,batch_attr
+ .byte 0x85,batch_tile
+.Ldraw:
+ rep #$30
+ lda !sprites
+ .byte 0x29,0xff,0
+ asl a
+ asl a
+ tax
+ .byte 0xa5,batch_top
+ xba
+ sep #$20
+ .byte 0xa5,batch_left
+ rep #$20
+ sta !oam,x
+ .byte 0xa5,batch_tile
+ sta !oam+2,x
+ .byte 0xa5,batch_left
+ .byte 0x29,0,1
+ beq .Lwritten
+ lda !sprites
+ .byte 0x29,3,0
+ tax
+ sep #$20
+ lda !high_masks,x
+ .byte 0x85,batch_leftmask
+ rep #$20
+ lda !sprites
+ .byte 0x29,0xff,0
+ lsr a
+ lsr a
+ tax
+ sep #$20
+ lda !oam+512,x
+ .byte 0x05,batch_leftmask
+ sta !oam+512,x
+.Lwritten:
+ sep #$20
+ inc !sprites
+ rep #$20

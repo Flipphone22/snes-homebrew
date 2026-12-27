@@ -1,0 +1,13 @@
+BRRtools permission evidence, checked 2026-09-25
+Source: https://raw.githubusercontent.com/Optiroc/BRRtools/master/README.md
+Source SHA-256: 3da0fbcd1a9dffadebab4af46188b51a1918db6e9fd28e35272f87c662c81de0
+
+BRRtools by Bregalad. Upstream credits Kode54, nyanpasu64 and Optiroc.
+Gaussian-compensation coefficients credited to Tepples in brr_encoder.c.
+
+Permission statement (verbatim):
+This is freeware, feel free to redistribute/improve but DON'T CLAIM IT IS YOUR OWN WORK THANK YOU.
+
+This is an informal grant, not an identified standard CC0/MIT/GPL license.
+Only the coefficient provenance is asserted for this project.
+Source implementation: https://github.com/Optiroc/BRRtools/blob/master/src/brr_encoder.c

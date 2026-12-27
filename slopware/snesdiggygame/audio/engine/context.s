@@ -1,0 +1,96 @@
+.section .text.native_context,"ax",@progbits
+.global native_save
+.global native_select
+native_save:
+    ; Save working registers to one of two contexts; caller-clobbered A/X/Y.
+    mov x,native_context
+    mov a,x
+    asl a
+    mov y,a
+    mov a,native_song
+    mov context_song+x,a
+    mov a,native_order
+    mov context_order+x,a
+    mov a,native_row
+    mov context_row+x,a
+    mov a,native_subtick
+    mov context_subtick+x,a
+    mov a,native_loops
+    mov context_loops+x,a
+    mov a,native_global_volume
+    mov context_global_volume+x,a
+    mov a,native_jump
+    mov context_jump+x,a
+    mov a,native_jump_row
+    mov context_jump_row+x,a
+    mov a,native_ticks
+    mov context_ticks+y,a
+    mov a,native_cursor
+    mov context_cursor+y,a
+    mov a,native_rows
+    mov context_rows+y,a
+    mov a,native_jump_cursor
+    mov context_jump_cursor+y,a
+    inc y
+    mov a,native_ticks+1
+    mov context_ticks+y,a
+    mov a,native_cursor+1
+    mov context_cursor+y,a
+    mov a,native_rows+1
+    mov context_rows+y,a
+    mov a,native_jump_cursor+1
+    mov context_jump_cursor+y,a
+    ret
+native_select:
+    ; Context A. Keep the target in rc2 across native_save.
+    cmp a,native_context
+    beq .Lcontext_done
+    mov $02,a
+    mov a,#1
+    mov native_switch_busy,a
+    call native_save
+    mov a,$02
+    mov native_context,a
+    mov x,a
+    asl a
+    mov y,a
+    asl a
+    asl a
+    mov native_base,a
+    mov a,context_song+x
+    mov native_song,a
+    mov a,context_order+x
+    mov native_order,a
+    mov a,context_row+x
+    mov native_row,a
+    mov a,context_subtick+x
+    mov native_subtick,a
+    mov a,context_loops+x
+    mov native_loops,a
+    mov a,context_global_volume+x
+    mov native_global_volume,a
+    mov a,context_jump+x
+    mov native_jump,a
+    mov a,context_jump_row+x
+    mov native_jump_row,a
+    mov a,context_ticks+y
+    mov native_ticks,a
+    mov a,context_cursor+y
+    mov native_cursor,a
+    mov a,context_rows+y
+    mov native_rows,a
+    mov a,context_jump_cursor+y
+    mov native_jump_cursor,a
+    inc y
+    mov a,context_ticks+y
+    mov native_ticks+1,a
+    mov a,context_cursor+y
+    mov native_cursor+1,a
+    mov a,context_rows+y
+    mov native_rows+1,a
+    mov a,context_jump_cursor+y
+    mov native_jump_cursor+1,a
+    mov a,#0
+    mov native_switch_busy,a
+.Lcontext_done:
+    ret

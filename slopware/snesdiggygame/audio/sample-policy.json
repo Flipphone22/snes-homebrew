@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "default": {"downsample": 1, "pre_emphasis": 1.0, "preamp": 0.4},
+  "tracks": {
+    "ognomo-7basement": {
+      "5:0": {
+        "downsample": 4,
+        "reason": "Reduce the 62,720-frame sitar by two octaves of sample rate. Keep its complete attack and forward loop; compensate playback tuning by -24 semitones. Audition acceptance remains pending."
+      }
+    }
+  }
+}

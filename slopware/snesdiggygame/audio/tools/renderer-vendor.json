@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/libgme/game-music-emu",
+  "revision": "e76bdc0cb916e79aa540290e6edd0c445879d3ba",
+  "tag": "0.6.3",
+  "license": "LGPL-2.1-or-later (see each source header and license.txt)",
+  "files": {
+    "gme/Snes_Spc.cpp": "edc1097374f7469ceec95835290c2485fd0f31c9731c87edcb628d1bfed322da",
+    "gme/Snes_Spc.h": "1b3dfea9c39e0f9f70a42470a67c782d4e39d4cf1c496b4c4b1635617f7c7328",
+    "gme/Spc_Cpu.cpp": "6e91cf4c81703fc8e0dfc39b25b649527871456e6cdd2867736bf6292b2ee205",
+    "gme/Spc_Cpu.h": "39ecb0aed7d1dab3443be60d4c4103cd8551fb85b5a4743e41e8a3e37b72a899",
+    "gme/Spc_Dsp.cpp": "ff9b6f1a925e57badc67cf87913d5bb4bc2a3b02285a645c8a74225140ca7ed4",
+    "gme/Spc_Dsp.h": "5d051881964ebf2c2664a9d3aeb3424a1c154428f497e7fcd9c33c3c4877bbc9",
+    "gme/Spc_Filter.cpp": "6d294b2fa63e708caf51704f6da9777db3827361f0d634304306b3244faaea6b",
+    "gme/Spc_Filter.h": "06cd00686d39f42af0d71b7441182da45d01f203f886169590b1f901f0608825",
+    "gme/blargg_config.h": "7268e2859abb8afac2f5d16df0de35f65d5c801b40bc378072f6f6bc82010576",
+    "gme/blargg_common.h": "b10e021a254913ee294962455c94f86992b4ead6f671dc67ea619a545379efa9",
+    "gme/blargg_endian.h": "ce06bf7b8854cc33d49e903dc4ce3f17a22370d8f9fee0ed196a10b817270dc1",
+    "gme/blargg_source.h": "7348d4bdd15b1d3052f3aee51e90e25e3963be96428b40e4165a1ece7daea194",
+    "license.txt": "319daefe38ebeead3df178e5937898a52d67c0c795f54f1c0bb10ac3b9cffb63"
+  }
+}

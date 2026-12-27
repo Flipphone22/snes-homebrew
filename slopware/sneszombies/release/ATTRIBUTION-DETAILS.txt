@@ -1,0 +1,122 @@
+SNES ZOMBIES + SNES DIGGY GAME
+Credits and attribution
+Reviewed 29 October 2026
+
+SNES ZOMBIES
+
+The game implementation, procedural pixel artwork, icons, font glyphs, room
+layouts and synthesized sound data were created for this project.
+No blanket license for this new Zombies material has been declared in the
+repository. The notices below cover their named third-party contributions.
+
+Gameplay inspiration: Boxhead: 2Play Rooms by Sean Cooper / seantcooper.
+https://www.newgrounds.com/portal/view/378950
+The original game's code, graphics and audio are not included. This is an
+independent homebrew implementation, unaffiliated with its creator or publishers.
+This is an inspiration credit, not a license grant for Boxhead material.
+
+SNES DIGGY GAME: ART
+
+The following packs are published under CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+RottingPixels - Cave Platformer Tileset
+https://opengameart.org/content/2d-cave-platformer-tileset-16x16
+Cave terrain and rock/brick/ledge tiles; recolored, rotated and mirrored for
+the underground regions, mineral backings and core-chamber plinth.
+
+Kenney - Pixel Platformer Industrial Expansion
+https://kenney.nl/assets/pixel-platformer-industrial-expansion
+Machinery, cab, conveyor/treads, shop, station, lift and equipment components;
+adapted from 18x18 to 16x16. Original pack notice: licenses/kenney-industrial.txt.
+
+thekingphoenix - Minery Icons!
+https://opengameart.org/content/minery-icons
+Torch, ladder and pack icons; cropped/resized for the game.
+
+acdrnx - Mining Pixel Game Asset
+https://opengameart.org/content/mining-pixel-game-asset
+Minerals, boulders, drill parts and core silhouette; cropped, scaled and
+recolored. The player combines these drill parts with Kenney components.
+
+CC0 attribution is voluntary; these credits acknowledge the creators.
+Diggy's campaign, mineral/economy tables, travel stops, ending, code-native HUD
+alphabet, targeting brackets, fracture overlays and effects were authored for
+the project. Its repository carries the MIT notice preserved below, alongside
+the separate terms for third-party assets and components.
+
+SNES DIGGY GAME: MUSIC
+
+congusbongus - My Street - CC0 1.0
+https://opengameart.org/content/my-street
+
+oGnomo - Magic Box: Alchemy Lab (module: ognomo_-_7basement.xm)
+https://ognomo.bandcamp.com/album/magic-box
+https://ognomo.itch.io/magic-box-cute-royalty-free-music
+The author's Bandcamp prose grants CC0; the same page's license badge links
+to CC BY 4.0. The itch.io page also permits use without attribution. Both
+records are acknowledged here; this credit does not silently resolve their
+mixed labeling. Attribution, source links and the changes below are retained.
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+sauer2 - Deep underground B (devhell1.xm) and Deep underground A (devhell2.xm)
+CC0 1.0: https://opengameart.org/content/2-creepy-background-songs
+
+These four tracks were rearranged for six SNES voices, resampled, processed
+with Gaussian compensation and BRR-encoded. They are adaptations of the named
+works, not newly composed project music. Diggy's current gameplay sound effects
+are project-authored synthesized sounds, not the downloaded research SFX packs.
+
+CODE, AUDIO AND SHARED FOUNDATION
+
+Phillip May and snes-homebrew / SNES Celeste contributors - MIT
+https://github.com/Phillip-May/snes-homebrew
+The retained notice reads: Copyright (c) 2021 Phillip.
+Diggy's SNES/SPC foundation and Zombies' adapted startup, NMI, hardware setup,
+SPC upload and SPC linker arrangement descend from this code. Collection
+integration adds a selector, relocation and launch-time compression.
+Full notice: licenses/snes-homebrew-MIT.txt.
+
+Olav Sørensen / 8bitbubsy - FastTracker II clone - BSD 3-Clause
+https://github.com/8bitbubsy/ft2-clone
+Diggy's audio implementation includes FT2-compatible automation, a matching
+manual-vibrato table and documented FT2-derived mixer rounding. Extracted
+replayer functions also support desktop reference tests. The runtime use is
+why the BSD notice accompanies the ROM, not just source/test distributions.
+Full notice: licenses/ft2-clone-BSD-3-Clause.txt.
+
+Tepples - Gaussian-compensation filter coefficients published in BRRtools
+https://github.com/Optiroc/BRRtools/blob/master/src/brr_encoder.c
+BRRtools by Bregalad, with Kode54, nyanpasu64 and Optiroc credited upstream.
+Diggy's converter normalizes the coefficients and adds loop handling/headroom.
+The recorded permission is informal redistribution/improvement permission
+with acknowledgement of authorship; it is not a standard MIT or CC0 license.
+Permission record: licenses/BRRtools-permission.txt.
+
+LLVM / llvm-mos compiler and SDK contributors, including Phillip May's
+SPC700 compiler work - Apache 2.0 with LLVM Exceptions, plus component notices
+https://github.com/llvm-mos/llvm-mos
+https://github.com/llvm-mos/llvm-mos-sdk
+https://github.com/Phillip-May/llvm-mos-spc700
+Compiler tools and linked C/compiler support. Local 65816 toolchain work and
+LoROM adaptation are also acknowledged. The full SDK notice includes additional
+component terms; those listings do not mean every listed platform is in the ROM.
+Full notice: licenses/llvm-mos-sdk-LICENSE.txt.
+
+DEVELOPMENT AND TEST TOOL ACKNOWLEDGEMENTS
+
+Mesen 2 - Sour and contributors - GPL v3; external emulator/testing tool.
+https://github.com/SourMesen/Mesen2
+Game_Music_Emu - Shay Green / blargg and contributors - LGPL 2.1 or later;
+desktop SPC/DSP rendering and fidelity tests, not linked into the game ROM.
+https://github.com/libgme/game-music-emu
+Python/PSF, Pillow/PIL contributors, NumPy developers, FFmpeg contributors,
+libopenmpt contributors, LAME contributors, GCC and MinGW-w64 contributors -
+build, conversion, preview and test tools. Volker Barthelmann, Frank Wille
+and contributors - vbcc/vasm/vlink/vclib for the optional Diggy audio lab.
+Tool license details and source-only research credits are in
+ATTRIBUTION-REVIEW.txt. Desktop tools are not part of the ROM download.
+
+These credits identify contributions and their recorded terms. They do not
+relicense third-party work or claim endorsement by the named creators.
+Distribute this file and the accompanying licenses directory with the ROM.

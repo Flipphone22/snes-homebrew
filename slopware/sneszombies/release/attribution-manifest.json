@@ -1,0 +1,88 @@
+{
+  "reviewed": "2026-10-29",
+  "scope": "Attribution and itch.io draft for the existing canonical dual ROM; no game or ROM changes",
+  "rom_sha256": "7415bb7ca39bad8005eb6a8b82086c2bc89b7deaea61de224453c02ec7679c10",
+  "rom_bytes": 524288,
+  "diggy_source_root": "~\\snesdiggame\\snes-homebrew\\snes-MicroDigDeep",
+  "identical_to_original_diggy": {
+    "src/assets/graphics.bin": "1cc9b31c936350ceba7309c5a82e88c28506f354aa983d8aaba33d2c0363eddf",
+    "src/assets/lighting.bin": "d2052a7fd4be06a622c99e35edc35b3631a2505b3c03577cc5cd3cd213df0d34",
+    "audio/build/payload.bin": "f1cb7aca876cb3ce4f7e8fe5a2a193935cf372c827bd6f3c0a34966b829ecd97",
+    "CREDITS.md": "382d89269f0e6c21217a544ca6c2654f35551e678b5ad1792a7577576469be41",
+    "LICENSE": "dfd392c263772cd8a6de0180b6cd2f0d7262cfce663ec89955b35e99530fea93"
+  },
+  "prior_audit_evidence_files_verified": 202,
+  "selected_music_module_hashes_verified": 4,
+  "ft2_table_verified_in_current_payload": {
+    "offset": 60720,
+    "bytes": 32,
+    "sha256": "a92e89d8de5f7a46e19f58380a6aa98c3859a218310e0cc7aa1a515118faa958"
+  },
+  "sdk_notice_text_matches_current_sdk_source": true,
+  "source_documents": {
+    "CREDITS.md": "b8335eca4902fe283712872ed299fbed613f1dfd25cb1d49b1ee059a23d64864",
+    "vendor/diggame/CREDITS.md": "382d89269f0e6c21217a544ca6c2654f35551e678b5ad1792a7577576469be41",
+    "vendor/diggame/LICENSE": "dfd392c263772cd8a6de0180b6cd2f0d7262cfce663ec89955b35e99530fea93",
+    "vendor/diggame/licenses/credits-audit.json": "a1ca50dc51fed72218e8c4cf7f81a648ab83f9354ad147f72eaffefd50c30578",
+    "tools/assets.py": "9ca880387691670b0e3fb575df223159d45e781fd55aadcfe566aaee851445e7",
+    "src/spc.c": "50f9dedabc0640542e1a721e408c4878e02dfacd5d47f1ded88aa3abc42b6f39",
+    "tools/build_dig_overlay.py": "a0ccbfe842cad6fa3c3d6690f9f8f3e9022f38a221eda0c3d95974fab727db16"
+  },
+  "original_diggy_documents": {
+    "CREDITS.md": "382d89269f0e6c21217a544ca6c2654f35551e678b5ad1792a7577576469be41",
+    "LICENSE_AUDIT.md": "f56c99b4a1616d95e8e8ca6c58d050a3df4f88b967b11341a5cb529a197a81f2",
+    "INDEPENDENCE.md": "0713a5be52f9d1e3e46f2612bce0378a7257e7995289c662ecbc589d4b1bca8a",
+    "assets/cc0/manifest.json": "b5d8061c880dac2da977606a0cdff26e58a66a8305b785a3716a75c132489cba",
+    "research/audio/music-selection.json": "50e301ff901329df756c9be2d405d5a2f592fed6446579a23cf0dd15e7fb1e95"
+  },
+  "copied_notices": {
+    "snes-homebrew-MIT.txt": {
+      "source": "vendor\\diggame\\licenses\\snes-homebrew-MIT.txt",
+      "sha256": "dfd392c263772cd8a6de0180b6cd2f0d7262cfce663ec89955b35e99530fea93"
+    },
+    "ft2-clone-BSD-3-Clause.txt": {
+      "source": "vendor\\diggame\\licenses\\ft2-clone-BSD-3-Clause.txt",
+      "sha256": "5245b2cfbde89276fe6b7083b0fe385dabdb67e18184519b8b5fac579461b1fa"
+    },
+    "llvm-mos-sdk-LICENSE.txt": {
+      "source": "vendor\\diggame\\licenses\\llvm-mos-sdk-LICENSE.txt",
+      "sha256": "88309ee84ba5abc02139e7048d024784dd2fd13a677de9b41189733a8d23ae93"
+    },
+    "BRRtools-permission.txt": {
+      "source": "vendor\\diggame\\licenses\\BRRtools-permission.txt",
+      "sha256": "878fabf950cb26148182ef73f61ff4f421254cf5adcd590fc217cec54c2d4da1"
+    },
+    "kenney-industrial.txt": {
+      "source": "assets\\cc0\\kenney-industrial\\License.txt",
+      "sha256": "f3413899d1ca5e7d6e889755fd5718d2fe194f115cb42dd436c8db5c6d8a6837"
+    }
+  },
+  "issues": [
+    "No blanket license declared for new Zombies content",
+    "oGnomo CC0 prose versus CC BY 4.0 badge",
+    "BRRtools informal permission, not a standard named license"
+  ],
+  "drafts": {
+    "ATTRIBUTION-DETAILS.txt": "3f017bdead4728ddd0024bafaf8c78e60588cbaba06ac66a3894f3c1f4c7b041",
+    "ATTRIBUTION-REVIEW.txt": "8130615c12e79906ce7caac62d125a7f9526a46e6e546ca729766ac21b3f4d66",
+    "CREDITS.txt": "74087fa334a53ae2e5c82c62fd54ddf5c084791620ef83c145b222e3b30f6d5b",
+    "ITCHIO.txt": "c57fafe7f3fe7f411e61ee27f2fbe6e16162a7217de323c635d35d009c6146e7"
+  },
+  "notice_index_sha256": "f2383005bb9b63e3dd9416680538a0cea0137badc2a504389534e255c7cb9ba4",
+  "primary_sources_rechecked": [
+    "https://www.newgrounds.com/portal/view/378950",
+    "https://opengameart.org/content/2d-cave-platformer-tileset-16x16",
+    "https://kenney.nl/assets/pixel-platformer-industrial-expansion",
+    "https://opengameart.org/content/minery-icons",
+    "https://opengameart.org/content/mining-pixel-game-asset",
+    "https://opengameart.org/content/my-street",
+    "https://ognomo.bandcamp.com/album/magic-box",
+    "https://ognomo.itch.io/magic-box-cute-royalty-free-music",
+    "https://opengameart.org/content/2-creepy-background-songs",
+    "https://github.com/Phillip-May/snes-homebrew/blob/master/LICENSE",
+    "https://raw.githubusercontent.com/8bitbubsy/ft2-clone/master/LICENSE",
+    "https://raw.githubusercontent.com/Optiroc/BRRtools/master/README.md",
+    "https://raw.githubusercontent.com/llvm-mos/llvm-mos-sdk/main/LICENSE"
+  ],
+  "primary_source_note": "Kenney author-page search result plus original bundled notice; other active-art/music/code pages opened. Additional tool license URLs are listed in ATTRIBUTION-REVIEW.txt."
+}

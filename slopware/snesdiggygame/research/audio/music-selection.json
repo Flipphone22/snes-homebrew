@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-26",
+  "status": "implemented_in_gameplay",
+  "path_base": "this_manifest_directory",
+  "engine_base": "Extend the existing snes-Celeste-derived llvm-mos SPC700 driver",
+  "music": [
+    {
+      "order": 0,
+      "id": "my-street",
+      "role": "surface_and_shallow",
+      "title": "My Street",
+      "author": "congusbongus",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/my-street",
+      "source": "sources/my-street/extracted/my street.xm",
+      "sha256": "197939b5bba8297f1b352259d18e4b1575daa699c7b6fa49ff747bed63587b9e",
+      "preview": "previews/my-street.mp3",
+      "samples": "samples/my-street",
+      "channels": 8,
+      "estimated_brr_bytes": 5940,
+      "pattern_bytes": 22488,
+      "arrangement_status": "implemented_six_voice_resident_arrangement",
+      "converted_spc_status": "implemented_runtime_validated"
+    },
+    {
+      "order": 1,
+      "id": "ognomo-7basement",
+      "role": "middle_depth",
+      "title": "Magic Box: Alchemy Lab",
+      "author": "oGnomo",
+      "license": "CC0-1.0",
+      "page": "https://ognomo.bandcamp.com/album/magic-box",
+      "source": "sources/magic-box/ognomo_-_7basement.xm",
+      "sha256": "7900323b4c65ccdbcb24d1719e4291ef481c674bdb9974669cfa4e4beff7a8a2",
+      "preview": "previews/ognomo-7basement.mp3",
+      "samples": "samples/ognomo-7basement",
+      "channels": 8,
+      "estimated_brr_bytes": 42777,
+      "pattern_bytes": 4526,
+      "arrangement_status": "implemented_six_voice_resident_arrangement",
+      "converted_spc_status": "implemented_runtime_validated",
+      "license_note": "Author Bandcamp prose grants CC0; badge links CC BY 4.0. Author itch.io page permits use without attribution. Retain author/source/license/modification credits; see CREDITS.md and LICENSE_AUDIT.md."
+    },
+    {
+      "order": 2,
+      "id": "devhell1",
+      "role": "deep",
+      "title": "Deep underground B",
+      "author": "sauer2",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/2-creepy-background-songs",
+      "source": "sources/creepy/extracted/devhell1.xm",
+      "sha256": "2af98341ea8378a203679f4dff4e26894f7a611a50a5fc27de682a5a117694f1",
+      "preview": "previews/devhell1.mp3",
+      "samples": "samples/devhell1",
+      "channels": 6,
+      "estimated_brr_bytes": 1260,
+      "pattern_bytes": 3463,
+      "arrangement_status": "implemented_six_voice_resident_arrangement",
+      "converted_spc_status": "implemented_runtime_validated"
+    },
+    {
+      "order": 3,
+      "id": "devhell2",
+      "role": "deepest",
+      "title": "Deep underground A",
+      "author": "sauer2",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/2-creepy-background-songs",
+      "source": "sources/creepy/extracted/devhell2.xm",
+      "sha256": "587d6f3d69a83fa3a2ca0c3705c23bd4210386069e689f7c348545b08188aaeb",
+      "preview": "previews/devhell2.mp3",
+      "samples": "samples/devhell2",
+      "channels": 5,
+      "estimated_brr_bytes": 1593,
+      "pattern_bytes": 1129,
+      "arrangement_status": "implemented_six_voice_resident_arrangement",
+      "converted_spc_status": "implemented_runtime_validated"
+    }
+  ],
+  "sfx_selection_status": "implemented_project_authored_synthesis_13_effects_native_wav_previews",
+  "title_and_victory_music_status": "implemented_title_my_street_victory_current_depth",
+  "proposed_runtime": {
+    "status": "implemented_configuration_retained_under_historical_key",
+    "music_voices": 6,
+    "sfx_voices": 2,
+    "max_logical_song_contexts": 2,
+    "transition_mode": "staggered_per_voice_fade_out_handoff_fade_in",
+    "depth_units": "absolute_world_row_matching_current_hud",
+    "surface_row": 6,
+    "endpoint_hysteresis_rows": 4,
+    "bands": [
+      {
+        "from": "my-street",
+        "to": "ognomo-7basement",
+        "first_row": 96,
+        "last_row": 143
+      },
+      {
+        "from": "ognomo-7basement",
+        "to": "devhell1",
+        "first_row": 276,
+        "last_row": 323
+      },
+      {
+        "from": "devhell1",
+        "to": "devhell2",
+        "first_row": 456,
+        "last_row": 503
+      }
+    ]
+  },
+  "selection_date": "2026-09-23",
+  "documentation": "../../audio/GAMEPLAY.md"
+}

@@ -1,0 +1,2 @@
+#define SPC_ENTRY 512u
+#define SPC_PAYLOAD_SIZE 61973u

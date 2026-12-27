@@ -1,0 +1,13 @@
+Zombie/player sprites, terrain, HUD and Zombies SFX - original project assets.
+Cave Platformer Tileset (RottingPixels) - https://opengameart.org/content/2d-cave-platformer-tileset-16x16
+Pixel Platformer Industrial Expansion (Kenney) - https://kenney.nl/assets/pixel-platformer-industrial-expansion
+Minery Icons (thekingphoenix) - https://opengameart.org/content/minery-icons
+Mining Pixel Game Asset (acdrnx) - https://opengameart.org/content/mining-pixel-game-asset
+My Street (congusbongus) - https://opengameart.org/content/my-street
+Alchemy Lab / Magic Box (oGnomo) - https://ognomo.bandcamp.com/album/magic-box
+Deep underground A/B (sauer2) - https://opengameart.org/content/2-creepy-background-songs
+SNES code foundation (Phillip May and contributors) - https://github.com/Phillip-May/snes-homebrew
+FT2 audio material (Olav Sorensen / 8bitbubsy) - https://github.com/8bitbubsy/ft2-clone
+Gaussian filter coefficients (Tepples, via BRRtools) - https://github.com/Optiroc/BRRtools
+Compiler and SDK (llvm-mos contributors) - https://github.com/llvm-mos/llvm-mos-sdk
+Gameplay inspiration: Boxhead: 2Play Rooms (Sean Cooper) - https://www.newgrounds.com/portal/view/378950

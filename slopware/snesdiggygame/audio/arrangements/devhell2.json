@@ -1,0 +1,8 @@
+{
+  "source_id": "devhell2",
+  "status": "original five note channels preserved; sixth slot silent",
+  "slots": [1, 2, 3, 4, 5, null],
+  "global_commands": "retain all source channels",
+  "entry_order": 0,
+  "entry_row": 0
+}

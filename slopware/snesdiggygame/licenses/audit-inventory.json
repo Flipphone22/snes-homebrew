@@ -1,0 +1,1605 @@
+{
+  "audit_date": "2026-09-29",
+  "notice_copies": [
+    {
+      "file": "licenses/snes-homebrew-MIT.txt",
+      "copied_from": "~\\snesdiggame\\snes-homebrew\\LICENSE",
+      "sha256": "dfd392c263772cd8a6de0180b6cd2f0d7262cfce663ec89955b35e99530fea93"
+    },
+    {
+      "file": "licenses/llvm-mos-sdk-LICENSE.txt",
+      "copied_from": "~\\Documents\\llvm-mos-sdk\\LICENSE",
+      "sha256": "88309ee84ba5abc02139e7048d024784dd2fd13a677de9b41189733a8d23ae93"
+    },
+    {
+      "file": "licenses/ft2-clone-BSD-3-Clause.txt",
+      "copied_from": "audio\\tests\\reference\\LICENSE.ft2",
+      "sha256": "5245b2cfbde89276fe6b7083b0fe385dabdb67e18184519b8b5fac579461b1fa"
+    },
+    {
+      "file": "licenses/game-music-emu-LGPL-2.1.txt",
+      "copied_from": "audio\\build\\renderer\\vendor\\license.txt",
+      "sha256": "319daefe38ebeead3df178e5937898a52d67c0c795f54f1c0bb10ac3b9cffb63"
+    }
+  ],
+  "external_manuals": [
+    {
+      "file": "C:\\vbcc65816\\vbcc65816\\vbcc.pdf",
+      "sha256": "870231c91e2d9e7d9147e5cbc326c85444ad280fbe1c29de005367d736889402"
+    },
+    {
+      "file": "C:\\vbcc65816\\vbcc65816\\vasm.pdf",
+      "sha256": "097e45719d5ce4c1f54b61797c188e6f95f08ec020253928297642b422b39946"
+    },
+    {
+      "file": "C:\\vbcc65816\\vbcc65816\\vlink.pdf",
+      "sha256": "48605723db78cf37f0e3c0d47ac93900954b2f01e2b1d5e97cb46f75f80f745e"
+    }
+  ],
+  "scope": "Current independent deep-core expedition, licensed assets/audio, test libraries and research packages. Retired prototype assets are outside the project. Not a legal or clean-room certification.",
+  "active_art_packs": [
+    {
+      "name": "Cave Platformer Tileset",
+      "author": "RottingPixels",
+      "url": "https://opengameart.org/content/2d-cave-platformer-tileset-16x16",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloaded": "2026-09-16"
+    },
+    {
+      "name": "Pixel Platformer Industrial Expansion",
+      "author": "Kenney",
+      "url": "https://kenney.nl/assets/pixel-platformer-industrial-expansion",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloaded": "2026-09-16"
+    },
+    {
+      "name": "Minery Icons",
+      "author": "thekingphoenix",
+      "url": "https://opengameart.org/content/minery-icons",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloaded": "2026-09-16"
+    },
+    {
+      "name": "Mining Pixel Game Asset",
+      "author": "acdrnx",
+      "url": "https://opengameart.org/content/mining-pixel-game-asset",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloaded": "2026-09-16"
+    }
+  ],
+  "selected_music": [
+    {
+      "title": "My Street",
+      "author": "congusbongus",
+      "page": "https://opengameart.org/content/my-street",
+      "license": "CC0-1.0",
+      "source": "sources/my-street/extracted/my street.xm",
+      "sha256": "197939b5bba8297f1b352259d18e4b1575daa699c7b6fa49ff747bed63587b9e"
+    },
+    {
+      "title": "Magic Box: Alchemy Lab",
+      "author": "oGnomo",
+      "page": "https://ognomo.bandcamp.com/album/magic-box",
+      "license": "CC0-1.0",
+      "source": "sources/magic-box/ognomo_-_7basement.xm",
+      "sha256": "7900323b4c65ccdbcb24d1719e4291ef481c674bdb9974669cfa4e4beff7a8a2",
+      "license_note": "Author Bandcamp prose grants CC0; badge links CC BY 4.0. Author itch.io page permits use without attribution. Retain author/source/license/modification credits; see CREDITS.md and LICENSE_AUDIT.md."
+    },
+    {
+      "title": "Deep underground B",
+      "author": "sauer2",
+      "page": "https://opengameart.org/content/2-creepy-background-songs",
+      "license": "CC0-1.0",
+      "source": "sources/creepy/extracted/devhell1.xm",
+      "sha256": "2af98341ea8378a203679f4dff4e26894f7a611a50a5fc27de682a5a117694f1"
+    },
+    {
+      "title": "Deep underground A",
+      "author": "sauer2",
+      "page": "https://opengameart.org/content/2-creepy-background-songs",
+      "license": "CC0-1.0",
+      "source": "sources/creepy/extracted/devhell2.xm",
+      "sha256": "587d6f3d69a83fa3a2ca0c3705c23bd4210386069e689f7c348545b08188aaeb"
+    }
+  ],
+  "hash_verification": [
+    {
+      "file": "assets/cc0/cave-tiles.png",
+      "group": "active_art",
+      "sha256": "9d766eb88e69ee79cc396de33c435e9688bc5a9c24119ca2dc8b10ba37604500",
+      "expected_sha256": "9d766eb88e69ee79cc396de33c435e9688bc5a9c24119ca2dc8b10ba37604500",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0000.png",
+      "group": "active_art",
+      "sha256": "b83ae8aa42987044cd7a28aa69ea2cbf7e6d32d4958e70e97ba26a754f974908",
+      "expected_sha256": "b83ae8aa42987044cd7a28aa69ea2cbf7e6d32d4958e70e97ba26a754f974908",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0001.png",
+      "group": "active_art",
+      "sha256": "7753683c0900f35979e42edc03bc3713225c188e10f3892e9053fec60caadb9e",
+      "expected_sha256": "7753683c0900f35979e42edc03bc3713225c188e10f3892e9053fec60caadb9e",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0002.png",
+      "group": "active_art",
+      "sha256": "bb0592636457e45f17ea7d57dcc1ee69e72c3c2e9efe337ab2ae94a23d31b309",
+      "expected_sha256": "bb0592636457e45f17ea7d57dcc1ee69e72c3c2e9efe337ab2ae94a23d31b309",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0003.png",
+      "group": "active_art",
+      "sha256": "2220ce77d2d1e58927450c19415024d5ea74a272298655c094c1e1cdbe94bd6f",
+      "expected_sha256": "2220ce77d2d1e58927450c19415024d5ea74a272298655c094c1e1cdbe94bd6f",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0004.png",
+      "group": "active_art",
+      "sha256": "192b63e79b54c9d5290456b071a11c4c7424cf2f97ae7e48d2755f403d2e2b39",
+      "expected_sha256": "192b63e79b54c9d5290456b071a11c4c7424cf2f97ae7e48d2755f403d2e2b39",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0005.png",
+      "group": "active_art",
+      "sha256": "948585d07e0772a465057b0d0d9d8a4352a0e813ca8c0366f08ad36fae6c37d0",
+      "expected_sha256": "948585d07e0772a465057b0d0d9d8a4352a0e813ca8c0366f08ad36fae6c37d0",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0006.png",
+      "group": "active_art",
+      "sha256": "bb171971b9529dc2ea7a4c8e4624f384a96164d18de3f613fa57349bdb3708a4",
+      "expected_sha256": "bb171971b9529dc2ea7a4c8e4624f384a96164d18de3f613fa57349bdb3708a4",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0007.png",
+      "group": "active_art",
+      "sha256": "599d666e67e5335abae20a078c04c7f4ce96cfeccf3699e1cc928a8924081354",
+      "expected_sha256": "599d666e67e5335abae20a078c04c7f4ce96cfeccf3699e1cc928a8924081354",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0008.png",
+      "group": "active_art",
+      "sha256": "c9631ba3b7886b02964af4ff80942abf37d5b26b8c2823b785477d9ab4d35e6a",
+      "expected_sha256": "c9631ba3b7886b02964af4ff80942abf37d5b26b8c2823b785477d9ab4d35e6a",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0009.png",
+      "group": "active_art",
+      "sha256": "a0972c85001f02b89895b8b90be374f2343913cca24aae5fcff67a4797986f2d",
+      "expected_sha256": "a0972c85001f02b89895b8b90be374f2343913cca24aae5fcff67a4797986f2d",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0010.png",
+      "group": "active_art",
+      "sha256": "c7cf6a98598a81b9778e94ef034f314f8f6cfbed92a1a0337e4ab358f45bbfe3",
+      "expected_sha256": "c7cf6a98598a81b9778e94ef034f314f8f6cfbed92a1a0337e4ab358f45bbfe3",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0011.png",
+      "group": "active_art",
+      "sha256": "c2c8a2d39733827ba27dca5a18bb6d6030eebc1a50ad8ee242bf36ac2089c40f",
+      "expected_sha256": "c2c8a2d39733827ba27dca5a18bb6d6030eebc1a50ad8ee242bf36ac2089c40f",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0012.png",
+      "group": "active_art",
+      "sha256": "391a5ec85b5a7623d73e09200f87b76617586fe0408dcbe2073c37a9603229ea",
+      "expected_sha256": "391a5ec85b5a7623d73e09200f87b76617586fe0408dcbe2073c37a9603229ea",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0013.png",
+      "group": "active_art",
+      "sha256": "4111e31949d9b2eeb2157469690740bc5507014a3e2a733ec85215986919595e",
+      "expected_sha256": "4111e31949d9b2eeb2157469690740bc5507014a3e2a733ec85215986919595e",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0014.png",
+      "group": "active_art",
+      "sha256": "0d89f34c98ce2d31296cd69ed3ab8868c0ac457eb62603fdda8a6eb1d9f491af",
+      "expected_sha256": "0d89f34c98ce2d31296cd69ed3ab8868c0ac457eb62603fdda8a6eb1d9f491af",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0015.png",
+      "group": "active_art",
+      "sha256": "c8dcfb3eb5a3b1c25d23deeefbf75009585d3b1764add9f38bcacb182224251e",
+      "expected_sha256": "c8dcfb3eb5a3b1c25d23deeefbf75009585d3b1764add9f38bcacb182224251e",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0016.png",
+      "group": "active_art",
+      "sha256": "ca6474ce35067fdad8e5962d36e5e017d50eba244f7fe8e5786de91630f13498",
+      "expected_sha256": "ca6474ce35067fdad8e5962d36e5e017d50eba244f7fe8e5786de91630f13498",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0017.png",
+      "group": "active_art",
+      "sha256": "f210ae2bcf9317bc20094d68147ebc2dfb93f54c4f28d5ff5b34692c9ca304cc",
+      "expected_sha256": "f210ae2bcf9317bc20094d68147ebc2dfb93f54c4f28d5ff5b34692c9ca304cc",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0018.png",
+      "group": "active_art",
+      "sha256": "be760bfd8496639876d07953f8eff3ec3df4f2d021ad52c8aaedd10bd2fbb42d",
+      "expected_sha256": "be760bfd8496639876d07953f8eff3ec3df4f2d021ad52c8aaedd10bd2fbb42d",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0019.png",
+      "group": "active_art",
+      "sha256": "7079f37f86551765fbeb523c698742ccf50f17c07dc09f3de1a026af01542ddf",
+      "expected_sha256": "7079f37f86551765fbeb523c698742ccf50f17c07dc09f3de1a026af01542ddf",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0020.png",
+      "group": "active_art",
+      "sha256": "08ff47864f78751024c8565f9910241aa0f072b4e418aa5b368f1a209696162f",
+      "expected_sha256": "08ff47864f78751024c8565f9910241aa0f072b4e418aa5b368f1a209696162f",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0021.png",
+      "group": "active_art",
+      "sha256": "6f89d3bd2b9c6f3170897a483e0d8af48ccb337df348c19984db046aca777115",
+      "expected_sha256": "6f89d3bd2b9c6f3170897a483e0d8af48ccb337df348c19984db046aca777115",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0022.png",
+      "group": "active_art",
+      "sha256": "f5ab3a3058242c587d3932aaedd0703802388071c419ed812b6b70a488e7b647",
+      "expected_sha256": "f5ab3a3058242c587d3932aaedd0703802388071c419ed812b6b70a488e7b647",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0023.png",
+      "group": "active_art",
+      "sha256": "7357e960987a93a4ea6eecf92b045687236be397c956b79ad861e49330349ea6",
+      "expected_sha256": "7357e960987a93a4ea6eecf92b045687236be397c956b79ad861e49330349ea6",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0024.png",
+      "group": "active_art",
+      "sha256": "afc278f9f6714c43e38143914999fe8874c84f8e80ddc16b557ebf19e99a2427",
+      "expected_sha256": "afc278f9f6714c43e38143914999fe8874c84f8e80ddc16b557ebf19e99a2427",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0025.png",
+      "group": "active_art",
+      "sha256": "78afb21a6766286e3e78be280772385a8703abf3239b6d7e2c4fb0a8ac0d0a92",
+      "expected_sha256": "78afb21a6766286e3e78be280772385a8703abf3239b6d7e2c4fb0a8ac0d0a92",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0026.png",
+      "group": "active_art",
+      "sha256": "a83ddad0c99aacc653ec960aa9d889ea526fe3cb49a1401356e0f7abac3ec1d2",
+      "expected_sha256": "a83ddad0c99aacc653ec960aa9d889ea526fe3cb49a1401356e0f7abac3ec1d2",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0027.png",
+      "group": "active_art",
+      "sha256": "9b719372918d2924b0815beb47ccca243fc48f629d23b37e5f5f8ec21eb64e6c",
+      "expected_sha256": "9b719372918d2924b0815beb47ccca243fc48f629d23b37e5f5f8ec21eb64e6c",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0028.png",
+      "group": "active_art",
+      "sha256": "7e10dd14c2772ed2091a041935b7410ad1ef727d7b2cb37c92ac38c75d8d8646",
+      "expected_sha256": "7e10dd14c2772ed2091a041935b7410ad1ef727d7b2cb37c92ac38c75d8d8646",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0029.png",
+      "group": "active_art",
+      "sha256": "7f4228461d61bafe8f46ee7156be5b2900da45c960ecea6dc58e4eb77f9bea94",
+      "expected_sha256": "7f4228461d61bafe8f46ee7156be5b2900da45c960ecea6dc58e4eb77f9bea94",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0030.png",
+      "group": "active_art",
+      "sha256": "2b375ebf2a8d659b809c23c00b3b64f6bf78169ba720292660edc3894181cdd4",
+      "expected_sha256": "2b375ebf2a8d659b809c23c00b3b64f6bf78169ba720292660edc3894181cdd4",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0031.png",
+      "group": "active_art",
+      "sha256": "588d9db544d627c1b4ed6ed38f81c8859739ecf65d87e463cf11572012c65ba1",
+      "expected_sha256": "588d9db544d627c1b4ed6ed38f81c8859739ecf65d87e463cf11572012c65ba1",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0032.png",
+      "group": "active_art",
+      "sha256": "e0598995bd5972186a470f94ca4c852e91eff8558a5b5b6fdd4699b680d41280",
+      "expected_sha256": "e0598995bd5972186a470f94ca4c852e91eff8558a5b5b6fdd4699b680d41280",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0033.png",
+      "group": "active_art",
+      "sha256": "4d7a5fda0270d0198106a8a514f07fea6e4625cc4426a492232c9e60c84d9e6a",
+      "expected_sha256": "4d7a5fda0270d0198106a8a514f07fea6e4625cc4426a492232c9e60c84d9e6a",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0034.png",
+      "group": "active_art",
+      "sha256": "eccd89d4811c82e557bd9291f37c72c02eb2f3f2bf1bf56df05644be54c70ff9",
+      "expected_sha256": "eccd89d4811c82e557bd9291f37c72c02eb2f3f2bf1bf56df05644be54c70ff9",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0035.png",
+      "group": "active_art",
+      "sha256": "4f7f2a3610d0b0172c4f3d2d008327bbcf4781f4350ce71b348709eff8be3509",
+      "expected_sha256": "4f7f2a3610d0b0172c4f3d2d008327bbcf4781f4350ce71b348709eff8be3509",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0036.png",
+      "group": "active_art",
+      "sha256": "fbf239daa4bfa1b0ae6669180689e0f2ddf50a1a404fcefd1b2422c735637955",
+      "expected_sha256": "fbf239daa4bfa1b0ae6669180689e0f2ddf50a1a404fcefd1b2422c735637955",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0037.png",
+      "group": "active_art",
+      "sha256": "b309bf9fc33a6029f30dc001fccee8dc3f647b0ee36b29ab2c9737bc2d5beb0f",
+      "expected_sha256": "b309bf9fc33a6029f30dc001fccee8dc3f647b0ee36b29ab2c9737bc2d5beb0f",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0038.png",
+      "group": "active_art",
+      "sha256": "77932cb07152ea0c2180ff2dd7a8c762ae1b0335f56bb0d967ee356c212f6c4c",
+      "expected_sha256": "77932cb07152ea0c2180ff2dd7a8c762ae1b0335f56bb0d967ee356c212f6c4c",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0039.png",
+      "group": "active_art",
+      "sha256": "c614928b8d337b9358941e7600a1e44e44e5954d239862a9d86e13fa101f304c",
+      "expected_sha256": "c614928b8d337b9358941e7600a1e44e44e5954d239862a9d86e13fa101f304c",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0040.png",
+      "group": "active_art",
+      "sha256": "6eccbd0f017dffd012b9c4d1c857511024dfde65bb3aa84c27132ffc871a1c00",
+      "expected_sha256": "6eccbd0f017dffd012b9c4d1c857511024dfde65bb3aa84c27132ffc871a1c00",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0041.png",
+      "group": "active_art",
+      "sha256": "f46e1a3ac5cd9e139f5efac6f5d85a92b48e6ef17d1402b4f64003ac20007da3",
+      "expected_sha256": "f46e1a3ac5cd9e139f5efac6f5d85a92b48e6ef17d1402b4f64003ac20007da3",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0042.png",
+      "group": "active_art",
+      "sha256": "761543eae8bf4516d95fdf0aac2369cb382d5d613da443b9523faf916fefe0fd",
+      "expected_sha256": "761543eae8bf4516d95fdf0aac2369cb382d5d613da443b9523faf916fefe0fd",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0043.png",
+      "group": "active_art",
+      "sha256": "69f2e5f1ea546f5ca65edaa33a65a80d261a0a12212f3ee091e1af707183f355",
+      "expected_sha256": "69f2e5f1ea546f5ca65edaa33a65a80d261a0a12212f3ee091e1af707183f355",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0044.png",
+      "group": "active_art",
+      "sha256": "788a84b43d41064cf59fe4f25707be34ef59dc22d54b3e29f2de1605eb606ed9",
+      "expected_sha256": "788a84b43d41064cf59fe4f25707be34ef59dc22d54b3e29f2de1605eb606ed9",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0045.png",
+      "group": "active_art",
+      "sha256": "073823fbfdd815e420605fa0e8d078429f7c5c326546947d580abfd8411d509a",
+      "expected_sha256": "073823fbfdd815e420605fa0e8d078429f7c5c326546947d580abfd8411d509a",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0046.png",
+      "group": "active_art",
+      "sha256": "4a8ec868a1b7ed3971c8e21711a869369402ec8880af7fbe06a5639206191650",
+      "expected_sha256": "4a8ec868a1b7ed3971c8e21711a869369402ec8880af7fbe06a5639206191650",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0047.png",
+      "group": "active_art",
+      "sha256": "99c4a5a0e3ab023cb311f7dc97ddc054e42129b405c07bc75c3b4eb13f6365d4",
+      "expected_sha256": "99c4a5a0e3ab023cb311f7dc97ddc054e42129b405c07bc75c3b4eb13f6365d4",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0048.png",
+      "group": "active_art",
+      "sha256": "1bab8eb6d9df7e2b77021330a08cecabdc3eefaaca785dc58c4b03c633114aff",
+      "expected_sha256": "1bab8eb6d9df7e2b77021330a08cecabdc3eefaaca785dc58c4b03c633114aff",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0049.png",
+      "group": "active_art",
+      "sha256": "916d09094bbec6e5ba9be13af5c5a9c82d9417ca84e3d9632a1b4b0c0b3df8a5",
+      "expected_sha256": "916d09094bbec6e5ba9be13af5c5a9c82d9417ca84e3d9632a1b4b0c0b3df8a5",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0050.png",
+      "group": "active_art",
+      "sha256": "95b9a7db48b874855f44164d30ca38d197913fdf2ad7db295d00f4ecc6e0ff2f",
+      "expected_sha256": "95b9a7db48b874855f44164d30ca38d197913fdf2ad7db295d00f4ecc6e0ff2f",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0051.png",
+      "group": "active_art",
+      "sha256": "68b3cc159fcfa35a15f0652d5e407790db56148be3e767f1a6236ca8a9264130",
+      "expected_sha256": "68b3cc159fcfa35a15f0652d5e407790db56148be3e767f1a6236ca8a9264130",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0052.png",
+      "group": "active_art",
+      "sha256": "0457846257e0bea30a6e93615662343fa7cbeca0810f2bd7c5bd7ade33f3970b",
+      "expected_sha256": "0457846257e0bea30a6e93615662343fa7cbeca0810f2bd7c5bd7ade33f3970b",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0053.png",
+      "group": "active_art",
+      "sha256": "dda97539660d089219de1b0b29d76023415843edf3c13240ff3bea2eee6702b3",
+      "expected_sha256": "dda97539660d089219de1b0b29d76023415843edf3c13240ff3bea2eee6702b3",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0054.png",
+      "group": "active_art",
+      "sha256": "ad54b7e7ea7e9c69e2eeec0db22c88b75c6ea466b5dc6191b3d81ab1390a10c6",
+      "expected_sha256": "ad54b7e7ea7e9c69e2eeec0db22c88b75c6ea466b5dc6191b3d81ab1390a10c6",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0055.png",
+      "group": "active_art",
+      "sha256": "de0954d8dcc3eddb1f3f217a2a3bb3e77b5a3fe1fcde9b9b4ceb8eeb6151adda",
+      "expected_sha256": "de0954d8dcc3eddb1f3f217a2a3bb3e77b5a3fe1fcde9b9b4ceb8eeb6151adda",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0056.png",
+      "group": "active_art",
+      "sha256": "9a2f139dda5442767c254f1667b786f79f59cace14a23ed88be67c6b1c103c31",
+      "expected_sha256": "9a2f139dda5442767c254f1667b786f79f59cace14a23ed88be67c6b1c103c31",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0057.png",
+      "group": "active_art",
+      "sha256": "49d9a02579f93775a93bac37534c4750a2496a473eab82f7b4e0e4fef1f03872",
+      "expected_sha256": "49d9a02579f93775a93bac37534c4750a2496a473eab82f7b4e0e4fef1f03872",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0058.png",
+      "group": "active_art",
+      "sha256": "552232329310b72fe76ff1b6b3f3ca62bbd1c0c46bf9cb3b790fc375a623597c",
+      "expected_sha256": "552232329310b72fe76ff1b6b3f3ca62bbd1c0c46bf9cb3b790fc375a623597c",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0059.png",
+      "group": "active_art",
+      "sha256": "0e7716bac1d57ddb7b0ebb8c530f2489d34e260611a0a62d5e4d951d12a30e02",
+      "expected_sha256": "0e7716bac1d57ddb7b0ebb8c530f2489d34e260611a0a62d5e4d951d12a30e02",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0060.png",
+      "group": "active_art",
+      "sha256": "f9c23ff3667ace720df74b689ee322dd47e36e19b3555b4192eebc3cd1ed4d19",
+      "expected_sha256": "f9c23ff3667ace720df74b689ee322dd47e36e19b3555b4192eebc3cd1ed4d19",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0061.png",
+      "group": "active_art",
+      "sha256": "d0f329206a759f90007f164bf0c393feafc8aac3c654778f9a0da0153bac9bb7",
+      "expected_sha256": "d0f329206a759f90007f164bf0c393feafc8aac3c654778f9a0da0153bac9bb7",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0062.png",
+      "group": "active_art",
+      "sha256": "fc846497ec5dee5e2abcc39f767be89c2219c55b2ced9213e143e255d007ec05",
+      "expected_sha256": "fc846497ec5dee5e2abcc39f767be89c2219c55b2ced9213e143e255d007ec05",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0063.png",
+      "group": "active_art",
+      "sha256": "1f929892199f79a97f7da89d0c372083f518624b2e08041b6481133274f05695",
+      "expected_sha256": "1f929892199f79a97f7da89d0c372083f518624b2e08041b6481133274f05695",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0064.png",
+      "group": "active_art",
+      "sha256": "53eb7fd921af6c7020842ba60f154d0c2c07c0defee7a97ddfa96879941ec789",
+      "expected_sha256": "53eb7fd921af6c7020842ba60f154d0c2c07c0defee7a97ddfa96879941ec789",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0065.png",
+      "group": "active_art",
+      "sha256": "ea2514c5b9de0f57aaa66dc2576a5e5613419511c4ca2af36544dba06c1eba2e",
+      "expected_sha256": "ea2514c5b9de0f57aaa66dc2576a5e5613419511c4ca2af36544dba06c1eba2e",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0066.png",
+      "group": "active_art",
+      "sha256": "f17a2029eea74364a90bbc96dd03ae64e979acea0152d7a7d406d847f9de00cd",
+      "expected_sha256": "f17a2029eea74364a90bbc96dd03ae64e979acea0152d7a7d406d847f9de00cd",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0067.png",
+      "group": "active_art",
+      "sha256": "acec4c51fbbe4ff6086f88a8d4859c15ff4510bb1ad454a3800d9022babedbcf",
+      "expected_sha256": "acec4c51fbbe4ff6086f88a8d4859c15ff4510bb1ad454a3800d9022babedbcf",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0068.png",
+      "group": "active_art",
+      "sha256": "7ac3ef8d44c14b80a1a651f8fb84fe7bdbe3b30cade54510db0b8cfdb3f8bb54",
+      "expected_sha256": "7ac3ef8d44c14b80a1a651f8fb84fe7bdbe3b30cade54510db0b8cfdb3f8bb54",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0069.png",
+      "group": "active_art",
+      "sha256": "48313e8ed7dfcb8e775605487cae961979e3b992fcbdec17e9dce03f1247aa73",
+      "expected_sha256": "48313e8ed7dfcb8e775605487cae961979e3b992fcbdec17e9dce03f1247aa73",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0070.png",
+      "group": "active_art",
+      "sha256": "3f0c5c6407993b1fcd3fd9531cf15fbbebe1d374799564c5a28c8ae2b2438221",
+      "expected_sha256": "3f0c5c6407993b1fcd3fd9531cf15fbbebe1d374799564c5a28c8ae2b2438221",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0071.png",
+      "group": "active_art",
+      "sha256": "0588ee64ac602da1ff890d286da3614f93b29999ad548b6403b629b3e7763817",
+      "expected_sha256": "0588ee64ac602da1ff890d286da3614f93b29999ad548b6403b629b3e7763817",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0072.png",
+      "group": "active_art",
+      "sha256": "9debd06462219e51ce78c629c7d760fd475be82c96a63927c77f30a3ce1e4ed0",
+      "expected_sha256": "9debd06462219e51ce78c629c7d760fd475be82c96a63927c77f30a3ce1e4ed0",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0073.png",
+      "group": "active_art",
+      "sha256": "e806aa2e613cc0a3c2553d85b41894439bba11b57fee1c5b10454d1b17e91c23",
+      "expected_sha256": "e806aa2e613cc0a3c2553d85b41894439bba11b57fee1c5b10454d1b17e91c23",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0074.png",
+      "group": "active_art",
+      "sha256": "86c7b61cd2c03d665f1bd75a4e0b89f99fa7e9ef01def287f1f4642082e68f6f",
+      "expected_sha256": "86c7b61cd2c03d665f1bd75a4e0b89f99fa7e9ef01def287f1f4642082e68f6f",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0075.png",
+      "group": "active_art",
+      "sha256": "5f4c5dcebdd613337f0913a22772ff35ab4bde606a9e71bc1b91dad1f8f6159e",
+      "expected_sha256": "5f4c5dcebdd613337f0913a22772ff35ab4bde606a9e71bc1b91dad1f8f6159e",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0076.png",
+      "group": "active_art",
+      "sha256": "2482accbe1ff6432257f10bfe85f1bcefc065747368f0ecc1af58c328c056832",
+      "expected_sha256": "2482accbe1ff6432257f10bfe85f1bcefc065747368f0ecc1af58c328c056832",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0077.png",
+      "group": "active_art",
+      "sha256": "f6cc98c91cbacf537d9c82c31e3c3e808eb275911d63def5ca9f4b8e7d99be2b",
+      "expected_sha256": "f6cc98c91cbacf537d9c82c31e3c3e808eb275911d63def5ca9f4b8e7d99be2b",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0078.png",
+      "group": "active_art",
+      "sha256": "4aa64b3296ba71b19879a939bb596f260ae33516e6ae8ea104430e86bce6b962",
+      "expected_sha256": "4aa64b3296ba71b19879a939bb596f260ae33516e6ae8ea104430e86bce6b962",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0079.png",
+      "group": "active_art",
+      "sha256": "380c257e5fc4887784cdd06cfb706a805708d6902a52baebca775dc37d31d187",
+      "expected_sha256": "380c257e5fc4887784cdd06cfb706a805708d6902a52baebca775dc37d31d187",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0080.png",
+      "group": "active_art",
+      "sha256": "056d9e52ea5fe19b0f84c025f7a38a22e712a5509d17eddaf61c8e49adde3930",
+      "expected_sha256": "056d9e52ea5fe19b0f84c025f7a38a22e712a5509d17eddaf61c8e49adde3930",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0081.png",
+      "group": "active_art",
+      "sha256": "00bd832d06f5abb6f149305dd57b220dd645b29b9e868c08caf4a30adcfcde5e",
+      "expected_sha256": "00bd832d06f5abb6f149305dd57b220dd645b29b9e868c08caf4a30adcfcde5e",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0082.png",
+      "group": "active_art",
+      "sha256": "75dc6acfd872e791c7477a993d01b3d8d13b01d1be0bf4c8a202cd57dff39cc4",
+      "expected_sha256": "75dc6acfd872e791c7477a993d01b3d8d13b01d1be0bf4c8a202cd57dff39cc4",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0083.png",
+      "group": "active_art",
+      "sha256": "8226ad806e853ab15673397a2c58fd165cd2bfc3fb1cc8bec319f0b65a2ab449",
+      "expected_sha256": "8226ad806e853ab15673397a2c58fd165cd2bfc3fb1cc8bec319f0b65a2ab449",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0084.png",
+      "group": "active_art",
+      "sha256": "42ac665700e81b722fc967672eb26aa5fc04cb26c25befc8ca67cd34c0beb631",
+      "expected_sha256": "42ac665700e81b722fc967672eb26aa5fc04cb26c25befc8ca67cd34c0beb631",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0085.png",
+      "group": "active_art",
+      "sha256": "e229b411ff20f403c94be346bd0fad40b31970ae916da6a50221c693c97a9aed",
+      "expected_sha256": "e229b411ff20f403c94be346bd0fad40b31970ae916da6a50221c693c97a9aed",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0086.png",
+      "group": "active_art",
+      "sha256": "b8af6ad70d6fd6b4f98c7f35c012c21bd58cab10776a56274701319c0622830d",
+      "expected_sha256": "b8af6ad70d6fd6b4f98c7f35c012c21bd58cab10776a56274701319c0622830d",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0087.png",
+      "group": "active_art",
+      "sha256": "0be3cc38c132caebcde2d5249e29b45385cf58a50b839ba374f4965378931e23",
+      "expected_sha256": "0be3cc38c132caebcde2d5249e29b45385cf58a50b839ba374f4965378931e23",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0088.png",
+      "group": "active_art",
+      "sha256": "f26a98012d4dd5ca0b221639f8875b0570eeebb7dac8d59537d33011220c56e6",
+      "expected_sha256": "f26a98012d4dd5ca0b221639f8875b0570eeebb7dac8d59537d33011220c56e6",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0089.png",
+      "group": "active_art",
+      "sha256": "f8b0bdfdf092c0650765d5a6af052924ada02c426a4bb35762ecf7d2a6fd8769",
+      "expected_sha256": "f8b0bdfdf092c0650765d5a6af052924ada02c426a4bb35762ecf7d2a6fd8769",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0090.png",
+      "group": "active_art",
+      "sha256": "e72f52ce8c87a7df27078151b4b40acbe5e6e717e1c2ecae9816a35b2e6e0dc1",
+      "expected_sha256": "e72f52ce8c87a7df27078151b4b40acbe5e6e717e1c2ecae9816a35b2e6e0dc1",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0091.png",
+      "group": "active_art",
+      "sha256": "b793d2783e66bbb718ce2546d34be675fe1678a4c50f74bd0c2d2501f735f11d",
+      "expected_sha256": "b793d2783e66bbb718ce2546d34be675fe1678a4c50f74bd0c2d2501f735f11d",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0092.png",
+      "group": "active_art",
+      "sha256": "0a6b770255bbf13ae9bd62fe33938eae26dcc7227e1e8dbf379e29d3cbe645a7",
+      "expected_sha256": "0a6b770255bbf13ae9bd62fe33938eae26dcc7227e1e8dbf379e29d3cbe645a7",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0093.png",
+      "group": "active_art",
+      "sha256": "9903324ba9140ac7cb9aa9b5854d41bf33e32e2e86dbbb2144371a1c8c0df607",
+      "expected_sha256": "9903324ba9140ac7cb9aa9b5854d41bf33e32e2e86dbbb2144371a1c8c0df607",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0094.png",
+      "group": "active_art",
+      "sha256": "7298689014263f53fbeaa3c40caf3a1196417edca35011376bfb48172df81363",
+      "expected_sha256": "7298689014263f53fbeaa3c40caf3a1196417edca35011376bfb48172df81363",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0095.png",
+      "group": "active_art",
+      "sha256": "6c52fe234032d75e50ae1fb895d3a7b9d27844165321530e40a08a1c02981606",
+      "expected_sha256": "6c52fe234032d75e50ae1fb895d3a7b9d27844165321530e40a08a1c02981606",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0096.png",
+      "group": "active_art",
+      "sha256": "bb340ed4d2201416f22a03da0ac9d9274f0827b66411ec6bffd09f18119e00ac",
+      "expected_sha256": "bb340ed4d2201416f22a03da0ac9d9274f0827b66411ec6bffd09f18119e00ac",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0097.png",
+      "group": "active_art",
+      "sha256": "7bcaad4a07947ca83b767067b6cab25a02d6e2fb943e918a5c6ba2a6c0a8a540",
+      "expected_sha256": "7bcaad4a07947ca83b767067b6cab25a02d6e2fb943e918a5c6ba2a6c0a8a540",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0098.png",
+      "group": "active_art",
+      "sha256": "17a3cb884e8731b12233d740c1a4222171abd4e0422f9180cff731e2a2b7a6e8",
+      "expected_sha256": "17a3cb884e8731b12233d740c1a4222171abd4e0422f9180cff731e2a2b7a6e8",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0099.png",
+      "group": "active_art",
+      "sha256": "db5cef9d1876c07aead700f1f5652400237e0e6188794d450c07777bb12c34e8",
+      "expected_sha256": "db5cef9d1876c07aead700f1f5652400237e0e6188794d450c07777bb12c34e8",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0100.png",
+      "group": "active_art",
+      "sha256": "06e0c0b171bf4052ed7e3e59737cd6875bb6ba607e7ce946225b548adbb14b1c",
+      "expected_sha256": "06e0c0b171bf4052ed7e3e59737cd6875bb6ba607e7ce946225b548adbb14b1c",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0101.png",
+      "group": "active_art",
+      "sha256": "c95980faf00c6085bef87cee6c371fa4c9f71a2a52769ed5e28f9844d74709a0",
+      "expected_sha256": "c95980faf00c6085bef87cee6c371fa4c9f71a2a52769ed5e28f9844d74709a0",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0102.png",
+      "group": "active_art",
+      "sha256": "d08aa37c51656a59ff02822cf3b212643d4fb55d09ada0a544476cd40caa7bb1",
+      "expected_sha256": "d08aa37c51656a59ff02822cf3b212643d4fb55d09ada0a544476cd40caa7bb1",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0103.png",
+      "group": "active_art",
+      "sha256": "aff1402089ae6c0751873e5cc7bc53c969220715d7018513e98b89388d8555de",
+      "expected_sha256": "aff1402089ae6c0751873e5cc7bc53c969220715d7018513e98b89388d8555de",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0104.png",
+      "group": "active_art",
+      "sha256": "660c3cbb847f011b1b5900d3d0cc159a49c766e2ef778646d150a8d170c0b845",
+      "expected_sha256": "660c3cbb847f011b1b5900d3d0cc159a49c766e2ef778646d150a8d170c0b845",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0105.png",
+      "group": "active_art",
+      "sha256": "d66c8e6e2eaed50946a774e01dfc9303011f6a257f1908e8f041bbd55ba30915",
+      "expected_sha256": "d66c8e6e2eaed50946a774e01dfc9303011f6a257f1908e8f041bbd55ba30915",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0106.png",
+      "group": "active_art",
+      "sha256": "2bc30322be87c80ea614009f74d1ec655585cf461e71f7f3b8a85de807b4dc24",
+      "expected_sha256": "2bc30322be87c80ea614009f74d1ec655585cf461e71f7f3b8a85de807b4dc24",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0107.png",
+      "group": "active_art",
+      "sha256": "1c785805f4bca024be331f758fb2f55ad7923b172e84ac58c381fe75475e66ba",
+      "expected_sha256": "1c785805f4bca024be331f758fb2f55ad7923b172e84ac58c381fe75475e66ba",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0108.png",
+      "group": "active_art",
+      "sha256": "bbc13ed3ee8d0ffcb3616a4e737ef20a1687c4e40c28032cc5582d55e535ef13",
+      "expected_sha256": "bbc13ed3ee8d0ffcb3616a4e737ef20a1687c4e40c28032cc5582d55e535ef13",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0109.png",
+      "group": "active_art",
+      "sha256": "50647d610acf2b2a4dfa7825f6aac8e4a288fa11e11c2921ec110f5b074139f1",
+      "expected_sha256": "50647d610acf2b2a4dfa7825f6aac8e4a288fa11e11c2921ec110f5b074139f1",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0110.png",
+      "group": "active_art",
+      "sha256": "a521adc1ceb99916abdbff3de748f3a88fb0b5e4cf95c9a4e9de57ccb5baafa0",
+      "expected_sha256": "a521adc1ceb99916abdbff3de748f3a88fb0b5e4cf95c9a4e9de57ccb5baafa0",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/kenney-industrial/tile_0111.png",
+      "group": "active_art",
+      "sha256": "0cc5df3a3d7dae8f9f33f58e76f15af9ccd0007b73043b8edf503073af729100",
+      "expected_sha256": "0cc5df3a3d7dae8f9f33f58e76f15af9ccd0007b73043b8edf503073af729100",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/minery-icons.png",
+      "group": "active_art",
+      "sha256": "9947e475ce3cae39a8fa3a8496fc8a52104c31873491cc29c92480a63dba2142",
+      "expected_sha256": "9947e475ce3cae39a8fa3a8496fc8a52104c31873491cc29c92480a63dba2142",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/rock.png",
+      "group": "active_art",
+      "sha256": "6728e01aaa6086b5b8a62baf30c3a693c4d35c9538ed3667382794dfbffb006a",
+      "expected_sha256": "6728e01aaa6086b5b8a62baf30c3a693c4d35c9538ed3667382794dfbffb006a",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-gold.png",
+      "group": "active_art",
+      "sha256": "74cc13edcbeb08c76afa10e9694417983cbdfe9939a698294a316e792519f1ec",
+      "expected_sha256": "74cc13edcbeb08c76afa10e9694417983cbdfe9939a698294a316e792519f1ec",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-iron.png",
+      "group": "active_art",
+      "sha256": "ee0cb249f80270c85b0b2549d56ca11330ca5b35e27cfb24c268c5a2bc0e7ddf",
+      "expected_sha256": "ee0cb249f80270c85b0b2549d56ca11330ca5b35e27cfb24c268c5a2bc0e7ddf",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-diamond_green.png",
+      "group": "active_art",
+      "sha256": "11595df9386e3f2195be7a21212fddf8d31932272f38c99a6544e06d558fff5a",
+      "expected_sha256": "11595df9386e3f2195be7a21212fddf8d31932272f38c99a6544e06d558fff5a",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-diamond_blue.png",
+      "group": "active_art",
+      "sha256": "d66efc5680c69406c1ca2b24f9432a63c98dd3c289b66ec375991183dc11ddbf",
+      "expected_sha256": "d66efc5680c69406c1ca2b24f9432a63c98dd3c289b66ec375991183dc11ddbf",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-diamond_pink.png",
+      "group": "active_art",
+      "sha256": "26d16a9082f5b487de62ad020de08b9415fdf3e47d9af21966d900f405e549cc",
+      "expected_sha256": "26d16a9082f5b487de62ad020de08b9415fdf3e47d9af21966d900f405e549cc",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-diamond_red.png",
+      "group": "active_art",
+      "sha256": "1b25880d07033a24fafd2c37a35563d39e8ba99364fd7e303dabe2a35c0bc133",
+      "expected_sha256": "1b25880d07033a24fafd2c37a35563d39e8ba99364fd7e303dabe2a35c0bc133",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-emerald_blue.png",
+      "group": "active_art",
+      "sha256": "c3c660ca539dd222a892db62f0fc4186546f26f8603a33e629cfcdbccc451eb9",
+      "expected_sha256": "c3c660ca539dd222a892db62f0fc4186546f26f8603a33e629cfcdbccc451eb9",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-emerald_red.png",
+      "group": "active_art",
+      "sha256": "7006ce8ef7a030e50f1c7a922bdac978840d730e8597ff56ea81469fb43738db",
+      "expected_sha256": "7006ce8ef7a030e50f1c7a922bdac978840d730e8597ff56ea81469fb43738db",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-emerald_yellow.png",
+      "group": "active_art",
+      "sha256": "7db74814946e906a54ab80330b3c9667d150b80e1b2c30ceee39d8210f40feb0",
+      "expected_sha256": "7db74814946e906a54ab80330b3c9667d150b80e1b2c30ceee39d8210f40feb0",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-lazurite.png",
+      "group": "active_art",
+      "sha256": "7714bbe25bd771738c5139b6c1dc8f3ac9cca80011cbb82520fdf764c9ccddd1",
+      "expected_sha256": "7714bbe25bd771738c5139b6c1dc8f3ac9cca80011cbb82520fdf764c9ccddd1",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-patrickium.png",
+      "group": "active_art",
+      "sha256": "da5cbd93fbd529ef995ba54513b8150dada38422e71dddbf1afdc19641c15577",
+      "expected_sha256": "da5cbd93fbd529ef995ba54513b8150dada38422e71dddbf1afdc19641c15577",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-platin.png",
+      "group": "active_art",
+      "sha256": "8596409df8c349e185c52874b6b28934be76aed235bb626d79995c6ece1d331c",
+      "expected_sha256": "8596409df8c349e185c52874b6b28934be76aed235bb626d79995c6ece1d331c",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-ruby.png",
+      "group": "active_art",
+      "sha256": "ad6d2c5505885a888f51c6673895fdc711ecc3aabba80a7853f6a3699cc3b9a5",
+      "expected_sha256": "ad6d2c5505885a888f51c6673895fdc711ecc3aabba80a7853f6a3699cc3b9a5",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-salt.png",
+      "group": "active_art",
+      "sha256": "3e82bdf0af2a93780b2841af2bc0a463b8c8fcaba998571e045eb08f36e3092c",
+      "expected_sha256": "3e82bdf0af2a93780b2841af2bc0a463b8c8fcaba998571e045eb08f36e3092c",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-sapphire.png",
+      "group": "active_art",
+      "sha256": "8f16b0ca9f554cac52d3eb451d8cd976c80ef016fd77d44407ca364c8d67d523",
+      "expected_sha256": "8f16b0ca9f554cac52d3eb451d8cd976c80ef016fd77d44407ca364c8d67d523",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-silver.png",
+      "group": "active_art",
+      "sha256": "17dfeb5b6d831f3605189b08d3f55c51e82412be7282efb3d592769dfd410fa3",
+      "expected_sha256": "17dfeb5b6d831f3605189b08d3f55c51e82412be7282efb3d592769dfd410fa3",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-uranium.png",
+      "group": "active_art",
+      "sha256": "61f64f778e31a37a8cdb4caaa5ac1ecd961434b45ebbf3c5ada9037dfde7d0ea",
+      "expected_sha256": "61f64f778e31a37a8cdb4caaa5ac1ecd961434b45ebbf3c5ada9037dfde7d0ea",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/r-yorbinium.png",
+      "group": "active_art",
+      "sha256": "5d6dfc7c5425200c53781226d3b3a1f9185af002820e41866e6e82328973c4be",
+      "expected_sha256": "5d6dfc7c5425200c53781226d3b3a1f9185af002820e41866e6e82328973c4be",
+      "matches": true
+    },
+    {
+      "file": "assets/cc0/acdrnx-mining/item_drill.png",
+      "group": "active_art",
+      "sha256": "dccfd83a9121232904cbc4d60be95f25e7cb42bbeac2f7ba10bd578942418fa0",
+      "expected_sha256": "dccfd83a9121232904cbc4d60be95f25e7cb42bbeac2f7ba10bd578942418fa0",
+      "matches": true
+    },
+    {
+      "file": "research/audio/sources/my-street/extracted/my street.xm",
+      "group": "selected_music",
+      "sha256": "197939b5bba8297f1b352259d18e4b1575daa699c7b6fa49ff747bed63587b9e",
+      "expected_sha256": "197939b5bba8297f1b352259d18e4b1575daa699c7b6fa49ff747bed63587b9e",
+      "matches": true
+    },
+    {
+      "file": "research/audio/sources/magic-box/ognomo_-_7basement.xm",
+      "group": "selected_music",
+      "sha256": "7900323b4c65ccdbcb24d1719e4291ef481c674bdb9974669cfa4e4beff7a8a2",
+      "expected_sha256": "7900323b4c65ccdbcb24d1719e4291ef481c674bdb9974669cfa4e4beff7a8a2",
+      "matches": true
+    },
+    {
+      "file": "research/audio/sources/creepy/extracted/devhell1.xm",
+      "group": "selected_music",
+      "sha256": "2af98341ea8378a203679f4dff4e26894f7a611a50a5fc27de682a5a117694f1",
+      "expected_sha256": "2af98341ea8378a203679f4dff4e26894f7a611a50a5fc27de682a5a117694f1",
+      "matches": true
+    },
+    {
+      "file": "research/audio/sources/creepy/extracted/devhell2.xm",
+      "group": "selected_music",
+      "sha256": "587d6f3d69a83fa3a2ca0c3705c23bd4210386069e689f7c348545b08188aaeb",
+      "expected_sha256": "587d6f3d69a83fa3a2ca0c3705c23bd4210386069e689f7c348545b08188aaeb",
+      "matches": true
+    },
+    {
+      "file": "audio/tests/reference/ft2_automation.c",
+      "group": "ft2_extraction",
+      "sha256": "c55f4eea91036943f6fb427c15f8e30e8bb9ff38d33b1ad849842d13a6985d93",
+      "expected_sha256": "c55f4eea91036943f6fb427c15f8e30e8bb9ff38d33b1ad849842d13a6985d93",
+      "matches": true
+    },
+    {
+      "file": "audio/tests/reference/LICENSE.ft2",
+      "group": "ft2_license",
+      "sha256": "5245b2cfbde89276fe6b7083b0fe385dabdb67e18184519b8b5fac579461b1fa",
+      "expected_sha256": "5245b2cfbde89276fe6b7083b0fe385dabdb67e18184519b8b5fac579461b1fa",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/Snes_Spc.cpp",
+      "group": "renderer_vendor",
+      "sha256": "edc1097374f7469ceec95835290c2485fd0f31c9731c87edcb628d1bfed322da",
+      "expected_sha256": "edc1097374f7469ceec95835290c2485fd0f31c9731c87edcb628d1bfed322da",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/Snes_Spc.h",
+      "group": "renderer_vendor",
+      "sha256": "1b3dfea9c39e0f9f70a42470a67c782d4e39d4cf1c496b4c4b1635617f7c7328",
+      "expected_sha256": "1b3dfea9c39e0f9f70a42470a67c782d4e39d4cf1c496b4c4b1635617f7c7328",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/Spc_Cpu.cpp",
+      "group": "renderer_vendor",
+      "sha256": "6e91cf4c81703fc8e0dfc39b25b649527871456e6cdd2867736bf6292b2ee205",
+      "expected_sha256": "6e91cf4c81703fc8e0dfc39b25b649527871456e6cdd2867736bf6292b2ee205",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/Spc_Cpu.h",
+      "group": "renderer_vendor",
+      "sha256": "39ecb0aed7d1dab3443be60d4c4103cd8551fb85b5a4743e41e8a3e37b72a899",
+      "expected_sha256": "39ecb0aed7d1dab3443be60d4c4103cd8551fb85b5a4743e41e8a3e37b72a899",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/Spc_Dsp.cpp",
+      "group": "renderer_vendor",
+      "sha256": "ff9b6f1a925e57badc67cf87913d5bb4bc2a3b02285a645c8a74225140ca7ed4",
+      "expected_sha256": "ff9b6f1a925e57badc67cf87913d5bb4bc2a3b02285a645c8a74225140ca7ed4",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/Spc_Dsp.h",
+      "group": "renderer_vendor",
+      "sha256": "5d051881964ebf2c2664a9d3aeb3424a1c154428f497e7fcd9c33c3c4877bbc9",
+      "expected_sha256": "5d051881964ebf2c2664a9d3aeb3424a1c154428f497e7fcd9c33c3c4877bbc9",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/Spc_Filter.cpp",
+      "group": "renderer_vendor",
+      "sha256": "6d294b2fa63e708caf51704f6da9777db3827361f0d634304306b3244faaea6b",
+      "expected_sha256": "6d294b2fa63e708caf51704f6da9777db3827361f0d634304306b3244faaea6b",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/Spc_Filter.h",
+      "group": "renderer_vendor",
+      "sha256": "06cd00686d39f42af0d71b7441182da45d01f203f886169590b1f901f0608825",
+      "expected_sha256": "06cd00686d39f42af0d71b7441182da45d01f203f886169590b1f901f0608825",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/blargg_config.h",
+      "group": "renderer_vendor",
+      "sha256": "7268e2859abb8afac2f5d16df0de35f65d5c801b40bc378072f6f6bc82010576",
+      "expected_sha256": "7268e2859abb8afac2f5d16df0de35f65d5c801b40bc378072f6f6bc82010576",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/blargg_common.h",
+      "group": "renderer_vendor",
+      "sha256": "b10e021a254913ee294962455c94f86992b4ead6f671dc67ea619a545379efa9",
+      "expected_sha256": "b10e021a254913ee294962455c94f86992b4ead6f671dc67ea619a545379efa9",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/blargg_endian.h",
+      "group": "renderer_vendor",
+      "sha256": "ce06bf7b8854cc33d49e903dc4ce3f17a22370d8f9fee0ed196a10b817270dc1",
+      "expected_sha256": "ce06bf7b8854cc33d49e903dc4ce3f17a22370d8f9fee0ed196a10b817270dc1",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/blargg_source.h",
+      "group": "renderer_vendor",
+      "sha256": "7348d4bdd15b1d3052f3aee51e90e25e3963be96428b40e4165a1ece7daea194",
+      "expected_sha256": "7348d4bdd15b1d3052f3aee51e90e25e3963be96428b40e4165a1ece7daea194",
+      "matches": true
+    },
+    {
+      "file": "audio/build/renderer/vendor/license.txt",
+      "group": "renderer_vendor",
+      "sha256": "319daefe38ebeead3df178e5937898a52d67c0c795f54f1c0bb10ac3b9cffb63",
+      "expected_sha256": "319daefe38ebeead3df178e5937898a52d67c0c795f54f1c0bb10ac3b9cffb63",
+      "matches": true
+    }
+  ],
+  "research_packages": [
+    {
+      "directory": "creepy",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/creepy/downloads.json",
+          "sha256": "52b47f5dbebbc61234a9ef0ef0be6a18ffabd5d6b5ff96c25e0e22f88032a9cb"
+        },
+        {
+          "file": "research/audio/sources/creepy/modules_0.zip",
+          "sha256": "659f3ffedab77650563844702359a017e95ee2e205682889a4ce25ec08985969"
+        },
+        {
+          "file": "research/audio/sources/creepy/source.html",
+          "sha256": "169179a2fcabf41c0cdaf87cc25ed5e1edfd76ad60df41d617d8aa7817b4cb43"
+        }
+      ]
+    },
+    {
+      "directory": "dark-8bit",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/dark-8bit/dark_8_bit_melody_sources.zip",
+          "sha256": "628f4b73d22be8b26373c4d60ac7c6814f17bddd073ae3acff951f21521af8fa"
+        },
+        {
+          "file": "research/audio/sources/dark-8bit/downloads.json",
+          "sha256": "66efaaa8ba7745e09936dc5776238a7520e90a75b12fd8b0a04fac6187cb9f89"
+        },
+        {
+          "file": "research/audio/sources/dark-8bit/source.html",
+          "sha256": "6fc15e51845e22aedfb117d30adf546eadd3656c2e620d3d7c478c8d66ba5a00"
+        }
+      ]
+    },
+    {
+      "directory": "escalate",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/escalate/downloads.json",
+          "sha256": "fc792d4a23826ab99b7ad37374b1b51b265643f8a6e263aa17aac0a703578413"
+        },
+        {
+          "file": "research/audio/sources/escalate/escalate.rad_.zip",
+          "sha256": "272d0b29b193b5acb767e31af4a27ebd4c8d091932c6bbd4e2506c8700c3c861"
+        },
+        {
+          "file": "research/audio/sources/escalate/source.html",
+          "sha256": "735e179dd35c04053c941e71603e7d91e67189ce3c69d13b2f365b1a12f9352a"
+        }
+      ]
+    },
+    {
+      "directory": "kenney-impact-sounds",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/kenney-impact-sounds/downloads.json",
+          "sha256": "365d8c8ef85db5b94521c6cbf7455e0f68eef9539f1ff45e3567ba3245fa63d8"
+        },
+        {
+          "file": "research/audio/sources/kenney-impact-sounds/extracted/License.txt",
+          "sha256": "b49aa9c56b04528b95913de13e506a0f7c5e807b9925db9bfef86af1f91120db"
+        },
+        {
+          "file": "research/audio/sources/kenney-impact-sounds/impact-sounds.zip",
+          "sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8"
+        }
+      ]
+    },
+    {
+      "directory": "kenney-interface-sounds",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/kenney-interface-sounds/downloads.json",
+          "sha256": "59cc83a3188e67c42d480b02752d824645ca550b0e6d3624ae7f7afe7d8d3a73"
+        },
+        {
+          "file": "research/audio/sources/kenney-interface-sounds/extracted/License.txt",
+          "sha256": "f7966c773bbed0eca6a9c75081c44a178b38eae112724dbb5fdfbd4192d118a9"
+        },
+        {
+          "file": "research/audio/sources/kenney-interface-sounds/interface-sounds.zip",
+          "sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232"
+        }
+      ]
+    },
+    {
+      "directory": "kenney-sci-fi-sounds",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/kenney-sci-fi-sounds/downloads.json",
+          "sha256": "88dcd7c9209e6c9154c68b6130344c8f4f791d52c762405bdf2af069bd39ac54"
+        },
+        {
+          "file": "research/audio/sources/kenney-sci-fi-sounds/extracted/License.txt",
+          "sha256": "a9767b25c3533f69d03af136480efad08efba19a9f0d89616992b34c79fd6186"
+        },
+        {
+          "file": "research/audio/sources/kenney-sci-fi-sounds/sci-fi-sounds.zip",
+          "sha256": "119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04"
+        }
+      ]
+    },
+    {
+      "directory": "magic-box",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/magic-box/downloads.json",
+          "sha256": "efa2236e43891a337e1e3492f3c4a00ee0626056011bb8c4a0b89fd340dc0d2c"
+        },
+        {
+          "file": "research/audio/sources/magic-box/license-bandcamp.html",
+          "sha256": "5dfc2fcab04546f04680f44f69cbc6f5bbd91cdd86656843446b44112283d424"
+        },
+        {
+          "file": "research/audio/sources/magic-box/source-itch.html",
+          "sha256": "0ac4817c54ae600697ddd1582ef378b9f639859ada03a47ecdd4085964483215"
+        }
+      ]
+    },
+    {
+      "directory": "mustard",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/mustard/downloads.json",
+          "sha256": "5a21935f0eee49f4cfcd703e09afd0a7932d68bc6f67264bcee1729878fdda60"
+        },
+        {
+          "file": "research/audio/sources/mustard/source.html",
+          "sha256": "73320760c4ad0485bbe4a3b67d98434a0a37f012649501db264215c4d387a64d"
+        },
+        {
+          "file": "research/audio/sources/mustard/which_brand_of_mustard_shall_i_buy.zip",
+          "sha256": "a79773d242320f747de6fd11e111adb313853acaa01c223a3d20f9685340bb35"
+        }
+      ]
+    },
+    {
+      "directory": "my-street",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/my-street/downloads.json",
+          "sha256": "4d2d312d7076ffd5ee04d70dd6176bbd0e0dbf0b417b347cef9cb71ffc4d5889"
+        },
+        {
+          "file": "research/audio/sources/my-street/my_street.xm_.zip",
+          "sha256": "91af8433b5f48b4b013e9b6fae7ee5d3e3af4abbe6bc5902e55cd93bd8909973"
+        },
+        {
+          "file": "research/audio/sources/my-street/source.html",
+          "sha256": "db7bf5c877081cc2245e9e6b0ab0c0ef208ba9d129f4a5726638f24612e0f9fb"
+        }
+      ]
+    },
+    {
+      "directory": "raspberry",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/raspberry/downloads.json",
+          "sha256": "125803f12321a18ed1c9bbf50c705c1323c144e072c9bcb786e23919a3a69707"
+        },
+        {
+          "file": "research/audio/sources/raspberry/raspberry_jam.zip",
+          "sha256": "c6c2e2b88a2067cfbe190760fd16f6beddeb26d7a0cff6d60381dcdc93b96120"
+        },
+        {
+          "file": "research/audio/sources/raspberry/source.html",
+          "sha256": "8dc953e4501a241d200a1e3528d3efaaa8e06f8f9e67567a0fe8e036c9ced2f4"
+        }
+      ]
+    },
+    {
+      "directory": "sippy-pop",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/sippy-pop/downloads.json",
+          "sha256": "104b22a06b8f27ed58e05667b1f7a51a3879fffa0f9aa7da7e57fcfa0865db66"
+        },
+        {
+          "file": "research/audio/sources/sippy-pop/sippypop.zip",
+          "sha256": "9c7d7f00788d3b495e11ccbc1abc4bb5b853a01cb4242dc9175e484698409c57"
+        },
+        {
+          "file": "research/audio/sources/sippy-pop/source.html",
+          "sha256": "f9c32d880512c56585f3ecc02b63520f0c80fb601f00b19d37061f7d58e40c3b"
+        }
+      ]
+    },
+    {
+      "directory": "space-sfx",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/space-sfx/downloads.json",
+          "sha256": "b81aa97332c6669bc335b27f5029a60e53100514dc2d82ec2d32f647e82e6711"
+        },
+        {
+          "file": "research/audio/sources/space-sfx/source.html",
+          "sha256": "3d45b9f8d2749ad2b1e7d7e0296534a997d412672a7b0ba1b8a0634d747bac4f"
+        },
+        {
+          "file": "research/audio/sources/space-sfx/SpaceSFX1.zip",
+          "sha256": "9fd82e4cd2f511fa6e0a83d89d4e35c744708b81c7b3d73a105f7f0cf8a0858b"
+        }
+      ]
+    },
+    {
+      "directory": "subterrain",
+      "evidence_and_archives": [
+        {
+          "file": "research/audio/sources/subterrain/downloads.json",
+          "sha256": "a7344673a74b83de5cd1010f41f06302576ebc7f4e4c9b14a01abbf48ac2b12e"
+        },
+        {
+          "file": "research/audio/sources/subterrain/source.html",
+          "sha256": "bb2350ec782dbeb9caa587a2643cebf19c33a1246fd3f7500dd9fe1b9149dd2a"
+        },
+        {
+          "file": "research/audio/sources/subterrain/subterrain.xm_.zip",
+          "sha256": "e8d70e8189493f87e684240f9440666440aee0e01e702dbec180db3744963178"
+        }
+      ]
+    }
+  ],
+  "roms": [
+    {
+      "file": "build/SNESDiggyGame.sfc",
+      "bytes": 262144,
+      "sha256": "031ff27faa348d2fcf91d3cd37349d78e08764a41c6b692b6aae0fc1218d2473"
+    },
+    {
+      "file": "build/SNESDiggyGame-50xOre.sfc",
+      "bytes": 262144,
+      "sha256": "46b15f8e45075c59b7d8e449eeae6962cf6860ccd8ecac46b50977f253686ad1"
+    }
+  ],
+  "generated_notice_hashes": {
+    "BRRtools-permission.txt": "878fabf950cb26148182ef73f61ff4f421254cf5adcd590fc217cec54c2d4da1",
+    "vbcc-toolchain-legal.txt": "a987177e65bb05bc8a4ef95489cec935a9e7518ca813311502c9311b12958ef7"
+  },
+  "brrtools_readme": {
+    "url": "https://raw.githubusercontent.com/Optiroc/BRRtools/master/README.md",
+    "sha256": "3da0fbcd1a9dffadebab4af46188b51a1918db6e9fd28e35272f87c662c81de0"
+  },
+  "content_revision": "2026-09-29 final release pass: synchronized plain-text credits, complete retained notices and current build validation",
+  "independence_check": {
+    "scope": "Current authored runtime/build sources and retired asset paths; no legal certification.",
+    "retired_paths_absent": [
+      "assets/original",
+      "assets/extracted",
+      "assets/comparison",
+      "analysis",
+      "spc700",
+      "python/extract_assets.py",
+      "python/compare_art.py",
+      "src/assets/audio.bin",
+      "src/assets/audio.h"
+    ],
+    "sources": [
+      {
+        "file": "src/assets/data.s",
+        "sha256": "40a2c5705fd6878dd4370931c12913770b3fa66eadda754ef364024352226f27"
+      },
+      {
+        "file": "src/assets/graphics.h",
+        "sha256": "138c86d50143484e8adc08cc25fa16379940785a7af8ef36926e1949f9e21a04"
+      },
+      {
+        "file": "src/assets/lighting.h",
+        "sha256": "0027bb7e02473a268f4eae2ed319c4e5deb2bf76cb75eab4c2b9fc5a0fd57f08"
+      },
+      {
+        "file": "src/game.c",
+        "sha256": "fec42ca75a981a359f322399d2dd6612ad3a5b4295ce23ae11f39465e5e00482"
+      },
+      {
+        "file": "src/game.h",
+        "sha256": "3cd181053819330f094fd435658cc6adafbb6ba6e6dd81b8186f4eb3f5f381d4"
+      },
+      {
+        "file": "src/game_audio.c",
+        "sha256": "83e88e0989690df73e5e59ec91719d2d2fc86e2b60387469627ad79e6d07f4b9"
+      },
+      {
+        "file": "src/game_audio.h",
+        "sha256": "c86c3a1dc94820db9d6eefc960379a96872fe12de37df306933242648e3ebb02"
+      },
+      {
+        "file": "src/lighting.c",
+        "sha256": "cfe6012d6552ee30d81dcd9cb980d6530b150aa1043b404ab8a5977ba2444b81"
+      },
+      {
+        "file": "src/mainBankZero.c",
+        "sha256": "43f6e6808a2eec381cd526069c0493ae626c0c9618b3093d839b6bc988d62c0a"
+      },
+      {
+        "file": "src/port/snes.c",
+        "sha256": "7296f04a2d6f02ae024eb1e2326c324c1c88e53978f0baab0a3133d285ef12fe"
+      },
+      {
+        "file": "src/port/snes.h",
+        "sha256": "b001defeecb12b11b5322c3e6e19ca3743d1ebd841fe0bc90626fdf333ad7ed1"
+      },
+      {
+        "file": "src/render.c",
+        "sha256": "4a7fdef5bd26af1b449b8e959df64939c6a800cd92b6abecba4d2c3a653ebcf2"
+      },
+      {
+        "file": "shared/port/llvm-mos/lighting.s",
+        "sha256": "5301e9138b439f7f6ad3b19e4fd14347ca8b83073acfe7cccf3cfbe2cca8623c"
+      },
+      {
+        "file": "shared/port/llvm-mos/linker.ld",
+        "sha256": "b9118e6fb3fe7acb0e91b570c0170b16e362a40b1aa7ee716dfb60fd5d1efe5e"
+      },
+      {
+        "file": "shared/port/llvm-mos/startup.s",
+        "sha256": "e249c1377bb01e597f97dce8ef7952f714122eb2f39064821d8b46fe5df44585"
+      },
+      {
+        "file": "shared/port/llvm-mos/vectors.s",
+        "sha256": "6091a347188664a6f03e800a0469060a6c191dc2bed05121644b25de4f62b81a"
+      },
+      {
+        "file": "python/build.py",
+        "sha256": "b27dcaf0933b3b57ec7892acb612822e6df710203b363b6b7c6cbd0152c6abba"
+      },
+      {
+        "file": "python/build_assets.py",
+        "sha256": "49a9660d6ae891bda07adcbc522a241b1b43ace1abeb1314c01fb711c16a8038"
+      },
+      {
+        "file": "python/cc0_art.py",
+        "sha256": "c71d9a2aa7f5c705adf95f4aaf445022dff4c9274e35c8d40334dd7c5a5ecefc"
+      },
+      {
+        "file": "python/lighting_assets.py",
+        "sha256": "b60d5114a8ecbd82d1c9416b717cadef26272dffe67e815ac1dd7ea4a07138c1"
+      },
+      {
+        "file": "audio/engine/channel.s",
+        "sha256": "bd993e91c1421514dcb3563063e7a0273d494bb06f0a2e4d0ac6fb8da39e51e7"
+      },
+      {
+        "file": "audio/engine/context.s",
+        "sha256": "fbfff262dc2096d06a81866c2fe23f501f682e003d5a91567dba077daa3e9472"
+      },
+      {
+        "file": "audio/engine/depth.inc",
+        "sha256": "0d7a4f8c1b627649d3e16159db8d7a90dab0cdcb1bc413bcc58696a9c2a61647"
+      },
+      {
+        "file": "audio/engine/envelope.s",
+        "sha256": "37eec4f9a19f762b46c18a6b6bc4108a6659373370834236ad8ae6f64497e4e4"
+      },
+      {
+        "file": "audio/engine/imag-regs.ld",
+        "sha256": "2f9526a1860a463025802beb181265802b2651125511129266469955a471fbc6"
+      },
+      {
+        "file": "audio/engine/link.ld",
+        "sha256": "b8329e3b2cf461fb3df9a54badb66ec3b82b7b6f18f28a061798b96e006129b7"
+      },
+      {
+        "file": "audio/engine/main.c",
+        "sha256": "d87e151603fd76ec14efe279a6cac538957463193557f5700492af6d1e724a3c"
+      },
+      {
+        "file": "audio/engine/mix.s",
+        "sha256": "295987b08fa170ad99c1d8e18f7813f7e7de441ed8d08f5f72a9fc18cedd0401"
+      },
+      {
+        "file": "audio/engine/native.inc",
+        "sha256": "8cc6a5a66428c67da9a67eedfa610139be98b4a396d3053408855b9e82ec600b"
+      },
+      {
+        "file": "audio/engine/output.s",
+        "sha256": "c60b6a247610a7d89851579121b2db8da540fb276113591b4876acf2c427b6b3"
+      },
+      {
+        "file": "audio/engine/pitch.s",
+        "sha256": "07d51b7dee3ca515fc1aec9d01a2ec21dc6b0bc6813cc6e21c75052619ffdf15"
+      },
+      {
+        "file": "audio/engine/sfx.inc",
+        "sha256": "827303c567167cbd1b649be9e206688f9231e9faefb15a8b1a4048ecbf438868"
+      },
+      {
+        "file": "audio/engine/start.s",
+        "sha256": "c0f21703bfca44c1ceb675689a4cc26b4e1e3b1c1a9cfbd33bd18a4fb135cc9e"
+      },
+      {
+        "file": "audio/engine/vibrato.s",
+        "sha256": "48785e772b17c6a636a444e0a54a93c31eaaad5c711d60b04a7544783c178832"
+      },
+      {
+        "file": "audio/host/audio.c",
+        "sha256": "7697aa972910a20d2436aeaccdf2700bdcf15378b54a02cbd21c4ed4bd78b1ae"
+      },
+      {
+        "file": "audio/host/audio.h",
+        "sha256": "1dc0ec44b6361182ae544f652939edeb16478dc65dc2d5711ff56b275dd061d1"
+      }
+    ]
+  },
+  "recheck_report": "licenses/credits-audit.json",
+  "runtime_ft2_correction": "FT2 reference C remains host-only, but the runtime manual-vibrato table matches upstream vibratoTab and is present in both ROMs. Include the retained BSD notice with ROM releases; see credits-audit.json.",
+  "release_recheck": {
+    "date": "2026-09-29",
+    "source_pages_rechecked": [
+      "https://opengameart.org/content/2d-cave-platformer-tileset-16x16",
+      "https://kenney.nl/assets/pixel-platformer-industrial-expansion",
+      "https://opengameart.org/content/minery-icons",
+      "https://opengameart.org/content/mining-pixel-game-asset",
+      "https://opengameart.org/content/my-street",
+      "https://opengameart.org/content/2-creepy-background-songs",
+      "https://ognomo.bandcamp.com/album/magic-box",
+      "https://ognomo.itch.io/magic-box-cute-royalty-free-music",
+      "https://raw.githubusercontent.com/Optiroc/BRRtools/master/README.md",
+      "https://raw.githubusercontent.com/8bitbubsy/ft2-clone/aeb2fd89187735df45fc12a0ae339acd344b883e/LICENSE"
+    ],
+    "finding": "Existing author, license and adaptation credits retained. oGnomo mixed license labeling remains documented; no new dependency identified.",
+    "plain_text_credits": "CREDITS.txt is generated from CREDITS.md when packaging; both are included with full retained license notices."
+  }
+}

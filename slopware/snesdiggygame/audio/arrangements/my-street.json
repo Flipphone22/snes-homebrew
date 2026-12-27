@@ -1,0 +1,38 @@
+{
+  "source_id": "my-street",
+  "status": "authored six-slot adaptation; complete-loop SPC and automation tests implemented; listening acceptance pending",
+  "slots": [
+    1,
+    2,
+    3,
+    {
+      "sources": [
+        4,
+        5
+      ],
+      "mode": "tick_arpeggio",
+      "ticks_per_note": 1
+    },
+    {
+      "sources": [
+        6,
+        7
+      ],
+      "mode": "tick_arpeggio",
+      "ticks_per_note": 1
+    },
+    8
+  ],
+  "restart_global_volume": 64,
+  "decisions": [
+    "Keep bass, percussion, melody and source channel 8 in dedicated slots.",
+    "Alternate channels 4/5 and 6/7 once per tracker tick. Preserve all eight logical note, envelope and effect streams; a paired note may become audible one tick (20.833 ms) after its source trigger.",
+    "Use the same running oscillator when alternating between equal instruments. Retain independent logical envelopes and gains; key on when the sample changes or a continuing owner triggers a new note.",
+    "Prefer the audible member when the other member of a pair has reached zero gain.",
+    "Process global commands on all eight source channels, including the E63 ending loop and Hxx global fade.",
+    "Restore global volume to 64 only at the natural song restart so the source's ending fade does not silence the next complete loop."
+  ],
+  "global_commands": "retain and execute all original source channels",
+  "entry_order": 0,
+  "entry_row": 0
+}

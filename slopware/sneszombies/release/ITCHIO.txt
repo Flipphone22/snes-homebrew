@@ -1,0 +1,35 @@
+SNES Zombies + SNES Diggy Game
+
+Two homebrew games. One 512 KiB SNES cartridge.
+
+Fight the Army of the Dead in SNES Zombies, an arena survival shooter inspired
+by Boxhead: 2Play Rooms. Play solo or team up with a friend, keep your combo
+alive to unlock stronger weapons, and turn 18 scrolling arenas into a maze of
+walls, traps and exploding barrels. Fight growing zombie hordes and dodge the
+devils' fireballs for as long as you can survive.
+
+Then switch gears with SNES Diggy Game. Mine your way through a deep
+underground world, sell valuable ore, upgrade your machine and manage your
+fuel. Place torches, ladders and elevators, discover travel stations, and push
+deeper to recover the sealed core.
+
+Choose either game from the startup menu. Reset returns to the selector.
+Download the .sfc ROM and play in a SNES emulator; a second controller is
+needed for Zombies' local co-op. No expansion hardware or battery-backed
+save memory is required. Emulator-tested; physical SNES testing is pending.
+
+Credits
+
+Zombie/player sprites, terrain, HUD and Zombies SFX - original project assets.
+Cave Platformer Tileset (RottingPixels) - https://opengameart.org/content/2d-cave-platformer-tileset-16x16
+Pixel Platformer Industrial Expansion (Kenney) - https://kenney.nl/assets/pixel-platformer-industrial-expansion
+Minery Icons (thekingphoenix) - https://opengameart.org/content/minery-icons
+Mining Pixel Game Asset (acdrnx) - https://opengameart.org/content/mining-pixel-game-asset
+My Street (congusbongus) - https://opengameart.org/content/my-street
+Alchemy Lab / Magic Box (oGnomo) - https://ognomo.bandcamp.com/album/magic-box
+Deep underground A/B (sauer2) - https://opengameart.org/content/2-creepy-background-songs
+SNES code foundation (Phillip May and contributors) - https://github.com/Phillip-May/snes-homebrew
+FT2 audio material (Olav Sorensen / 8bitbubsy) - https://github.com/8bitbubsy/ft2-clone
+Gaussian filter coefficients (Tepples, via BRRtools) - https://github.com/Optiroc/BRRtools
+Compiler and SDK (llvm-mos contributors) - https://github.com/llvm-mos/llvm-mos-sdk
+Gameplay inspiration: Boxhead: 2Play Rooms (Sean Cooper) - https://www.newgrounds.com/portal/view/378950

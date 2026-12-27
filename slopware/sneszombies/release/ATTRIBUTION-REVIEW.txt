@@ -1,0 +1,126 @@
+ATTRIBUTION REVIEW - 29 OCTOBER 2026
+
+Scope
+
+Reviewed SNES Zombies, the Diggy copy actually used by the dual-ROM build,
+and ~/snesdiggame/snes-homebrew/snes-MicroDigDeep. Reviewed their
+credits, license audit, art/music manifests, procedural asset/audio sources,
+build inputs and retained notices, with checks against creator/source pages.
+No game code or ROM was changed for this documentation pass.
+
+The vendored Diggy graphics, lighting and SPC payload are byte-identical to
+the original local Diggy project. Its prior audit identifies the FT2 table in
+the SPC payload. The new manifest verifies that table's hash in the payload
+used by this collection and records the canonical ROM hash. Compressed ROM
+bytes are covered by the existing collection round-trip verification.
+
+License status
+
+1. SNES Zombies has no top-level LICENSE declaring terms for its newly
+   authored game code/art/audio. CREDITS.md describes provenance, not a new
+   license grant. No new project-wide license was chosen in this review.
+2. Diggy's root MIT notice is preserved unchanged, alongside separate art,
+   music, audio and SDK terms. Do not describe the whole collection as CC0
+   or assume its dependencies all share the MIT license.
+3. oGnomo's Bandcamp prose expressly grants CC0, while its badge links to
+   CC BY 4.0. Its itch.io page permits use without attribution. Keep author,
+   title, source, both license records and the SNES adaptation note. The
+   discrepancy is still recorded rather than declared resolved.
+4. Tepples' coefficients are credited through BRRtools. The retained grant
+   permits redistribution/improvement informally and requires acknowledgement
+   of authorship. It is not an identified standard open-source license.
+
+ROM download materials
+
+Accompany the .sfc with CREDITS.txt and licenses/. Keep the MIT and FT2 BSD
+copyright/conditions/disclaimers intact, plus the SDK notice, BRRtools record
+and Kenney asset-pack notice copied here. The page's short credit lines do not
+replace the accompanying full notices. CC0 source links and license version
+are in CREDITS.txt; attribution is voluntary under CC0.
+
+The llvm-mos notice includes object-code exceptions and separate component
+licenses. Preserving it is not a claim that compiler use automatically makes
+every LLVM notice mandatory for every compiled game.
+
+Development tools and optional source distribution
+
+These credits cover tools used by the two projects, not ROM-linked code:
+
+- Mesen 2 / Sour and contributors: GPL v3. External execution, screenshots,
+  instrumentation and testing. https://github.com/SourMesen/Mesen2
+- Game_Music_Emu / Shay Green (blargg) and contributors: LGPL 2.1 or later.
+  Desktop SPC/DSP references. The pinned SPC-only renderer is host-only;
+  some older caches also contain optional GPL components. Distributing
+  statically linked renderers needs the applicable source/relinking materials,
+  not just a credit or a URL. https://github.com/libgme/game-music-emu
+- Python / Python Software Foundation and contributors: PSF license and
+  component notices. https://docs.python.org/3/license.html
+- Pillow / PIL contributors: installed Pillow 11.1.0 identifies MIT-CMU;
+  retain actual installed notices when shipping it. Historical Diggy notes
+  use the broader PIL/Pillow permission-notice terminology.
+  https://pillow.readthedocs.io/en/stable/about.html#license
+- NumPy developers: BSD 3-Clause, plus bundled component notices.
+  https://numpy.org/doc/stable/license.html
+- FFmpeg contributors: license depends on the build; Diggy's recorded
+  preview binary enables GPL/version3 components, libopenmpt and libmp3lame.
+  https://ffmpeg.org/legal.html
+- libopenmpt contributors: BSD 3-Clause plus dependencies; tracker decoding.
+  https://lib.openmpt.org/libopenmpt/licensing/
+- LAME contributors: LGPL, with component/version-specific notices; MP3
+  previews through FFmpeg. https://lame.sourceforge.io/license.txt
+- GCC contributors: GPL with applicable runtime exceptions; host C tests.
+  MinGW-w64: mixed runtime/header terms; inspect the actual distributed files.
+  https://www.gnu.org/licenses/gcc-exception-3.1.html
+  https://www.mingw-w64.org/license/
+- Volker Barthelmann, Frank Wille and contributors: vbcc, vasm, vlink and
+  vclib, used only by the optional Diggy audio lab. Custom non-commercial
+  tool-use terms and separate library terms apply; the documented commercial
+  exceptions do not cover SNES. Retained evidence is at
+  ../vendor/diggame/licenses/vbcc-toolchain-legal.txt in this source checkout.
+  The canonical collection build uses llvm-mos, not that optional lab.
+
+Those external tools are not included in the ROM, and this folder does not
+provide their binary/source redistribution packages. Existing detailed terms
+for host tools are retained in vendor/diggame/licenses and Diggy's audit.
+
+Unused research assets retained in the Diggy source workspace
+
+These do not play in the current ROM. Credit them if redistributing the
+retained research files; they are not additional in-game music/effects:
+
+- sauer2: Dark 8bit song - CC0 1.0.
+  https://opengameart.org/content/dark-8bit-song
+- congusbongus: Raspberry Jam, Subterrain, Which Brand Of Mustard Shall I Buy
+  - CC0 1.0.
+  https://opengameart.org/content/raspberry-jam
+  https://opengameart.org/content/subterrain
+  https://opengameart.org/content/which-brand-of-mustard-shall-i-buy
+- messersm: Space Sound Effects - CC0 1.0.
+  https://opengameart.org/node/27601
+- Kenney: Impact Sounds, Interface Sounds, Sci-fi Sounds - CC0 1.0.
+  https://kenney.nl/assets/impact-sounds
+  https://kenney.nl/assets/interface-sounds
+  https://kenney.nl/assets/sci-fi-sounds
+- congusbongus: Escalate - CC BY 3.0 (alternatively OGA BY 3.0).
+  Original research archive retained without musical edits.
+  https://opengameart.org/content/escalate
+  https://creativecommons.org/licenses/by/3.0/
+- congusbongus: Sippy Pop - CC BY 4.0 (alternatively OGA BY 4.0).
+  Original research archive retained without musical edits.
+  https://opengameart.org/content/sippy-pop
+  https://creativecommons.org/licenses/by/4.0/
+- Other retained Magic Box tracks: oGnomo, same mixed licensing record as
+  the selected track. Album artwork is not used by the games.
+
+The earlier Diggy prototype's extracted cartridge assets and comparisons were
+retired from the active project. The separate historical backup was not
+treated as part of either current game's distribution. The existing audit
+and INDEPENDENCE.md record that history; this is not a clean-room claim.
+
+Evidence and limits
+
+The author/source grants and the prior audit are evidence of permissions;
+upstream instrument/sample ownership was not independently traced sample by
+sample. attribution-manifest.json pins inspected local evidence and copied
+notices. Original game-developer display names were not inferred from the
+Windows account or Git identity. Add the desired creator credit separately.

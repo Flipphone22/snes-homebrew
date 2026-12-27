@@ -1,0 +1,11 @@
+# sources only; the files kept in build/ are generated inputs of the build
+/build/*
+!/build/native-base/
+!/build/audio.*
+!/build/*.s
+/toolchains/
+__pycache__/
+*.sfc
+*.elf
+*.zip
+*.exe
