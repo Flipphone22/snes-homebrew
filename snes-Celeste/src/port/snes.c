@@ -98,8 +98,8 @@ extern OBJ_DATA GLOBAL_OBJList[];
 // Title-flash CGRAM staging — written by handleTitleScreenFrame in bank 7,
 // flushed by port_vblank() at the start of vblank via port_titleFlashFlush
 // (also in bank 7; keeps the fixed-mirror code small).
-extern uint8_t GLOBAL_TitleFlashCgramDirty;
-extern void port_titleFlashFlush(void);
+uint8_t GLOBAL_TitleFlashCgramDirty = 0u;
+static unsigned char *const GLOBAL_TitleFlashCgramBytes = GLOBAL_FlagOverlayLine0;
 
 //Global data used to update hardware registers
 uint16_t GLOBAL_ScrollBG1X = 0;
@@ -113,6 +113,161 @@ uint16_t GLOBAL_ScrollBG3Y = 0;
 
 uint16_t GLOBAL_ScrollBG4X = 0;
 uint16_t GLOBAL_ScrollBG4Y = 0;
+
+#define TITLE_FLASH_BGR15_BLACK   0x0000u
+#define TITLE_FLASH_BGR15_DK_BLUE 0x28A4u
+#define TITLE_FLASH_BGR15_DK_PURP 0x288Fu
+#define TITLE_FLASH_BGR15_WHITE   0x73BFu
+#define TITLE_FLASH_BGR15_LAV     0x4DD0u
+#define TITLE_FLASH_BGR15_BLUE    0x7EA5u
+
+PORT_FUNC_BANK7
+void port_applyTitleFlash(int8_t flash) {
+    uint16_t c = 0u;
+    bool doSwap = false;
+    if (flash > 10) {
+        if (((GLOBAL_FrameCount >> 1) % 10u) < 5u) {
+            c = TITLE_FLASH_BGR15_WHITE;
+            doSwap = true;
+        }
+    } else if (flash > 5) {
+        c = TITLE_FLASH_BGR15_DK_PURP;
+        doSwap = true;
+    } else if (flash > 0) {
+        c = TITLE_FLASH_BGR15_DK_BLUE;
+        doSwap = true;
+    } else {
+        c = TITLE_FLASH_BGR15_BLACK;
+        doSwap = true;
+    }
+
+    GLOBAL_TitleFlashCgramBytes[0] = 0x00u;
+    GLOBAL_TitleFlashCgramBytes[1] = 0x00u;
+    if (doSwap) {
+        uint8_t lo = (uint8_t)(c & 0xFFu);
+        uint8_t hi = (uint8_t)((c >> 8) & 0xFFu);
+        GLOBAL_TitleFlashCgramBytes[2] = lo; GLOBAL_TitleFlashCgramBytes[3] = hi;
+        GLOBAL_TitleFlashCgramBytes[4] = lo; GLOBAL_TitleFlashCgramBytes[5] = hi;
+        GLOBAL_TitleFlashCgramBytes[6] = lo; GLOBAL_TitleFlashCgramBytes[7] = hi;
+    } else {
+        GLOBAL_TitleFlashCgramBytes[2] = (uint8_t)(TITLE_FLASH_BGR15_WHITE & 0xFFu);
+        GLOBAL_TitleFlashCgramBytes[3] = (uint8_t)(TITLE_FLASH_BGR15_WHITE >> 8);
+        GLOBAL_TitleFlashCgramBytes[4] = (uint8_t)(TITLE_FLASH_BGR15_LAV   & 0xFFu);
+        GLOBAL_TitleFlashCgramBytes[5] = (uint8_t)(TITLE_FLASH_BGR15_LAV   >> 8);
+        GLOBAL_TitleFlashCgramBytes[6] = (uint8_t)(TITLE_FLASH_BGR15_BLUE  & 0xFFu);
+        GLOBAL_TitleFlashCgramBytes[7] = (uint8_t)(TITLE_FLASH_BGR15_BLUE  >> 8);
+    }
+    GLOBAL_TitleFlashCgramDirty = 1u;
+}
+
+PORT_FUNC_BANK7
+void port_titleFlashFlush(void) {
+    REG_CGADD = 0x40u;
+    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[0];
+    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[1];
+    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[2];
+    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[3];
+    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[4];
+    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[5];
+    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[6];
+    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[7];
+    REG_CGADD = 0x00u;
+    REG_CGDATA = 0x00u;
+    REG_CGDATA = 0x00u;
+}
+
+#define DEAD_PARTICLE_BIG_CHARNUM    0xC8u
+#define DEAD_PARTICLE_MED_CHARNUM    0xCAu
+#define DEAD_PARTICLE_SMALL_CHARNUM  0xCCu
+#define DEAD_PARTICLE_PROPS_PINK     0x3Au
+#define DEAD_PARTICLE_PROPS_PEACH    0x3Cu
+#define DEAD_PARTICLE_COUNT          8u
+#define DEAD_PARTICLE_OAM_BASE       35u
+#define DEAD_PARTICLE_LIFETIME       10u
+
+#define DEAD_PARTICLES_T       (GLOBAL_OBJList[0].data.smoke.frameCount)
+#define DEAD_PARTICLES_BASE_X  (GLOBAL_OBJList[0].pos.x)
+#define DEAD_PARTICLES_BASE_Y  (GLOBAL_OBJList[0].pos.y)
+
+static const int8_t s_deadParticleVelX[DEAD_PARTICLE_COUNT] = { 0,  2,  3,  2,  0, -2, -3, -2 };
+static const int8_t s_deadParticleVelY[DEAD_PARTICLE_COUNT] = { 3,  2,  0, -2, -3, -2,  0,  2 };
+
+PORT_FUNC_BANK2
+static void spawnDeadParticles(int16_t cx, int16_t cy) {
+    DEAD_PARTICLES_BASE_X = (int16_t)(cx - 4);
+    DEAD_PARTICLES_BASE_Y = (int16_t)(cy - 4);
+    DEAD_PARTICLES_T      = DEAD_PARTICLE_LIFETIME;
+}
+
+static int16_t deadParticleDisp(uint8_t elapsed, int8_t vel) {
+    int16_t result = 0;
+    while (elapsed != 0u) {
+        result = (int16_t)(result + (int16_t)vel);
+        elapsed--;
+    }
+    return result;
+}
+
+PORT_FUNC_BANK2
+static void tickDeadParticles(void) {
+    uint8_t t;
+    uint8_t elapsed;
+    uint8_t i;
+    uint8_t tile;
+    int16_t baseX;
+    int16_t baseY;
+    if (DEAD_PARTICLES_T == 0u) {
+        return;
+    }
+    DEAD_PARTICLES_T--;
+    t = DEAD_PARTICLES_T;
+    if (t == 0u) {
+        for (i = 0u; i < DEAD_PARTICLE_COUNT; ++i) {
+            GLOBAL_OAMCopy.arr.OAMArray[DEAD_PARTICLE_OAM_BASE + i].OBJY = 240u;
+        }
+        return;
+    }
+    elapsed = (uint8_t)(DEAD_PARTICLE_LIFETIME - t);
+    baseX = DEAD_PARTICLES_BASE_X;
+    baseY = DEAD_PARTICLES_BASE_Y;
+    tile = (t >= 5u) ? DEAD_PARTICLE_MED_CHARNUM : DEAD_PARTICLE_SMALL_CHARNUM;
+    (void)DEAD_PARTICLE_BIG_CHARNUM;
+
+    for (i = 0u; i < DEAD_PARTICLE_COUNT; ++i) {
+        uint8_t slot = (uint8_t)(DEAD_PARTICLE_OAM_BASE + i);
+        int16_t physX = (int16_t)(baseX + deadParticleDisp(elapsed, s_deadParticleVelX[i]));
+        int16_t physY = (int16_t)(baseY + deadParticleDisp(elapsed, s_deadParticleVelY[i]));
+        uint16_t table2Index = (uint16_t)(slot >> 2);
+        uint8_t shift = (uint8_t)((slot & 3u) << 1);
+        uint8_t currentByte = GLOBAL_OAMCopy.arr.OAMTable2[table2Index];
+        uint8_t value = (uint8_t)(0x02u << shift);
+        int16_t screenY;
+
+        GLOBAL_OAMCopy.arr.OAMTable2[table2Index] =
+            (uint8_t)((currentByte & (uint8_t)~(uint8_t)(0x03u << shift)) | value);
+
+        screenY = (int16_t)((int16_t)(physY << 1) - (int16_t)GLOBAL_ScrollBG2Y - 1);
+        GLOBAL_OAMCopy.arr.OAMArray[slot].OBJX = (uint8_t)(physX << 1);
+        GLOBAL_OAMCopy.arr.OAMArray[slot].OBJY = (uint8_t)screenY;
+        GLOBAL_OAMCopy.arr.OAMArray[slot].CHARNUM = tile;
+        GLOBAL_OAMCopy.arr.OAMArray[slot].PROPERTIES =
+            (uint8_t)((t & 1u) ? DEAD_PARTICLE_PROPS_PEACH : DEAD_PARTICLE_PROPS_PINK);
+    }
+}
+
+PORT_NOINLINE
+void port_spawnDeadParticles(int16_t cx, int16_t cy) {
+    port_prg_bank_enter(2);
+    spawnDeadParticles(cx, cy);
+    port_prg_bank_leave();
+}
+
+PORT_NOINLINE
+void port_tickDeadParticles(void) {
+    port_prg_bank_enter(2);
+    tickDeadParticles();
+    port_prg_bank_leave();
+}
 
 static uint16_t s_tilemapBg2[512];
 
@@ -458,6 +613,41 @@ uint8_t port_getInputs(void)
         buttons |= PORT_INPUT_Y_MASK;
     }
     return buttons;
+}
+
+extern bool s_pendingDisplayEnable;
+
+uint8_t port_getInputLo(void)
+{
+    return GLOBAL_InputLo;
+}
+
+bool port_gameplayEnabled(void)
+{
+    return true;
+}
+
+void port_idle(void)
+{
+}
+
+bool port_isDisplayEnablePending(void)
+{
+    return s_pendingDisplayEnable;
+}
+
+PORT_FUNC_BANK5
+void port_syncCameraFromPlayer(const struct sPlayerData *player)
+{
+    int16_t playerRenderY = (int16_t)(player->objData.pos.y << 1);
+    int16_t smoothScrollY = (playerRenderY - GLOBAL_ActiveLevel.scrollPointY) >> 2;
+    int16_t shakeAmount = GLOBAL_ActiveLevel.shakeFrames > 0 ? ((GLOBAL_FrameCount & 1u) ? 2 : -2) : 0;
+
+    GLOBAL_ScrollBG2Y = CLAMP(playerRenderY - 16 - GLOBAL_ActiveLevel.scrollPointY, 0, 31);
+    GLOBAL_ScrollBG2X = 0;
+    GLOBAL_ScrollBG3X = GLOBAL_ScrollBG2X + shakeAmount;
+    GLOBAL_ScrollBG3Y = GLOBAL_ScrollBG2Y + shakeAmount;
+    GLOBAL_ScrollBG4Y = smoothScrollY + (shakeAmount >> 1) - (GLOBAL_ActiveLevel.currentRoomID << 6);
 }
 
 static uint8_t s_bg1PaletteCurrent[16];
@@ -1952,6 +2142,60 @@ void port_restoreCollisionFlags(void) {
     }
 }
 
+void port_restorePlayerCollisionFlags(void) {
+    port_restoreCollisionFlags();
+}
+
+void port_restoreBreakableWallCollision(uint16_t i0, uint16_t i1, uint16_t i2, uint16_t i3) {
+    GLOBAL_ActiveLevel.collisionFlagsArr[i0] = GLOBAL_ActiveLevel.collisionFlagsReset[i0];
+    GLOBAL_ActiveLevel.collisionFlagsArr[i1] = GLOBAL_ActiveLevel.collisionFlagsReset[i1];
+    GLOBAL_ActiveLevel.collisionFlagsArr[i2] = GLOBAL_ActiveLevel.collisionFlagsReset[i2];
+    GLOBAL_ActiveLevel.collisionFlagsArr[i3] = GLOBAL_ActiveLevel.collisionFlagsReset[i3];
+}
+
+void port_onBreakableWallBroken(uint8_t index) {
+    (void)index;
+}
+
+void port_onBigChestOpenStart(void) {
+    port_audioStopAll();
+}
+
+void port_initSpringSpriteSlots(OBJ_DATA *obj, uint8_t index) {
+    (void)index;
+    obj->extraSpriteBase = PORT_EXTRA_SLOT_UNUSED;
+    obj->extraSpriteCount = 0u;
+}
+
+void port_initStrawberrySpriteSlots(OBJ_DATA *obj, uint8_t index) {
+    (void)index;
+    obj->extraSpriteBase = PORT_EXTRA_SLOT_UNUSED;
+    obj->extraSpriteCount = 0u;
+}
+
+uint8_t port_collapseTileFrame(uint8_t baseTile, uint8_t frameOffset) {
+    return (uint8_t)(baseTile + (frameOffset * 2u));
+}
+
+bool port_shouldUpdateObject(enum eOBJType eType, uint16_t frameCount) {
+    (void)eType;
+    (void)frameCount;
+    return true;
+}
+
+void port_onObjectUpdateSkipped(OBJ_DATA *obj) {
+    (void)obj;
+}
+
+void port_initRoomRuntimeObjects(void) {
+}
+
+void port_restoreRoomRuntimeObjectsForSpriteRebuild(void) {
+}
+
+void port_updateRoomRuntimeObjects(void) {
+}
+
 void port_LoadRoomData(uint16_t roomID) {
     GLOBAL_ActiveLevel.isLevelLoadedVRAM = false;
     REG_INIDISP = 0x8F;
@@ -2936,6 +3180,11 @@ void port_updateCollapseTileNametable(uint8_t index)
     (void)index;
 }
 
+void port_initCollapseTileNametable(uint8_t index)
+{
+    (void)index;
+}
+
 void port_buildStrawberry(uint8_t index)
 {
     OBJ_DATA *obj = &GLOBAL_OBJList[index];
@@ -3280,6 +3529,17 @@ PORT_NOINLINE void port_clearChars(uint8_t x, uint8_t y, uint8_t count)
     bgW = (uint16_t)(((uint16_t)len * PORT_PICO8_FONT_ADVANCE_PX +
                       PORT_PICO8_TEXT_BG_PAD_RIGHT_PX) * PORT_PICO8_FONT_SCALE);
     bg1TextFillRect(sx, sy, bgW, 16u, PORT_BG1_TEXT_COLOR_BG);
+}
+
+void port_roomTitleDemoteSprites(void)
+{
+    uint8_t i;
+    for (i = 0u; i < 128u; ++i) {
+        uint8_t props = GLOBAL_OAMCopy.arr.OAMArray[i].PROPERTIES;
+        if ((props & 0x30u) == 0x30u) {
+            GLOBAL_OAMCopy.arr.OAMArray[i].PROPERTIES = (uint8_t)(props & 0xEFu);
+        }
+    }
 }
 
 // Used by the flag overlay's pre-render: skips the per-pixel BG fill since

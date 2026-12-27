@@ -1,5 +1,5 @@
 ; FamiStudio Sound Engine compiled from CA65 source, placed in bank 7
-; ZP at $E0-$E7 and BSS at $0740-$07BC are hardcoded in the binary
+; ZP at $F0-$F7 and BSS at $0780-$07FC are hardcoded in the binary
 ; No .bss/.zp.bss reservations needed — the engine manages its own memory
 ; Binary built by: ca65 + ld65 from famistudio_config.s + famistudio_ca65.s
 ; Symbols extracted from labels file

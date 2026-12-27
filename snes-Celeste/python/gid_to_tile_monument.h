@@ -14,8 +14,8 @@ __attribute__((section(".prg_rom_5")))
 #endif
 const unsigned char gid_to_tile_monument[1][18] = {
     // GID 70 - MONUMENT (composed of sprites 70, 71, 86, 87)
-    // 4x4 grid: Row 1: 0, 0, 0, 0 | Row 2: 201, 202, 203, 204 | Row 3: 220, 221, 223, 224 | Row 4: 222, 117, 117, 225
-    { 0, 0, 0, 0, 201, 202, 203, 204, 220, 221, 223, 224, 222, 117, 117, 225, 0, 0 }
+    // 4x4 grid: Row 1: 0, 0, 0, 0 | Row 2: 204, 205, 206, 207 | Row 3: 224, 225, 227, 228 | Row 4: 226, 128, 128, 229
+    { 0, 0, 0, 0, 204, 205, 206, 207, 224, 225, 227, 228, 226, 128, 128, 229, 0, 0 }
 };
 
 #define GID_TO_TILE_MONUMENT_COUNT 1

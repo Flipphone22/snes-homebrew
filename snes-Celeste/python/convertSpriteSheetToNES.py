@@ -33,6 +33,21 @@ shared_object_sprite_dict = {}
 # Maps tile_index -> background_palette_index
 background_tile_object_palette = {}
 
+NES_SCORE_1000_SPRITE_TILE = 119
+NES_SCORE_1000_CHR_TILE_BASE = 244
+NES_HAIR_CHR_TILE_BASE = 180
+
+# Sprite palettes 0-2 of the NES sprite sheet
+NES_OBJECT_PALETTES = [
+    [0x0F, 0x15, 0x36, 0x1B],
+    [0x0F, 0x28, 0x15, 0x0C],
+    [0x0F, 0x27, 0x31, 0x00],
+]
+
+# Tiles drawn as sprites, kept below NES_HAIR_CHR_TILE_BASE
+NES_SPRITE_TILE_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+                           18, 19, 20, 22, 26, 28, 29, 30, 31, 45, 46, 47, 102]
+
 # Store background tile object GID mappings separately
 collapse_tile_gid_data = []  # List of 3 tile entries for GIDs 24, 25, 26 (collapse tiles)
 breakable_wall_gid_data = []  # List of 1 tile entry for GID 27 (breakable walls)
@@ -112,6 +127,111 @@ def get_collision_for_tile_index(tile_index):
             return 0
     else:
         return 0
+
+def compress_collision_rle(collision_data):
+    """Compress 256 collision flags as count,value byte pairs."""
+    compressed = []
+    i = 0
+    while i < len(collision_data):
+        value = collision_data[i]
+        count = 1
+        while i + count < len(collision_data) and collision_data[i + count] == value and count < 255:
+            count += 1
+        compressed.extend([count, value])
+        i += count
+    return compressed
+
+def load_nes_visual_spike_mask(script_dir, level_num):
+    level_dir = os.path.join(script_dir, "overrides", "nes", "levels")
+    spike_mask = [False] * 256
+    found_level_art = False
+
+    for variant in ("A", "B"):
+        path = os.path.join(level_dir, f"Level{level_num}{variant}.png")
+        if not os.path.exists(path):
+            continue
+
+        img = Image.open(path)
+        if img.size[0] < 256 or img.size[1] < 480:
+            continue
+
+        found_level_art = True
+        frame = img.crop((0, 0, 256, 480))
+        pixels = frame.load()
+
+        first_row = None
+        for y in range(480):
+            for x in range(256):
+                if pixels[x, y] != 0:
+                    first_row = y
+                    break
+            if first_row is not None:
+                break
+
+        if first_row is None:
+            continue
+
+        scroll_min = first_row & ~7
+        for tile_y in range(16):
+            y0 = scroll_min + tile_y * 16
+            if y0 + 16 > 480:
+                continue
+            for tile_x in range(16):
+                x0 = tile_x * 16
+                spike_pixels = 0
+                for py in range(y0, y0 + 16):
+                    for px in range(x0, x0 + 16):
+                        # Level art uses palette group 0 for the white/cyan
+                        # spike silhouette. Purple snow/background animation
+                        # lives in other palette groups and must not produce
+                        # hurtboxes.
+                        if pixels[px, py] in (1, 2, 3):
+                            spike_pixels += 1
+                if spike_pixels >= 16:
+                    spike_mask[tile_y * 16 + tile_x] = True
+
+    return spike_mask if found_level_art else None
+
+def merge_base_collision_with_visual_spikes(base_collision_data, visual_collision_data, visual_spike_mask=None):
+    """Use authored solid collision, but only keep spike bits that are visible in NES art."""
+    if base_collision_data is None:
+        return visual_collision_data
+
+    if len(base_collision_data) != len(visual_collision_data):
+        raise ValueError(
+            f"Collision source size mismatch: base={len(base_collision_data)} visual={len(visual_collision_data)}"
+        )
+
+    merged = []
+    for index, (base_flag, visual_flag) in enumerate(zip(base_collision_data, visual_collision_data)):
+        solid_bits = base_flag & 0x01
+        if visual_spike_mask is not None:
+            spike_bits = base_flag & 0x3c if visual_spike_mask[index] else 0
+        else:
+            spike_bits = base_flag & visual_flag & 0x3c
+        merged.append(solid_bits | spike_bits)
+    return merged
+
+def collision_bank_for_level(level_num):
+    """Spread explicit NES collision data across banks with available slack."""
+    return 24 + ((level_num - 1) % 6)
+
+def load_authored_collision_data(script_dir, level_num):
+    """Load the shared authored collision map generated for the base room."""
+    header_path = os.path.join(script_dir, f'tilemap_level{level_num}.h')
+    with open(header_path, 'r') as f:
+        contents = f.read()
+    match = re.search(
+        rf'const unsigned char collision_level{level_num}\[\]\s*=\s*\{{(.*?)\}};',
+        contents,
+        re.S
+    )
+    if not match:
+        raise ValueError(f"Missing collision_level{level_num}[] in {header_path}")
+    collision_data = [int(value) for value in re.findall(r'\b\d+\b', match.group(1))]
+    if len(collision_data) != 256:
+        raise ValueError(f"collision_level{level_num} has {len(collision_data)} entries, expected 256")
+    return collision_data
 
 # Shared compression dictionary (built from all levels)
 shared_compression_dict = []  # List of (gid1, gid2) tuples, max 64 entries
@@ -280,6 +400,64 @@ def convert_tile_to_2bpp(tile_image, palette):
         tile_2bpp[y + 8] = bp1  # Plane 1 (MSB)
 
     return tile_2bpp
+
+
+def build_score_1000_chr(font_path):
+    font = Image.open(font_path).convert('P')
+    img = Image.new('P', (16, 16), 0)
+    pen_x = 0
+    for ch in '1000':
+        ox = (ord(ch) % 16) * 8
+        oy = (ord(ch) // 16) * 8
+        for gy in range(8):
+            for gx in range(4):
+                if font.getpixel((ox + gx, oy + gy)) != 0:
+                    img.putpixel((pen_x + gx, gy * 2), 2)
+                    img.putpixel((pen_x + gx, gy * 2 + 1), 2)
+        pen_x += 4
+
+    tiles = []
+    for ty, tx in ((0, 0), (0, 8), (8, 0), (8, 8)):
+        tile = img.crop((tx, ty, tx + 8, ty + 8))
+        pixels = list(tile.getdata())
+        out = bytearray(16)
+        for y in range(8):
+            bp0 = 0
+            bp1 = 0
+            for x in range(8):
+                value = pixels[y * 8 + x] & 0x03
+                bit = 7 - x
+                bp0 |= (value & 1) << bit
+                bp1 |= ((value >> 1) & 1) << bit
+            out[y] = bp0
+            out[y + 8] = bp1
+        tiles.append(out)
+    return tiles
+
+
+def encode_nes_mask_tile(mask_rows):
+    out = bytearray(16)
+    for y, row in enumerate(mask_rows):
+        out[y] = row & 0xff
+        out[y + 8] = 0
+    return out
+
+
+def build_nes_hair_chr():
+    # Color index 1 is controlled at runtime by the player-hair palette entry.
+    shape_0 = [
+        0x00, 0x3c, 0x7e, 0x7e, 0x7e, 0x7e, 0x3c, 0x00,
+    ]
+    shape_1 = [
+        0x00, 0x00, 0x3c, 0x7e, 0x7e, 0x7e, 0x3c, 0x00,
+    ]
+    shape_2 = [
+        0x00, 0x00, 0x3c, 0x7e, 0x7e, 0x3c, 0x00, 0x00,
+    ]
+    shape_3 = [
+        0x00, 0x00, 0x00, 0x3c, 0x3c, 0x18, 0x00, 0x00,
+    ]
+    return tuple(encode_nes_mask_tile(shape) for shape in (shape_0, shape_1, shape_2, shape_3))
 
 
 def extract_palette(tile_image, max_colors=4):
@@ -819,7 +997,7 @@ def rgb_to_nes_6bit(r, g, b):
 
 
 
-def generate_nes_tilemap_header(tile_data, layer_name, map_width, map_height, all_sprite_data, tile_mapping, unique_chr_tiles, all_palettes, object_palettes=None, object_palette_mapping=None, shared_gid_mapping=None, use_compression=False):
+def generate_nes_tilemap_header(tile_data, layer_name, map_width, map_height, all_sprite_data, tile_mapping, unique_chr_tiles, all_palettes, object_palettes=None, object_palette_mapping=None, shared_gid_mapping=None, use_compression=False, explicit_collision_data=None):
     global best_compression_config
     """
     Generate a .h file with tilemap, palette, collision, object, and spawn data for NES.
@@ -1129,6 +1307,14 @@ def generate_nes_tilemap_header(tile_data, layer_name, map_width, map_height, al
         sprite_palettes[3] = normalized_player_palette
         sprite_palette_to_index[tuple(normalized_player_palette)] = 3
 
+    # Runtime collapse/spring linking is intentionally handled by the shared
+    # collapse tile init path: collapse tiles link to adjacent springs already
+    # present in GLOBAL_OBJList. Emit springs first on NES so that path is
+    # deterministic without adding a second runtime scan to the crowded NES
+    # object bank.
+    object_data = [obj for obj in object_data if obj[0] == 18] + \
+                  [obj for obj in object_data if obj[0] != 18]
+
     # Initialize object sprite data count for byte calculation
     object_sprite_data_count = 0
     
@@ -1203,6 +1389,12 @@ def generate_nes_tilemap_header(tile_data, layer_name, map_width, map_height, al
                 next_gid += 1
                 shared_gid_mapping_global['next_gid'] = next_gid
         gid_array.append(gid)
+
+    gid_to_original = shared_gid_mapping_global['gid_to_original_tile_index']
+    visual_gid_collision_data = [
+        get_collision_for_tile_index(gid_to_original.get(gid, -1))
+        for gid in gid_array
+    ]
     
     print(f"Using shared GID mapping ({len(gid_map_data)} unique GIDs total) for layer '{layer_name}'")
     
@@ -1361,7 +1553,37 @@ def generate_nes_tilemap_header(tile_data, layer_name, map_width, map_height, al
         f.write("};\n\n")
         f.write(f"#define PALETTE_SPRITE_{safe_layer_name.upper()}_COUNT {min(len(sprite_palettes), 4)}\n\n")
 
-        # Collision data is now generated from tilemap GIDs at runtime, so it's omitted here
+        # Keep authored/base solid collision, but do not keep spike bits unless
+        # the NES visual override also resolves that cell to a spike tile. This
+        # avoids invisible hazards when NES art redraws a base spike cell as
+        # decorative background.
+        visual_spike_mask = load_nes_visual_spike_mask(script_dir, level_num) if level_num_match else None
+        collision_source = merge_base_collision_with_visual_spikes(
+            explicit_collision_data,
+            visual_gid_collision_data,
+            visual_spike_mask,
+        )
+        collision_compressed = compress_collision_rle(collision_source)
+        collision_bank_num = collision_bank_for_level(level_num) if level_num_match else bank_num
+        collision_section_attr = f'__attribute__((section(".prg_rom_{collision_bank_num}")))' if collision_bank_num > 0 else ''
+        f.write(f"// Collision data for layer '{layer_name}' (RLE count,value pairs)\n")
+        if collision_section_attr:
+            f.write(f"{collision_section_attr} const unsigned char collision_{safe_layer_name}_nes_rle[] = {{\n")
+        else:
+            f.write(f"const unsigned char collision_{safe_layer_name}_nes_rle[] = {{\n")
+        for i in range(len(collision_compressed)):
+            if i % 16 == 0:
+                f.write("    ")
+            f.write(f"0x{collision_compressed[i]:02x}")
+            if i < len(collision_compressed) - 1:
+                f.write(",")
+                if (i + 1) % 16 == 0:
+                    f.write("\n")
+                else:
+                    f.write(" ")
+        f.write("\n};\n\n")
+        f.write(f"#define COLLISION_{safe_layer_name.upper()}_NES_RLE_SIZE {len(collision_compressed)}\n")
+        f.write(f"#define COLLISION_{safe_layer_name.upper()}_NES_BANK {collision_bank_num}\n\n")
 
         # Object data
         f.write(f"// Object data for layer '{layer_name}'\n")
@@ -2255,6 +2477,7 @@ def main():
     script_dir = os.path.dirname(os.path.abspath(__file__))
 
     image_filename = os.path.join(script_dir, 'baseCelesteSpriteSheet.png')
+    font_filename = os.path.join(script_dir, 'pico8_font.bmp')
     output_chr_bank0 = os.path.join(script_dir, 'sprite_chr_bank0.bin')
     output_chr_bank1 = os.path.join(script_dir, 'sprite_chr_bank1.bin')
     output_preview_bank0 = os.path.join(script_dir, 'sprite_chr_bank0_preview.png')
@@ -2481,7 +2704,7 @@ def main():
 
         # 3 NES sprite palette slots for objects (slots 0-2; slot 3 = player)
         # Collapse tiles now use BG, freeing slot 1
-        object_palettes = create_object_palettes(object_quantized_colors, num_palettes=3, tile_color_sets=object_tile_color_sets)
+        object_palettes = [[NES_PALETTE[color] for color in palette] for palette in NES_OBJECT_PALETTES]
         print(f"  Created {len(object_palettes)} object palettes (1 palette reserved for player)")
         for i, pal in enumerate(object_palettes):
             print(f"    Object Palette {i}: {pal}")
@@ -2591,7 +2814,14 @@ def main():
 
     # Deduplicate tiles to optimize CHR usage
     print("\nDeduplicating tiles...")
-    unique_chr_tiles, chr_position_mapping = deduplicate_tiles(all_chr_tiles)
+    sprite_positions = [tile_index_to_chr_position[t] + i for t in NES_SPRITE_TILE_INDICES for i in range(4)]
+    sprite_position_set = set(sprite_positions)
+    chr_order = sprite_positions + [p for p in range(len(all_chr_tiles)) if p not in sprite_position_set]
+    unique_chr_tiles, ordered_mapping = deduplicate_tiles([all_chr_tiles[p] for p in chr_order])
+    chr_position_mapping = {p: ordered_mapping[i] for i, p in enumerate(chr_order)}
+    last_sprite_tile = max(chr_position_mapping[p] for p in sprite_positions)
+    if last_sprite_tile >= NES_HAIR_CHR_TILE_BASE:
+        raise ValueError(f"Sprite tiles reach {last_sprite_tile}, the limit is {NES_HAIR_CHR_TILE_BASE - 1}")
     print(f"  Original tiles: {len(all_chr_tiles)}")
     print(f"  Unique tiles: {len(unique_chr_tiles)}")
     print(f"  Duplicates removed: {len(all_chr_tiles) - len(unique_chr_tiles)}")
@@ -2619,6 +2849,15 @@ def main():
             for tile_offset in range(4):
                 tile_mapping[tile_index * 4 + tile_offset] = 0
 
+    with open(os.path.join(script_dir, 'nes_sprite_tiles.h'), 'w') as f:
+        f.write("// Generated by convertSpriteSheetToNES.py\n#ifndef NES_SPRITE_TILES_H\n#define NES_SPRITE_TILES_H\n\n")
+        for frames in TILE_GROUPS.values():
+            for tile_index, frame_name in frames:
+                if tile_index in NES_SPRITE_TILE_INDICES:
+                    for i, corner in enumerate(('TL', 'TR', 'BL', 'BR')):
+                        f.write(f"#define NES_TILE_{frame_name.upper()}_{corner} {tile_mapping[tile_index * 4 + i]}u\n")
+        f.write("\n#endif\n")
+
     # Split into CHR banks using optimized unique tiles
     # Bank 0: 4096 bytes = 256 tiles
     # Bank 1: 4096 bytes = 256 tiles
@@ -2637,6 +2876,18 @@ def main():
     # Pad bank 0 if needed
     while len(bank0_data) < bank0_size:
         bank0_data.append(0)
+
+    score_1000_chr = build_score_1000_chr(font_filename)
+    score_1000_offset = NES_SCORE_1000_CHR_TILE_BASE * 16
+    for i, tile_data in enumerate(score_1000_chr):
+        start = score_1000_offset + (i * 16)
+        bank0_data[start:start + 16] = tile_data
+
+    hair_chr = build_nes_hair_chr()
+    for i, tile_data in enumerate(hair_chr):
+        tile_index = NES_HAIR_CHR_TILE_BASE + i
+        start = tile_index * 16
+        bank0_data[start:start + 16] = tile_data
 
     # Write CHR Bank 1 (using optimized unique tiles)
     bank1_data = bytearray()
@@ -2697,13 +2948,18 @@ def main():
 
     # Create combined CHR file
     output_chr_combined = os.path.join(script_dir, 'sprite_chr_combined.bin')
+    output_chr_combined_inc = os.path.join(script_dir, 'sprite_chr_combined.inc')
     combined_data = bank0_data + bank1_data
     with open(output_chr_combined, 'wb') as f:
         f.write(combined_data)
+    with open(output_chr_combined_inc, 'w') as f:
+        for i in range(0, len(combined_data), 16):
+            f.write("    " + ", ".join(f"0x{v:02X}" for v in combined_data[i:i + 16]) + ",\n")
 
     print(f"Wrote {len(bank0_data)} bytes to {output_chr_bank0} ({len(bank0_tiles)} unique 8x8 tiles)")
     print(f"Wrote {len(bank1_data)} bytes to {output_chr_bank1} ({len(bank1_tiles)} unique 8x8 tiles)")
     print(f"Wrote {len(combined_data)} bytes to {output_chr_combined} (combined CHR data)")
+    print(f"Wrote {output_chr_combined_inc} (combined CHR C include)")
 
     # Create separate preview images for each bank (16x16 sprites with grid overlay)
     # Use optimized sprite data for previews
@@ -2802,6 +3058,28 @@ def main():
                         topLeftX = (mapNum % xMaps) * map_width_tiles_local
                         topLeftY = (mapNum // xMaps) * map_height_tiles_local
 
+                        # Extract base 16x16 tile data. NES visual overrides
+                        # can remap art, but gameplay collision is loaded
+                        # from the shared authored room header below.
+                        base_submap_data = []
+                        for y in range(map_height_tiles_local):
+                            row = []
+                            for x in range(map_width_tiles_local):
+                                global_x = topLeftX + x
+                                global_y = topLeftY + y
+
+                                if global_x < map_width_global and global_y < map_height_global:
+                                    index = global_y * map_width_global + global_x
+                                    if index < len(tile_data_all):
+                                        row.append(tile_data_all[index])
+                                    else:
+                                        row.append(0)
+                                else:
+                                    row.append(0)
+                            base_submap_data.append(row)
+
+                        base_collision_data = load_authored_collision_data(script_dir, mapNum + 1)
+
                         # Check for level tilemap override
                         level_override_path = load_level_override('nes', mapNum + 1, 'tilemap.json')
                         if level_override_path:
@@ -2821,37 +3099,21 @@ def main():
                             if not submap_data:
                                 submap_data = [[0] * map_width_tiles_local for _ in range(map_height_tiles_local)]
                         else:
-                            # Extract 16x16 tile data for this level
-                            submap_data = []
-                            for y in range(map_height_tiles_local):
-                                row = []
-                                for x in range(map_width_tiles_local):
-                                    global_x = topLeftX + x
-                                    global_y = topLeftY + y
-
-                                    # Check bounds
-                                    if global_x < map_width_global and global_y < map_height_global:
-                                        index = global_y * map_width_global + global_x
-                                        if index < len(tile_data_all):
-                                            row.append(tile_data_all[index])
-                                        else:
-                                            row.append(0)
-                                    else:
-                                        row.append(0)
-                                submap_data.append(row)
+                            submap_data = base_submap_data
 
                         # Flatten submap_data
                         flat_submap_data = []
                         for row in submap_data:
                             flat_submap_data.extend(row)
                         
-                        all_levels_data.append((level_name, flat_submap_data))
+                        all_levels_data.append((level_name, flat_submap_data, base_collision_data))
                     
                     # First pass: generate headers to build GID arrays (for compression dictionary)
                     print("\nFirst pass: Generating headers to collect GID arrays...")
                     for mapNum in range(xMaps * yMaps):
                         level_name = f"level{mapNum+1}"
                         flat_submap_data = all_levels_data[mapNum][1]
+                        base_collision_data = all_levels_data[mapNum][2]
 
                         # Create preview for this level
                         output_map_preview = os.path.join(script_dir, f'level_map_preview_{level_name}.png')
@@ -2884,7 +3146,8 @@ def main():
                             all_palettes,
                             object_palettes,
                             object_palette_mapping,
-                            use_compression=False
+                            use_compression=False,
+                            explicit_collision_data=base_collision_data
                         )
                     
                     # Collect GID arrays from generated headers (they're stored in shared_gid_mapping_global during generation)
@@ -2901,6 +3164,7 @@ def main():
                     for mapNum in range(xMaps * yMaps):
                         level_name = f"level{mapNum+1}"
                         flat_submap_data = all_levels_data[mapNum][1]
+                        base_collision_data = all_levels_data[mapNum][2]
                         # Temporarily generate to get GID array - but this will overwrite files
                         # Better: extract GID generation logic
                         # For now, let's just build dict from a sample and regenerate
@@ -3047,6 +3311,7 @@ def main():
                     for mapNum in range(xMaps * yMaps):
                         level_name = f"level{mapNum+1}"
                         flat_submap_data = all_levels_data[mapNum][1]
+                        base_collision_data = all_levels_data[mapNum][2]
                         
                         # Regenerate header with compression
                         generate_nes_tilemap_header(
@@ -3060,7 +3325,8 @@ def main():
                             all_palettes,
                             object_palettes,
                             object_palette_mapping,
-                            use_compression=True
+                            use_compression=True,
+                            explicit_collision_data=base_collision_data
                         )
                     
                     # Generate shared GID mapping header after all levels are processed
@@ -3391,6 +3657,14 @@ def main():
                             
                             shared_object_sprite_dict[tile_idx] = (tile_idx, palette_idx, tl_opt_idx, tr_opt_idx, bl_opt_idx, br_opt_idx)
                             print(f"  Added code-referenced object sprite: tile {tile_idx}, palette {palette_idx} (source: {palette_source}), tiles [{tl_opt_idx}, {tr_opt_idx}, {bl_opt_idx}, {br_opt_idx}]")
+
+                    shared_object_sprite_dict[NES_SCORE_1000_SPRITE_TILE] = (
+                        NES_SCORE_1000_SPRITE_TILE, 2,
+                        NES_SCORE_1000_CHR_TILE_BASE,
+                        NES_SCORE_1000_CHR_TILE_BASE + 1,
+                        NES_SCORE_1000_CHR_TILE_BASE + 2,
+                        NES_SCORE_1000_CHR_TILE_BASE + 3
+                    )
                     
         except Exception as e:
             print(f"Error processing map JSON: {e}")
@@ -3441,7 +3715,7 @@ def main():
     nes_max_tile_idx = max(arrMustBeObject) if arrMustBeObject else 47
     # Also check code-referenced objects (like sprite 102 for double dash orb)
     # Ensure we include at least up to sprite 102 (DOUBLE_JUMP_ORB_SPRITE_1) and 118
-    nes_max_tile_idx = max(nes_max_tile_idx, 102, 118)
+    nes_max_tile_idx = max(nes_max_tile_idx, 102, 118, NES_SCORE_1000_SPRITE_TILE)
     
     # Generate NES format header (compact format with lookup table)
     object_sprite_dict_nes_filename = os.path.join(script_dir, 'object_sprite_dict_shared_nes.h')
@@ -3469,6 +3743,7 @@ def main():
         
         # Write lookup table
         f.write(f"// Lookup table: maps tile_idx -> compact_index (0xFF = not found)\n")
+        f.write("PORT_DATA_BANK5\n")
         f.write(f"const unsigned char object_sprite_lookup_table[{nes_max_tile_idx + 1}] = {{\n")
         for tile_idx in range(nes_max_tile_idx + 1):
             lookup_idx = lookup_table[tile_idx]
@@ -3481,6 +3756,7 @@ def main():
         # Write compact array
         f.write(f"// Compact sprite data array (only used entries)\n")
         f.write(f"// Format: [pal_idx, tl, tr, bl, br]\n")
+        f.write("PORT_DATA_BANK5\n")
         f.write(f"const unsigned char object_sprite_dict_compact[{len(compact_entries)}][5] = {{\n")
         for compact_idx, (tile_idx, pal_idx, tl, tr, bl, br) in enumerate(compact_entries):
             f.write(f"    /* compact_idx {compact_idx}: tile {tile_idx} */  {{ {pal_idx}, {tl}, {tr}, {bl}, {br} }}")

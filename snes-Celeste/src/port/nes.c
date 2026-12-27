@@ -1,5 +1,7 @@
 // Define __NES__ before including headers to get NES-specific enum values
+#ifndef __NES__
 #define __NES__
+#endif
 
 #include "port.h"
 
@@ -13,6 +15,42 @@ extern void famistudio_music_play(void); // A=song_index
 extern void famistudio_music_stop(void);
 extern void famistudio_update(void);
 extern const unsigned char music_data_untitled[];
+extern volatile uint8_t s_inputState;
+
+static void nes_title_begin(void);
+static void nes_title_set_mode(bool enabled);
+static void nes_gameplay_screen_begin(void);
+
+#define NES_STRAWBERRY_OAM_ATTR 0x00u
+#define NES_STRAWBERRY_TILE_TL NES_TILE_STRAWBERRY_TL
+#define NES_STRAWBERRY_TILE_TR NES_TILE_STRAWBERRY_TR
+#define NES_STRAWBERRY_TILE_BL NES_TILE_STRAWBERRY_BL
+#define NES_STRAWBERRY_TILE_BR NES_TILE_STRAWBERRY_BR
+#define NES_GLOBAL_FRUIT_COUNT 30u
+#define NES_SPRING_BOUNCE_SPEED (-0x000335C2L)
+#define NES_SPRING_SFX_ID 8u
+#define PRG_BANK_STACK_SIZE 8u
+static char s_prgBankStack[PRG_BANK_STACK_SIZE];
+static uint8_t s_prgBankStackDepth = 0u;
+extern uint8_t GLOBAL_GotFruitBits[4];
+extern uint8_t GLOBAL_FruitCount;
+extern bool GLOBAL_DoubleDashUnlocked;
+
+void port_prg_bank_switch(uint8_t bank) {
+    set_prg_bank((char)bank);
+}
+
+void port_prg_bank_push(uint8_t bank) {
+    s_prgBankStack[s_prgBankStackDepth++] = set_prg_bank((char)bank);
+}
+
+void port_prg_bank_pop(void) {
+    if (s_prgBankStackDepth != 0u) {
+        set_bank_state(s_prgBankStack[--s_prgBankStackDepth]);
+    } else {
+        set_prg_bank(0);
+    }
+}
 
 // C wrappers that set up 6502 registers for the engine's calling convention
 static void fs_init(const unsigned char *data) {
@@ -36,31 +74,22 @@ static void fs_play(uint8_t song) {
     );
 }
 
-static void fs_stop(void) {
-    __asm__ volatile(
-        "jsr famistudio_music_stop\n"
-        :
-        :
-        : "a", "x", "y"
-    );
-}
-
 void port_audioInit(void) {
-    set_prg_bank(BANK_MUSIC);
+    char prevBank = set_prg_bank(BANK_MUSIC);
     fs_init(music_data_untitled);
-    set_prg_bank(0);
+    set_bank_state(prevBank);
 }
 
 void port_audioUpdate(void) {
-    set_prg_bank(BANK_MUSIC);
+    char prevBank = set_prg_bank(BANK_MUSIC);
     famistudio_update();
-    set_prg_bank(0);
+    set_bank_state(prevBank);
 }
 
 void port_audioPlayMusic(uint8_t pattern) {
-    set_prg_bank(BANK_MUSIC);
+    char prevBank = set_prg_bank(BANK_MUSIC);
     fs_play(pattern);
-    set_prg_bank(0);
+    set_bank_state(prevBank);
 }
 
 void port_audioPlaySfx(uint8_t sfxID) {
@@ -68,31 +97,68 @@ void port_audioPlaySfx(uint8_t sfxID) {
 }
 
 void port_audioStopAll(void) {
-    set_prg_bank(BANK_MUSIC);
-    fs_stop();
-    set_prg_bank(0);
+    char prevBank = set_prg_bank(BANK_MUSIC);
+    famistudio_music_stop();
+    set_bank_state(prevBank);
 }
 
 void port_showTitleScreen(void) {
-    (void)0;
+    nes_title_begin();
 }
 
 void port_showGameplayScreen(void) {
-    (void)0;
+    nes_gameplay_screen_begin();
 }
 
 void port_setTitleMode(bool enabled) {
-    (void)enabled;
+    nes_title_set_mode(enabled);
 }
 
+bool port_gameplayEnabled(void) {
+    return true;
+}
+
+void port_idle(void) {
+    port_vblank();
+    port_audioUpdate();
+}
+
+uint8_t port_getInputLo(void) {
+    return s_inputState;
+}
+
+bool port_isDisplayEnablePending(void) {
+    return false;
+}
+
+void port_syncCameraFromPlayer(const struct sPlayerData *player);
+
+void port_loadHairAssets(void) {
+}
+
+void port_spawnDeadParticles(int16_t cx, int16_t cy) {
+    (void)cx;
+    (void)cy;
+}
+
+void port_tickDeadParticles(void) {
+}
+
+void port_showDedicationScreen(void) {
+}
+
+void port_endDedicationScreen(void) {
+}
+
+void port_drawDedicationText(void) {
+}
+
+void port_applyTitleFlash(int8_t flash);
+
+
 // sprite_animation_enums_nes.h is included by port.h when __NES__ is defined
-#include "../../python/gid_to_tile_shared.h"
-#include "../../python/gid_to_tile_collapse.h"
-#include "../../python/gid_to_tile_breakable_wall.h"
-#include "../../python/gid_to_tile_monument.h"
-#include "../../python/gid_to_tile_big_chest.h"
-#include "../../python/compression_dict_shared.h"
 #include "../../python/object_sprite_dict_shared_nes.h"
+#include "../../python/nes_sprite_tiles.h"
 #include "../../python/tilemap_level1_nes.h"
 #include "../../python/tilemap_level2_nes.h"
 #include "../../python/tilemap_level3_nes.h"
@@ -124,8 +190,7 @@ void port_setTitleMode(bool enabled) {
 #include "../../python/tilemap_level29_nes.h"
 #include "../../python/tilemap_level30_nes.h"
 #include "../../python/tilemap_level31_nes.h"
-#include "../../python/title_screen_data.h"
-// level4_anim_data.h is included only in nes_level4_anim.c (non-LTO TU)
+#include "../../python/nes_level_preview_data.h"
 
 #ifndef _WIN32 //Fix linter
 #include <neslib.h>
@@ -140,40 +205,211 @@ void port_setTitleMode(bool enabled) {
 #define PPU_SCROLL (*(volatile uint8_t *)0x2005)
 #define PPU_ADDR   (*(volatile uint8_t *)0x2006)
 #define PPU_DATA   (*(volatile uint8_t *)0x2007)
+extern unsigned char PPUCTRL_VAR;
+extern unsigned char PPUMASK_VAR;
+
+static void nes_ppu_on_all_direct(void) {
+    PPUCTRL_VAR |= 0x80;
+    PPU_CTRL = PPUCTRL_VAR;
+    PPUMASK_VAR = 0x1e;
+    PPU_MASK = 0x1e;
+}
+
+static void nes_nmi_off_direct(void) {
+    PPUCTRL_VAR &= (uint8_t)~0x80u;
+    PPU_CTRL = PPUCTRL_VAR;
+}
 
 extern uint8_t OAM_BUF[];
+volatile uint8_t NES_OAM_DMA_ENABLE = 1u;
 
-volatile uint8_t s_inputState = 0;  // Non-static: shared with nes_level4_anim.c
+volatile uint8_t s_inputState = 0;
 static uint8_t s_scrollY = 0; // Vertical scroll position
-static uint8_t s_frameCounter = 0; // For screenshake pattern
+static bool s_nesTitleMode = false;
+static bool s_nesRendererActive = false;
+static uint8_t s_nesArtVariant = 0;
+static uint8_t s_nesTitleAnimFrame = 0;
+static uint8_t s_nesTitleFrameTimer = 0;
+static uint8_t s_nesTitlePrevRawInput = 0xFFu;
+static uint8_t s_nesTitlePaletteDirty = 0u;
+static uint8_t s_nesTitlePaletteStart = 0u;
+static uint8_t s_nesTitlePaletteCount = 0u;
+static uint8_t s_nesTitlePaletteBuf[4];
+static uint8_t s_nesTitleBasePalette0[4];
+static uint8_t s_nesTitleBaseTextColor = 0x31u;
+static uint8_t s_nesRendererRoom = 1;
+static uint8_t s_nesRendererAnimFrame = 0;
+static uint8_t s_nesRendererVisibleAnimFrame = 0;
+static uint8_t s_nesRendererFrameTimer = 0;
+static uint8_t s_nesPlatMovFrame = 0;
+static uint8_t s_nesRendererScrollCurrent = 0;
+static uint8_t s_nesRendererScrollTarget = 0;
+#define NES_BREAKABLE_DIRTY_CLEAR 1u
+#define NES_BREAKABLE_DIRTY_RESTORE 2u
+#define NES_TILE_DIRTY_SPRING 3u
+#define NES_TILE_DIRTY_COLLAPSE 4u
+#define NES_TILE_DIRTY_BIG_CHEST 5u
+#define NES_COLLAPSE_PENDING_BYTES ((GLOBAL_OBJ_LIST_SIZE + 7u) / 8u)
+#define NES_COLLAPSE_PENDING_GET(arr, index) ((uint8_t)(((arr)[(uint8_t)((index) >> 3u)] >> ((index) & 7u)) & 1u))
+#define NES_COLLAPSE_PENDING_SET(arr, index) do { \
+    (arr)[(uint8_t)((index) >> 3u)] |= (uint8_t)(1u << ((index) & 7u)); \
+} while (0)
+#define NES_COLLAPSE_PENDING_CLEAR(arr, index) do { \
+    (arr)[(uint8_t)((index) >> 3u)] &= (uint8_t)~(uint8_t)(1u << ((index) & 7u)); \
+} while (0)
+#define NES_SPRING_DYNAMIC_TILE_COUNT 6u
+#define NES_COLLAPSE_DYNAMIC_TILE_COUNT 12u
+#define NES_DYNAMIC_BG_TILE_COUNT (NES_SPRING_DYNAMIC_TILE_COUNT + NES_COLLAPSE_DYNAMIC_TILE_COUNT)
+static uint8_t s_nesBreakableClearDirty = 0u;
+static uint8_t s_nesBreakableTileXY = 0u;
+static uint8_t s_nesBreakableBroken = 0u;
+static uint8_t s_nesSpringChrTileCount = 0u;
+static uint8_t s_nesSpringPalette = 0u;
+static uint8_t s_nesCollapsePalette = 0u;
+static uint8_t s_nesSpringDirtyIndex = 0u;
+static uint8_t s_nesCollapsePending[NES_COLLAPSE_PENDING_BYTES];
+static uint8_t s_nesCollapseWrittenState[GLOBAL_OBJ_LIST_SIZE];
+static uint8_t s_nesBigChestWrittenOpen = 0u;
+static uint8_t s_nesBigChestIndex = PORT_EXTRA_SLOT_UNUSED;
+static uint8_t s_nesDoubleDashOrbIndex = PORT_EXTRA_SLOT_UNUSED;
+static uint8_t s_nesFlagPanelRowsWritten = 0u;
+static uint8_t s_nesFlagPanelPending = 0u;
+uint8_t g_nesFlagIndex = PORT_EXTRA_SLOT_UNUSED;
+uint8_t g_nesFlyingBerryCallIndex = PORT_EXTRA_SLOT_UNUSED;
+uint8_t g_nesMonumentCallIndex = PORT_EXTRA_SLOT_UNUSED;
+void nes_initFlyingBerryObjectBanked(void);
+void nes_updateFlyingBerryObjectBanked(void);
+void nes_monumentInitBanked(void);
+void nes_monumentUpdateBanked(void);
+void nes_initFlagObjectBanked(void);
+
+extern uint8_t g_nesTextPending;
+extern bool GLOBAL_MonumentTextDisplayed;
+extern bool GLOBAL_FlagOverlayShow;
+extern bool GLOBAL_FlagOverlayDirty;
+extern uint8_t GLOBAL_FlagOverlayLine0Len;
+extern uint8_t GLOBAL_FlagOverlayLine1Len;
+extern uint8_t GLOBAL_FlagOverlayLine2Len;
+extern unsigned char GLOBAL_FlagOverlayLine0[17];
+extern unsigned char GLOBAL_FlagOverlayLine1[17];
+extern unsigned char GLOBAL_FlagOverlayLine2[17];
+extern uint16_t GLOBAL_DeathCount;
+extern uint8_t GLOBAL_TimerSeconds;
+extern uint16_t GLOBAL_TimerMinutes;
+#define NES_TEXT_WRAPPER_MAX_CHARS 23u
+bool nes_text_reserve_banked(uint8_t x, uint8_t y, uint8_t length, uint8_t advancePx);
+bool nes_text_clear_banked(uint8_t x, uint8_t y, uint8_t length, uint8_t advancePx);
+void nes_text_draw_pico8_n_banked(const unsigned char *text, uint8_t length, uint8_t x, uint8_t y);
+void nes_text_flush_one_banked(uint8_t scrollY);
+void nes_text_reset_banked(void);
+void nes_text_preload_monument_banked(uint8_t variant);
+void nes_text_preload_flag_sprite_banked(void);
+void nes_text_preload_monument_sprite_banked(void);
+void nes_text_set_fast_static_banked(uint8_t enabled);
 
 // Sprite flickering via alternating OAM write direction.
-// Player sprites always occupy OAM slots 0-3 (bytes 0-15).
+// Player sprites occupy OAM slots 0-3 (bytes 0-15); hair reserves slots 4-7.
 // Even frames: objects write forward from low OAM slots (first object = highest priority).
 // Odd frames:  objects write backward from high OAM slots (first object = lowest priority).
 // This flips OAM priority order every frame, giving even 50/50 flicker when
 // the hardware 8-per-scanline limit forces sprite drops.
-#define OAM_PLAYER_END 16   // Player uses bytes 0-15 (4 sprites)
+#define NES_HAIR_COUNT 4u
+#define NES_HAIR_OAM_START 16u
+#define NES_HAIR_OAM_BYTES (NES_HAIR_COUNT * 4u)
+#define OAM_PLAYER_END (NES_HAIR_OAM_START + NES_HAIR_OAM_BYTES)
 #define OAM_LAST_SLOT  252  // Last valid OAM byte offset (slot 63)
+#define NES_PLAYER_SPRITE_Y_BIAS (-33)
+#define NES_HAIR_TILE_BASE 180u
+#define NES_HAIR_PROPS 0x03u
 static uint8_t s_oamCursor = OAM_PLAYER_END;
 static int8_t  s_oamDirection = 4;  // +4 = forward, -4 = backward
 static uint8_t s_rotateOffset = 0;
+static uint8_t s_nesHairReady = 0u;
+static int16_t s_nesHairX[NES_HAIR_COUNT];
+static int16_t s_nesHairY[NES_HAIR_COUNT];
 
-// Bitmask of pending background tile object updates (collapse tiles, breakable walls, etc.)
-// One bit per object slot (supports all 29 objects in 4 bytes, saves RAM vs array)
-static uint32_t s_pendingBgTileMask = 0;
+PORT_FUNC_HAIR
+static void nes_hidePlayerHair(void) {
+    for (uint8_t i = 0u; i < NES_HAIR_COUNT; i++) {
+        OAM_BUF[NES_HAIR_OAM_START + (i << 2u)] = 240u;
+    }
+}
 
-// Pre-calculated VRAM write operations for background tile objects
-// Only 1 processed per frame, static buffer replaces 390-byte stack allocation
-#define MAX_BG_TILE_WRITES 2
-typedef struct {
-    uint16_t addr_top;
-    uint16_t addr_bottom;
-    uint16_t addr_row2;
-    uint16_t addr_row3;
-    const unsigned char *tile_data;
-    uint8_t is_4x4;
-} BgTileWrite;
+PORT_FUNC_HAIR
+void port_resetPlayerHair(struct sPlayerData *player) {
+    int8_t facing;
+    int16_t x_fx;
+    int16_t y_fx;
+    if (player == NULL) {
+        s_nesHairReady = 0u;
+        nes_hidePlayerHair();
+        return;
+    }
+    facing = player->isFliped ? -1 : 1;
+    x_fx = (int16_t)((int16_t)(player->objData.pos.x + 4 - facing * 2) << 8);
+    y_fx = (int16_t)((int16_t)(player->objData.pos.y + 3) << 8);
+    for (uint8_t i = 0u; i < NES_HAIR_COUNT; i++) {
+        s_nesHairX[i] = x_fx;
+        s_nesHairY[i] = y_fx;
+    }
+    s_nesHairReady = 1u;
+}
+
+PORT_FUNC_HAIR
+void port_updatePlayerHair(struct sPlayerData *player) {
+    int8_t facing;
+    uint8_t scrollY;
+    int16_t anchor_x;
+    int16_t anchor_y;
+    int16_t prev_x;
+    int16_t prev_y;
+    int16_t last_x;
+    int16_t last_y;
+    if (player == NULL) {
+        s_nesHairReady = 0u;
+        nes_hidePlayerHair();
+        return;
+    }
+    if (GLOBAL_ActiveLevel.currentRoomID == 31u || player->spawnState != 0xFFu) {
+        port_resetPlayerHair(player);
+        nes_hidePlayerHair();
+        return;
+    }
+    if (!s_nesHairReady) {
+        port_resetPlayerHair(player);
+    }
+
+    facing = player->isFliped ? -1 : 1;
+    anchor_x = (int16_t)((int16_t)(player->objData.pos.x + 4 - facing * 2) << 8);
+    anchor_y = (int16_t)((int16_t)(player->objData.pos.y + 3) << 8);
+    scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
+
+    last_x = anchor_x;
+    last_y = anchor_y;
+    for (uint8_t i = 0u; i < NES_HAIR_COUNT; i++) {
+        uint8_t oam = (uint8_t)(NES_HAIR_OAM_START + (i << 2u));
+        int16_t sx;
+        uint8_t sy;
+        prev_x = s_nesHairX[i];
+        prev_y = s_nesHairY[i];
+        s_nesHairX[i] = (int16_t)(s_nesHairX[i] + ((last_x - s_nesHairX[i]) >> 1));
+        s_nesHairY[i] = (int16_t)(s_nesHairY[i] + ((last_y - s_nesHairY[i]) >> 1));
+
+        sx = (int16_t)((s_nesHairX[i] >> 7) - 4);
+        sy = (uint8_t)((int16_t)((s_nesHairY[i] >> 7) - (int16_t)scrollY + NES_PLAYER_SPRITE_Y_BIAS - 4));
+        if (sx < 0 || sx > 248 || sy > 231u) {
+            OAM_BUF[oam + 0u] = 240u;
+        } else {
+            OAM_BUF[oam + 0u] = sy;
+            OAM_BUF[oam + 1u] = (uint8_t)(NES_HAIR_TILE_BASE + i);
+            OAM_BUF[oam + 2u] = NES_HAIR_PROPS;
+            OAM_BUF[oam + 3u] = (uint8_t)sx;
+        }
+        last_x = (int16_t)(prev_x - (int16_t)facing * 128);
+        last_y = prev_y;
+    }
+}
+
 
 extern struct sActiveLevelData GLOBAL_ActiveLevel;
 extern struct sPlayerData GLOBAL_PlayerData;
@@ -182,16 +418,106 @@ extern OBJ_DATA GLOBAL_OBJList[];
 // Palette data stored in RAM (for background and sprite palettes)
 // Lower 16 bytes (0-15): 4 background palettes * 4 colors
 // Upper 16 bytes (16-31): 4 sprite palettes * 4 colors
-uint8_t palette_ram[32];  // Non-static: shared with nes_level4_anim.c
+uint8_t palette_ram[32];
+
+static void nes_apply_flag_text_sprite_palette(uint8_t roomID) {
+    if (roomID != 31u) {
+        return;
+    }
+    palette_ram[16u + 8u] = 0x0Du;
+    palette_ram[16u + 9u] = 0x0Du;
+    palette_ram[16u + 10u] = 0x10u;
+    palette_ram[16u + 11u] = 0x30u;
+}
+
+static void nes_write_palette_range_direct(uint8_t start, const unsigned char *data, uint8_t count) {
+    (void)PPU_STATUS;
+    PPU_ADDR = 0x3f;
+    PPU_ADDR = start;
+    for (uint8_t i = 0; i < count; i++) {
+        PPU_DATA = data[i];
+    }
+}
+
+static void nes_write_palette_color_direct(uint8_t index, uint8_t color) {
+    (void)PPU_STATUS;
+    PPU_ADDR = 0x3f;
+    PPU_ADDR = index;
+    PPU_DATA = color;
+}
+
+static void nes_title_queue_palette_range(uint8_t start, const uint8_t *data, uint8_t count) {
+    if (count > sizeof(s_nesTitlePaletteBuf)) {
+        count = sizeof(s_nesTitlePaletteBuf);
+    }
+    s_nesTitlePaletteStart = start;
+    s_nesTitlePaletteCount = count;
+    for (uint8_t i = 0u; i < count; i++) {
+        uint8_t color = data[i];
+        s_nesTitlePaletteBuf[i] = color;
+        palette_ram[start + i] = color;
+    }
+    s_nesTitlePaletteDirty = (count != 0u) ? 1u : 0u;
+}
+
+static void nes_title_queue_palette_color(uint8_t index, uint8_t color) {
+    if (palette_ram[index] == color && !s_nesTitlePaletteDirty) {
+        return;
+    }
+    nes_title_queue_palette_range(index, &color, 1u);
+}
+
+static void nes_title_flush_palette_update(void) {
+    if (!s_nesTitlePaletteDirty) {
+        return;
+    }
+    nes_write_palette_range_direct(s_nesTitlePaletteStart,
+                                   s_nesTitlePaletteBuf,
+                                   s_nesTitlePaletteCount);
+    s_nesTitlePaletteDirty = 0u;
+}
+
+static void nes_title_capture_base_palette(void) {
+    for (uint8_t i = 0u; i < 4u; i++) {
+        s_nesTitleBasePalette0[i] = palette_ram[i];
+    }
+    s_nesTitleBaseTextColor = palette_ram[14u];
+}
+
+void port_applyTitleFlash(int8_t flash) {
+    uint8_t flash_pal[3];
+    if (!s_nesTitleMode) {
+        return;
+    }
+    if (flash > 10) {
+        flash_pal[0] = 0x20u;
+        flash_pal[1] = 0x20u;
+        flash_pal[2] = 0x20u;
+    } else if (flash > 5) {
+        flash_pal[0] = 0x14u;
+        flash_pal[1] = 0x14u;
+        flash_pal[2] = 0x14u;
+    } else if (flash > 0) {
+        flash_pal[0] = 0x12u;
+        flash_pal[1] = 0x12u;
+        flash_pal[2] = 0x12u;
+    } else {
+        flash_pal[0] = s_nesTitleBasePalette0[1];
+        flash_pal[1] = s_nesTitleBasePalette0[2];
+        flash_pal[2] = s_nesTitleBasePalette0[3];
+    }
+    nes_title_queue_palette_range(1u, flash_pal, sizeof(flash_pal));
+}
 
 // Fixed level dimensions (all levels are 16x16 = 256 tiles)
 #define LEVEL_WIDTH 16
 #define LEVEL_HEIGHT 16
 #define LEVEL_TILE_COUNT 256
-#define LEVEL_BG_PALETTE_COUNT 4
 
 typedef struct {
     const unsigned char *tilemap_compressed;
+    const unsigned char *collision_compressed;
+    uint8_t collision_bank;
     const unsigned char *objects;
     uint16_t object_count;
     const unsigned char (*bg_palettes)[4];
@@ -200,11 +526,33 @@ typedef struct {
     uint8_t spawn_y;
 } LevelData;
 
+#define NES_ACTIVE_LEVEL_OBJECT_CAPACITY ((uint8_t)(sizeof(GLOBAL_ActiveLevel.objectData) / 3u))
+#define NES_ACTIVE_LEVEL_OBJECT_COUNT(object_count) \
+    (((object_count) > NES_ACTIVE_LEVEL_OBJECT_CAPACITY) ? NES_ACTIVE_LEVEL_OBJECT_CAPACITY : (uint8_t)(object_count))
+
+static void nes_load_collision_flags(const LevelData *level) {
+    const unsigned char *collision_compressed = level->collision_compressed;
+    uint8_t collision_bank = level->collision_bank;
+    uint16_t in_idx = 0u;
+    uint16_t out_idx = 0u;
+    char prevBank = set_prg_bank((char)collision_bank);
+    while (out_idx < LEVEL_TILE_COUNT) {
+        uint8_t count = collision_compressed[in_idx++];
+        uint8_t flag = collision_compressed[in_idx++];
+        while (count != 0u && out_idx < LEVEL_TILE_COUNT) {
+            GLOBAL_ActiveLevel.collisionFlagsArr[out_idx++] = flag;
+            count--;
+        }
+    }
+    set_bank_state(prevBank);
+}
+
 __attribute__((section(".prg_rom_1")))
 static const LevelData level_data[] = {
     // Level 1
     {
         tilemap_level1_compressed,
+        collision_level1_nes_rle, COLLISION_LEVEL1_NES_BANK,
         object_level1, OBJECT_LEVEL1_COUNT,
         palette_background_level1,
         palette_sprite_level1,
@@ -213,6 +561,7 @@ static const LevelData level_data[] = {
     // Level 2
     {
         tilemap_level2_compressed,
+        collision_level2_nes_rle, COLLISION_LEVEL2_NES_BANK,
         object_level2, OBJECT_LEVEL2_COUNT,
         palette_background_level2,
         palette_sprite_level2,
@@ -221,6 +570,7 @@ static const LevelData level_data[] = {
     // Level 3
     {
         tilemap_level3_compressed,
+        collision_level3_nes_rle, COLLISION_LEVEL3_NES_BANK,
         object_level3, OBJECT_LEVEL3_COUNT,
         palette_background_level3,
         palette_sprite_level3,
@@ -229,6 +579,7 @@ static const LevelData level_data[] = {
     // Level 4
     {
         tilemap_level4_compressed,
+        collision_level4_nes_rle, COLLISION_LEVEL4_NES_BANK,
         object_level4, OBJECT_LEVEL4_COUNT,
         palette_background_level4,
         palette_sprite_level4,
@@ -237,6 +588,7 @@ static const LevelData level_data[] = {
     // Level 5
     {
         tilemap_level5_compressed,
+        collision_level5_nes_rle, COLLISION_LEVEL5_NES_BANK,
         object_level5, OBJECT_LEVEL5_COUNT,
         palette_background_level5,
         palette_sprite_level5,
@@ -245,6 +597,7 @@ static const LevelData level_data[] = {
     // Level 6
     {
         tilemap_level6_compressed,
+        collision_level6_nes_rle, COLLISION_LEVEL6_NES_BANK,
         object_level6, OBJECT_LEVEL6_COUNT,
         palette_background_level6,
         palette_sprite_level6,
@@ -253,6 +606,7 @@ static const LevelData level_data[] = {
     // Level 7
     {
         tilemap_level7_compressed,
+        collision_level7_nes_rle, COLLISION_LEVEL7_NES_BANK,
         object_level7, OBJECT_LEVEL7_COUNT,
         palette_background_level7,
         palette_sprite_level7,
@@ -261,6 +615,7 @@ static const LevelData level_data[] = {
     // Level 8
     {
         tilemap_level8_compressed,
+        collision_level8_nes_rle, COLLISION_LEVEL8_NES_BANK,
         object_level8, OBJECT_LEVEL8_COUNT,
         palette_background_level8,
         palette_sprite_level8,
@@ -269,6 +624,7 @@ static const LevelData level_data[] = {
     // Level 9
     {
         tilemap_level9_compressed,
+        collision_level9_nes_rle, COLLISION_LEVEL9_NES_BANK,
         object_level9, OBJECT_LEVEL9_COUNT,
         palette_background_level9,
         palette_sprite_level9,
@@ -277,6 +633,7 @@ static const LevelData level_data[] = {
     // Level 10
     {
         tilemap_level10_compressed,
+        collision_level10_nes_rle, COLLISION_LEVEL10_NES_BANK,
         object_level10, OBJECT_LEVEL10_COUNT,
         palette_background_level10,
         palette_sprite_level10,
@@ -285,6 +642,7 @@ static const LevelData level_data[] = {
     // Level 11
     {
         tilemap_level11_compressed,
+        collision_level11_nes_rle, COLLISION_LEVEL11_NES_BANK,
         object_level11, OBJECT_LEVEL11_COUNT,
         palette_background_level11,
         palette_sprite_level11,
@@ -293,6 +651,7 @@ static const LevelData level_data[] = {
     // Level 12
     {
         tilemap_level12_compressed,
+        collision_level12_nes_rle, COLLISION_LEVEL12_NES_BANK,
         object_level12, OBJECT_LEVEL12_COUNT,
         palette_background_level12,
         palette_sprite_level12,
@@ -301,6 +660,7 @@ static const LevelData level_data[] = {
     // Level 13
     {
         tilemap_level13_compressed,
+        collision_level13_nes_rle, COLLISION_LEVEL13_NES_BANK,
         object_level13, OBJECT_LEVEL13_COUNT,
         palette_background_level13,
         palette_sprite_level13,
@@ -309,6 +669,7 @@ static const LevelData level_data[] = {
     // Level 14
     {
         tilemap_level14_compressed,
+        collision_level14_nes_rle, COLLISION_LEVEL14_NES_BANK,
         object_level14, OBJECT_LEVEL14_COUNT,
         palette_background_level14,
         palette_sprite_level14,
@@ -317,6 +678,7 @@ static const LevelData level_data[] = {
     // Level 15
     {
         tilemap_level15_compressed,
+        collision_level15_nes_rle, COLLISION_LEVEL15_NES_BANK,
         object_level15, OBJECT_LEVEL15_COUNT,
         palette_background_level15,
         palette_sprite_level15,
@@ -325,6 +687,7 @@ static const LevelData level_data[] = {
     // Level 16
     {
         tilemap_level16_compressed,
+        collision_level16_nes_rle, COLLISION_LEVEL16_NES_BANK,
         object_level16, OBJECT_LEVEL16_COUNT,
         palette_background_level16,
         palette_sprite_level16,
@@ -333,6 +696,7 @@ static const LevelData level_data[] = {
     // Level 17
     {
         tilemap_level17_compressed,
+        collision_level17_nes_rle, COLLISION_LEVEL17_NES_BANK,
         object_level17, OBJECT_LEVEL17_COUNT,
         palette_background_level17,
         palette_sprite_level17,
@@ -341,6 +705,7 @@ static const LevelData level_data[] = {
     // Level 18
     {
         tilemap_level18_compressed,
+        collision_level18_nes_rle, COLLISION_LEVEL18_NES_BANK,
         object_level18, OBJECT_LEVEL18_COUNT,
         palette_background_level18,
         palette_sprite_level18,
@@ -349,6 +714,7 @@ static const LevelData level_data[] = {
     // Level 19
     {
         tilemap_level19_compressed,
+        collision_level19_nes_rle, COLLISION_LEVEL19_NES_BANK,
         object_level19, OBJECT_LEVEL19_COUNT,
         palette_background_level19,
         palette_sprite_level19,
@@ -357,6 +723,7 @@ static const LevelData level_data[] = {
     // Level 20
     {
         tilemap_level20_compressed,
+        collision_level20_nes_rle, COLLISION_LEVEL20_NES_BANK,
         object_level20, OBJECT_LEVEL20_COUNT,
         palette_background_level20,
         palette_sprite_level20,
@@ -365,6 +732,7 @@ static const LevelData level_data[] = {
     // Level 21
     {
         tilemap_level21_compressed,
+        collision_level21_nes_rle, COLLISION_LEVEL21_NES_BANK,
         object_level21, OBJECT_LEVEL21_COUNT,
         palette_background_level21,
         palette_sprite_level21,
@@ -373,6 +741,7 @@ static const LevelData level_data[] = {
     // Level 22
     {
         tilemap_level22_compressed,
+        collision_level22_nes_rle, COLLISION_LEVEL22_NES_BANK,
         object_level22, OBJECT_LEVEL22_COUNT,
         palette_background_level22,
         palette_sprite_level22,
@@ -381,6 +750,7 @@ static const LevelData level_data[] = {
     // Level 23
     {
         tilemap_level23_compressed,
+        collision_level23_nes_rle, COLLISION_LEVEL23_NES_BANK,
         object_level23, OBJECT_LEVEL23_COUNT,
         palette_background_level23,
         palette_sprite_level23,
@@ -389,6 +759,7 @@ static const LevelData level_data[] = {
     // Level 24
     {
         tilemap_level24_compressed,
+        collision_level24_nes_rle, COLLISION_LEVEL24_NES_BANK,
         object_level24, OBJECT_LEVEL24_COUNT,
         palette_background_level24,
         palette_sprite_level24,
@@ -397,6 +768,7 @@ static const LevelData level_data[] = {
     // Level 25
     {
         tilemap_level25_compressed,
+        collision_level25_nes_rle, COLLISION_LEVEL25_NES_BANK,
         object_level25, OBJECT_LEVEL25_COUNT,
         palette_background_level25,
         palette_sprite_level25,
@@ -405,6 +777,7 @@ static const LevelData level_data[] = {
     // Level 26
     {
         tilemap_level26_compressed,
+        collision_level26_nes_rle, COLLISION_LEVEL26_NES_BANK,
         object_level26, OBJECT_LEVEL26_COUNT,
         palette_background_level26,
         palette_sprite_level26,
@@ -413,6 +786,7 @@ static const LevelData level_data[] = {
     // Level 27
     {
         tilemap_level27_compressed,
+        collision_level27_nes_rle, COLLISION_LEVEL27_NES_BANK,
         object_level27, OBJECT_LEVEL27_COUNT,
         palette_background_level27,
         palette_sprite_level27,
@@ -421,6 +795,7 @@ static const LevelData level_data[] = {
     // Level 28
     {
         tilemap_level28_compressed,
+        collision_level28_nes_rle, COLLISION_LEVEL28_NES_BANK,
         object_level28, OBJECT_LEVEL28_COUNT,
         palette_background_level28,
         palette_sprite_level28,
@@ -429,6 +804,7 @@ static const LevelData level_data[] = {
     // Level 29
     {
         tilemap_level29_compressed,
+        collision_level29_nes_rle, COLLISION_LEVEL29_NES_BANK,
         object_level29, OBJECT_LEVEL29_COUNT,
         palette_background_level29,
         palette_sprite_level29,
@@ -437,6 +813,7 @@ static const LevelData level_data[] = {
     // Level 30
     {
         tilemap_level30_compressed,
+        collision_level30_nes_rle, COLLISION_LEVEL30_NES_BANK,
         object_level30, OBJECT_LEVEL30_COUNT,
         palette_background_level30,
         palette_sprite_level30,
@@ -445,6 +822,7 @@ static const LevelData level_data[] = {
     // Level 31
     {
         tilemap_level31_compressed,
+        collision_level31_nes_rle, COLLISION_LEVEL31_NES_BANK,
         object_level31, OBJECT_LEVEL31_COUNT,
         palette_background_level31,
         palette_sprite_level31,
@@ -454,55 +832,23 @@ static const LevelData level_data[] = {
 
 #define LEVEL_DATA_COUNT (sizeof(level_data) / sizeof(level_data[0]))
 
-// Shared GID mapping (used by all levels)
-#define GID_TO_TILE_MAP gid_to_tile_shared
-#define GID_TO_TILE_MAP_COUNT GID_TO_TILE_SHARED_COUNT
-// GID_TO_COLLISION_COUNT is defined in gid_to_tile_shared.h as GID_TO_TILE_SHARED_COUNT
-
-// decompress_tilemap must be in fixed bank (no section attribute) so it can be called from any bank
-// Caller must have level data bank active to read compressed_data
-// Function switches to bank 5 when needed to read compression_dict_shared
-static void decompress_tilemap(const unsigned char *compressed_data, uint8_t *output, uint8_t data_bank) {
-    uint16_t comp_idx = 0, out_idx = 0;
-    while (out_idx < LEVEL_TILE_COUNT) {
-        uint8_t byte = compressed_data[comp_idx];
-        if (byte < 0x80) {
-            output[out_idx++] = byte;
-            comp_idx++;
-        } else if (byte < 0xC0) {
-            uint8_t count = (byte & 0x3F) + 1;
-            uint8_t gid = compressed_data[++comp_idx];
-            comp_idx++;
-            for (uint8_t i = 0; i < count && out_idx < LEVEL_TILE_COUNT; i++) {
-                output[out_idx++] = gid;
-            }
-        } else {
-            uint8_t dict_idx = byte & 0x3F;
-            if (dict_idx < COMPRESSION_DICT_SHARED_COUNT) {
-                // compression_dict_shared is in bank 5, switch to it to access
-                set_prg_bank(5);
-                output[out_idx++] = compression_dict_shared[dict_idx][0];
-                if (out_idx < LEVEL_TILE_COUNT) output[out_idx++] = compression_dict_shared[dict_idx][1];
-                // Switch back to level data bank to continue reading compressed_data
-                set_prg_bank(data_bank);
-            }
-            comp_idx++;
-        }
-    }
-    while (out_idx < LEVEL_TILE_COUNT) output[out_idx++] = 0;
-}
-
-
 static const unsigned char* get_object_sprite_data(uint8_t tile_index);
-static void push_sprite(uint8_t y, uint8_t tile, uint8_t attr, uint8_t x);
-static void render_16x16_sprite(const unsigned char *sprite_data, uint8_t baseX, uint8_t baseY, uint8_t oamProps);
-static void render_16x8_sprite(const unsigned char *sprite_data, uint8_t baseX, uint8_t baseY, uint8_t oamProps);
-static void render_object_sprite(OBJ_DATA *obj);
+static void nes_drawRuntimeStrawberryOam(void);
+static void nes_drawRuntimePlatMovOam(void);
+static void nes_drawRuntimeKeyOam(void);
+static void nes_drawRuntimeChestOam(void);
+static void nes_drawRuntimeBalloonOam(void);
+static void nes_drawRuntimeDoubleDashOrbOam(void);
+static void nes_drawRuntimeAuxOam(void);
+static void nes_drawFlagTextOam(void);
+static void nes_write_2x2_oam(uint8_t oam, uint8_t x, uint8_t y, uint8_t props, uint8_t tl, uint8_t tr, uint8_t bl, uint8_t br);
 
-// get_object_sprite_data must stay in fixed bank - used by port_updatePlayerSprite (fixed bank)
+// get_object_sprite_data must stay in fixed bank - it switches to bank 5
+// while executing, and banked code cannot safely do that inline.
 // object_sprite_lookup_table and object_sprite_dict_compact are in bank 5
 // Note: This function switches to bank 5 and does NOT switch back - caller must switch back after using the sprite data
 static const unsigned char* get_object_sprite_data(uint8_t tile_index) {
+    set_prg_bank(5);
     if (tile_index >= OBJECT_SPRITE_DICT_LOOKUP_TABLE_SIZE) return NULL;
     uint8_t compact_idx = object_sprite_lookup_table[tile_index];
     if (compact_idx == 0xFF || compact_idx >= OBJECT_SPRITE_DICT_COMPACT_COUNT) {
@@ -513,286 +859,91 @@ static const unsigned char* get_object_sprite_data(uint8_t tile_index) {
     // Note: Bank 5 remains active - caller must switch back to bank 0 after using the sprite data
 }
 
-// Write a sprite to OAM_BUF at the current cursor, advancing in the current direction.
-// Forward: cursor goes 16→20→24→...→252 then wraps to 16
-// Backward: cursor goes 252→248→244→...→16 then wraps to 252
-__attribute__((section(".prg_rom_6")))
-static void push_sprite(uint8_t y, uint8_t tile, uint8_t attr, uint8_t x) {
-    OAM_BUF[s_oamCursor + 0] = y;
-    OAM_BUF[s_oamCursor + 1] = tile;
-    OAM_BUF[s_oamCursor + 2] = attr;
-    OAM_BUF[s_oamCursor + 3] = x;
-    s_oamCursor += s_oamDirection;
-    // Wrap around within non-player region
-    if (s_oamCursor < OAM_PLAYER_END || s_oamCursor > OAM_LAST_SLOT) {
-        s_oamCursor = (s_oamDirection > 0) ? OAM_PLAYER_END : OAM_LAST_SLOT;
-    }
-}
-
-__attribute__((section(".prg_rom_6")))
-static void render_object_sprite(OBJ_DATA *obj) {
-    if (obj->eType == OBJ_UNUSED) {
-        return;
-    }
-    uint8_t baseX = (uint8_t)(obj->pos.x << 1);
-    uint8_t spriteY = (uint8_t)(obj->pos.y << 1);
-    uint8_t baseY = (spriteY < 240) ? (spriteY - s_scrollY) : spriteY;
-    uint8_t tile_index = obj->oamTile;
-    const unsigned char *sprite_data = get_object_sprite_data(tile_index);
-    if (sprite_data == NULL) {
-        return;
-    }
-    render_16x16_sprite(sprite_data, baseX, baseY, obj->oamProps);
-}
-
-
-
 // Music data (assembled into bank 7)
 extern const unsigned char music_data_untitled[];
 
 // --- Title Screen ---
 
-#define TITLE_BANK_A 2
-#define TITLE_BANK_B 3
-#define TITLE_ANIM_SPEED 2  // 60Hz / 2 = 30fps (all tiles fit in 1 chunk + 1 attr = 2 vblanks)
+#define TITLE_ANIM_SPEED 3
+#define TITLE_FRAME_COUNT NES_LEVEL0_PREVIEW_FRAME_COUNT
+#define GAME_ANIM_SPEED 20
+#define NES_GAME_ANIM_TICKS_PER_SECOND 60
+#define NES_ENABLE_GAMEPLAY_SPRITE_LAYER 1
+#define TITLE_TEXT_FADE_BASE 0xFFu
 
-// Palette 3, color 2 text fade: NES color values per animation frame
-// Text "press select to change gfx" uses pixel value 14 = palette 3, color 2 ($3F0E)
-// Frames 0-6: original, 7-9: step down, 10-14: black, 15-17: step up, 18+: original
 static const uint8_t title_text_fade[TITLE_FRAME_COUNT] = {
-    // 0-6: original color ($20 = white)
-    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-    // 7-9: stepping down to black
-    0x10, 0x00, 0x0F,
-    // 10-14: black
-    0x0F, 0x0F, 0x0F, 0x0F, 0x0F,
-    // 15-17: stepping back up
-    0x00, 0x10, 0x20,
-    // 18-29: original
-    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
+    TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE,
+    TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE,
+    TITLE_TEXT_FADE_BASE,
+    0x10u, 0x00u, 0x0Fu,
+    0x0Fu, 0x0Fu, 0x0Fu, 0x0Fu, 0x0Fu,
+    0x00u, 0x10u, TITLE_TEXT_FADE_BASE,
+    TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE,
+    TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE,
+    TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE,
+    TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE, TITLE_TEXT_FADE_BASE,
 };
 
-// Decode RLE nametable data and write to PPU nametable 0
-// Must be called with PPU rendering off and correct PRG bank active
-static void title_decode_rle_to_ppu(const unsigned char *rle_data) {
-    vram_adr(NTADR_A(0, 0));
-    uint16_t tiles_written = 0;
-    uint16_t idx = 0;
-    while (tiles_written < 960) {
-        uint8_t count_minus_1 = rle_data[idx++];
-        if (count_minus_1 == 0xFF) break;  // End marker (safety)
-        uint8_t tile = rle_data[idx++];
-        uint8_t count = count_minus_1 + 1;
-        for (uint8_t i = 0; i < count && tiles_written < 960; i++) {
-            vram_put(tile);
-            tiles_written++;
-        }
-    }
-}
-
-// Write attribute table to PPU nametable 0
-// Must be called with PPU rendering off and correct PRG bank active
-static void title_write_attributes(const unsigned char *attr_data) {
-    vram_adr(0x23C0);
-    for (uint8_t i = 0; i < 64; i++) {
-        vram_put(attr_data[i]);
-    }
-}
-
-// --- Buffered PPU write system ---
-// Decode delta from banked ROM during visible frame (CPU time is free).
-// Blast buffered writes to PPU during vblank using 8-bit indexed arrays
-// so the compiler emits efficient LDA array,X (4 cycles) instead of
-// expensive 16-bit indirect addressing (~20 cycles).
-//
-// Per write: 3x LDA abs,X (12) + 3x STA abs (12) + INX (2) = ~26 cycles.
-// After neslib NMI (~800 cycles), ~1400 cycles remain. 34 tiles proven safe.
-// Attributes cost ~280 cycles. When the last tile batch is small (<=23 tiles,
-// ~600 cycles), attributes are merged into the same vblank to save a frame.
-// Shared animation state (used by title screen and level 4 animation)
-uint8_t  s_ppu_write_count;
-uint8_t  s_ppu_write_cursor;
-uint8_t  s_attr_buf[64];
-uint8_t  s_delta_active;
-uint8_t  s_flush_rate;
-
-// Title flush functions in nes_title_flush.c (non-LTO to keep switch tables out of fixed bank)
-extern void title_flush_ppu_writes(uint8_t variant);
-extern void title_prepare_delta(uint8_t anim_frame, uint8_t tile_count);
-
-// Apply a full delta with PPU off (used for SELECT variant swap replay)
-static void title_apply_delta_full(const unsigned char *delta) {
-    uint16_t idx = 0;
-    uint16_t count = delta[idx] | ((uint16_t)delta[idx + 1] << 8);
-    idx += 2;
-    for (uint16_t i = 0; i < count; i++) {
-        uint16_t pos = delta[idx] | ((uint16_t)delta[idx + 1] << 8);
-        uint8_t tile = delta[idx + 2];
-        idx += 3;
-        uint16_t addr = 0x2000 + pos;
-        PPU_ADDR = (uint8_t)(addr >> 8);
-        PPU_ADDR = (uint8_t)(addr);
-        PPU_DATA = tile;
-    }
-    PPU_ADDR = 0x23;
-    PPU_ADDR = 0xC0;
-    for (uint8_t i = 0; i < 64; i++) {
-        PPU_DATA = delta[idx++];
-    }
-}
-
-// Load frame 0 with PPU off (full nametable + attributes)
-// Sets correct PRG bank internally.
-static void title_load_frame0(uint8_t variant) {
-    if (variant == 0) {
-        set_prg_bank(TITLE_BANK_A);
-        title_decode_rle_to_ppu(title_nt_rle_a);
-        title_write_attributes(title_attr0_a);
-    } else {
-        set_prg_bank(TITLE_BANK_B);
-        title_decode_rle_to_ppu(title_nt_rle_b);
-        title_write_attributes(title_attr0_b);
-    }
-    set_prg_bank(0);
-}
-
-// Forward declarations for CHR-RAM helpers (defined after title_screen_loop)
 static void copy_to_ppu(uint16_t ppu_addr, const unsigned char *src, uint16_t count);
 static void load_game_chr(void);
 
-// Run the title screen loop. Returns when player presses START.
-static void title_screen_loop(void) {
-    // Load title CHR tiles to CHR-RAM (single bank, replaces game tiles)
-    {
-        extern const unsigned char title_chr_data[];
-        ppu_off();
-        set_prg_bank(3);
-        copy_to_ppu(0x0000, title_chr_data, 8192);
-        set_prg_bank(0);
-    }
+static uint8_t nes_6bit_to_palette_index(uint8_t nes_6bit);
+static void update_player_hair_color(void);
+static void nes_renderer_load_authored_room(uint8_t roomID, uint8_t artVariant);
 
-    // Load title palette
-    for (uint8_t i = 0; i < 16; i++) {
-        palette_ram[i] = title_bg_palette[i];
-    }
-    pal_bg(palette_ram);
+uint8_t s_delta_active;
 
-    // Hide all sprites
-    oam_clear();
-
-    uint8_t variant = 0;  // 0 = nametableA (NES), 1 = nametableB (PICO-8)
-    uint8_t anim_frame = 0;
-    uint8_t frame_timer = 0;
-    uint8_t prev_input = 0xFF;  // Prevent immediate trigger on first frame
-
-    // Load initial frame 0 (full nametable, PPU off)
-    ppu_off();
-    title_load_frame0(variant);
-    PPU_CTRL = 0x80;  // NMI enabled, BG pattern $0000, sprite pattern $0000
-    s_delta_active = 0;
-    ppu_on_all();
-
-    for (;;) {
-        ppu_wait_nmi();
-        // --- Vblank-critical: only raw PPU register writes here ---
-        // Data was already decoded into RAM buffers during the previous visible frame.
-
-        // Flush tile/attr writes using inline constant code (banks 10/11)
-        if (s_delta_active) {
-            title_flush_ppu_writes(variant);
-        }
-
-        // Update text fade: write palette 3 color 2 ($3F0E) directly
-        // Bypasses neslib's deferred pal_bg() which conflicts with raw PPU writes
-        (void)PPU_STATUS;          // Reset address latch
-        PPU_ADDR = 0x3F;
-        PPU_ADDR = 0x0E;
-        PPU_DATA = title_text_fade[anim_frame];
-        palette_ram[14] = title_text_fade[anim_frame];  // Keep in sync for variant switch
-
-        // Reset scroll. PPU_CTRL re-asserts nametable 0 in t[10:11] — the $3F0F
-        // address write above corrupts those bits, and PPU_SCROLL can't clear them.
-        PPU_CTRL = 0x80;           // NMI on, nametable 0 → fixes t[10:11]
-        PPU_SCROLL = 0;
-        PPU_SCROLL = 0;
-
-        // --- End vblank-critical section ---
-        // Everything below runs during visible frame (CPU time is free)
-
-        // Update music engine
-        port_audioUpdate();
-
-        // Poll input
-        volatile uint8_t raw = (uint8_t)pad_poll(0);
-        __asm__ __volatile__("" ::: "memory");
-        uint8_t pressed = raw & ~prev_input;
-        prev_input = raw;
-
-        // START exits title screen
-        if (pressed & PAD_START) break;
-
-        // SELECT toggles graphic variant: need full reload (PPU off)
-        if (pressed & PAD_SELECT) {
-            variant ^= 1;
-            s_delta_active = 0;
-            ppu_off();
-            title_load_frame0(variant);
-            // Replay deltas to reach current anim_frame (PPU is off, no time limit)
-            for (uint8_t f = 0; f < anim_frame; f++) {
-                if (variant == 0) {
-                    set_prg_bank(TITLE_BANK_A);
-                    title_apply_delta_full(&title_delta_a[title_delta_offsets_a[f]]);
-                } else {
-                    set_prg_bank(TITLE_BANK_B);
-                    title_apply_delta_full(&title_delta_b[title_delta_offsets_b[f]]);
-                }
-            }
-            set_prg_bank(0);
-            ppu_on_all();
-        }
-
-        // Advance animation: decode next delta into RAM buffer (CPU work, not vblank)
-        if (!s_delta_active) {
-            frame_timer++;
-            if (frame_timer >= TITLE_ANIM_SPEED) {
-                frame_timer = 0;
-                // Set up inline flush for this delta (no ROM access needed)
-                if (variant == 0)
-                    title_prepare_delta(anim_frame, title_delta_counts_a[anim_frame]);
-                else
-                    title_prepare_delta(anim_frame, title_delta_counts_b[anim_frame]);
-                anim_frame++;
-                if (anim_frame >= TITLE_FRAME_COUNT) {
-                    anim_frame = 0;
-                }
-
-                // Inline flush handles chunking automatically via TITLE_WRITES_PER_CHUNK
-            }
-        }
-    }
-
-    // Transition to game: restore game CHR tiles to CHR-RAM and PPU settings
-    ppu_off();
-    load_game_chr();
-    bank_bg(0);
-    bank_spr(0);  // Sprites use $0000 (all game sprite tiles are in BG pattern table)
+static void nes_set_oam_dma_enabled(uint8_t enabled) {
+    NES_OAM_DMA_ENABLE = enabled ? 1u : 0u;
 }
 
-// --- Level 4 Animation (implemented in nes_level4_anim.c) ---
-// Extern declarations for state shared with the animation module
-extern uint8_t s_levelAnimActive;
-extern void la_init_bank4(void);
-extern void port_levelAnimFlush(void);
+static void nes_set_oam_dma_for_tile_frame(void) {
+    nes_set_oam_dma_enabled((uint8_t)(s_delta_active | s_nesBreakableClearDirty) == 0u && g_nesTextPending == 0u);
+}
 
-#define LEVEL4_ANIM_BANK 4
+extern void nes_level_preview_flush_ppu_writes(uint8_t level, uint8_t variant);
+extern void nes_level_preview_prepare_delta(uint8_t level, uint8_t variant, uint8_t anim_frame);
 
-// Level animation functions are in nes_level4_anim.c (separate TU, no LTO)
-// Remaining old code removed — everything below this line is unrelated to level animation.
+static void nes_title_queue_text_fade(uint8_t anim_frame) {
+    uint8_t color;
+    if (anim_frame >= TITLE_FRAME_COUNT) {
+        anim_frame = 0u;
+    }
+    color = title_text_fade[anim_frame];
+    if (color == TITLE_TEXT_FADE_BASE) {
+        color = s_nesTitleBaseTextColor;
+    }
+    nes_title_queue_palette_color(14u, color);
+}
+
+static void nes_renderer_apply_deltas_full(uint8_t rendererLevel, uint8_t variant, uint8_t frameCount) {
+    for (uint8_t f = 0u; f < frameCount; f++) {
+        nes_level_preview_prepare_delta(rendererLevel, variant, f);
+        while (s_delta_active) {
+            nes_level_preview_flush_ppu_writes(rendererLevel, variant);
+        }
+    }
+}
+
+
 // Copy data to PPU CHR-RAM at a given address (call with PPU off)
-static void copy_to_ppu(uint16_t ppu_addr, const unsigned char *src, uint16_t count) {
-    vram_adr(ppu_addr);
-    for (uint16_t i = 0; i < count; i++) {
-        vram_put(src[i]);
+static PORT_NOINLINE void copy_to_ppu(uint16_t ppu_addr, const unsigned char *src, uint16_t count) {
+    uint8_t pages = (uint8_t)(count >> 8);
+    uint8_t tail = (uint8_t)count;
+    (void)PPU_STATUS;
+    PPU_ADDR = (uint8_t)(ppu_addr >> 8);
+    PPU_ADDR = (uint8_t)ppu_addr;
+    while (pages != 0u) {
+        uint8_t i = 0;
+        do {
+            PPU_DATA = *src++;
+            ++i;
+        } while (i != 0u);
+        --pages;
+    }
+    while (tail != 0u) {
+        PPU_DATA = *src++;
+        --tail;
     }
 }
 
@@ -804,27 +955,932 @@ static void load_game_chr(void) {
     set_prg_bank(0);
 }
 
+static void nes_renderer_load_sprite_chr(void) {
+    extern const unsigned char game_chr_data[];
+    set_prg_bank(5);
+    copy_to_ppu(0x1000, game_chr_data, 4096u);
+    set_prg_bank(0);
+}
+
+static void nes_renderer_load_sprite_palettes(uint8_t roomID) {
+    uint16_t level_idx = (roomID > 0u) ? (uint16_t)(roomID - 1u) : 0u;
+    if (level_idx >= LEVEL_DATA_COUNT) {
+        level_idx = 0u;
+    }
+    set_prg_bank(1);
+    const LevelData *level = &level_data[level_idx];
+    for (uint8_t pal_idx = 0u; pal_idx < 4u; pal_idx++) {
+        for (uint8_t col_idx = 0u; col_idx < 4u; col_idx++) {
+            palette_ram[16u + pal_idx * 4u + col_idx] =
+                nes_6bit_to_palette_index(level->sprite_palettes[pal_idx][col_idx]);
+        }
+    }
+    nes_apply_flag_text_sprite_palette(roomID);
+    nes_write_palette_range_direct(0x10u, &palette_ram[16], 16u);
+    set_prg_bank(0);
+}
+
+static void nes_load_room_metadata(uint16_t roomID) {
+    uint16_t level_idx = (roomID > 0u) ? (uint16_t)(roomID - 1u) : 0u;
+    const LevelData *level;
+
+    if (level_idx >= LEVEL_DATA_COUNT) {
+        level_idx = 0u;
+        roomID = 1u;
+    }
+
+    GLOBAL_ActiveLevel.currentRoomID = roomID;
+    GLOBAL_ActiveLevel.roomSizeX = LEVEL_WIDTH;
+    GLOBAL_ActiveLevel.roomSizeY = LEVEL_HEIGHT;
+
+    set_prg_bank(1);
+    level = &level_data[level_idx];
+    nes_load_collision_flags(level);
+
+    set_prg_bank(1);
+    level = &level_data[level_idx];
+    GLOBAL_ActiveLevel.playerSpawnX = level->spawn_x;
+    GLOBAL_ActiveLevel.playerSpawnY = level->spawn_y;
+    GLOBAL_ActiveLevel.objectCount = NES_ACTIVE_LEVEL_OBJECT_COUNT(level->object_count);
+    memcpy(GLOBAL_ActiveLevel.objectData, level->objects, (uint16_t)GLOBAL_ActiveLevel.objectCount * 3u);
+    GLOBAL_ActiveLevel.scrollPointY = 72u;
+    set_prg_bank(0);
+}
+
+static void nes_renderer_decode_packbits_to_ppu(const unsigned char *packed_data, uint16_t ppu_addr, uint16_t total_tiles) {
+    uint16_t tiles_written = 0u;
+    uint16_t idx = 0u;
+    vram_adr(ppu_addr);
+    while (tiles_written < total_tiles) {
+        uint8_t control = packed_data[idx++];
+        uint8_t count = (uint8_t)((control & 0x7Fu) + 1u);
+        if (control & 0x80u) {
+            uint8_t tile = packed_data[idx++];
+            for (uint8_t i = 0u; i < count && tiles_written < total_tiles; i++) {
+                vram_put(tile);
+                tiles_written++;
+            }
+        } else {
+            for (uint8_t i = 0u; i < count && tiles_written < total_tiles; i++) {
+                vram_put(packed_data[idx++]);
+                tiles_written++;
+            }
+        }
+    }
+}
+
+static void nes_renderer_copy_chr_tiles(const uint8_t *tile_stream, uint16_t tile_count, uint8_t data_bank) {
+    uint16_t tile = 0u;
+    while (tile < tile_count) {
+        set_prg_bank(data_bank);
+        uint8_t command = *tile_stream++;
+        uint8_t count = (uint8_t)((command & 0x7Fu) + 1u);
+        if (command & 0x80u) {
+            uint16_t global_tile_id = *tile_stream++;
+            global_tile_id |= (uint16_t)((uint16_t)(*tile_stream++ & 0x03u) << 8);
+            for (uint8_t i = 0u; i < count && tile < tile_count; i++) {
+                set_prg_bank(NES_PREVIEW_GLOBAL_CHR_BANK);
+                copy_to_ppu((uint16_t)(tile << 4), &nes_preview_global_chr[(uint16_t)(global_tile_id << 4)], 16u);
+                tile++;
+                global_tile_id++;
+            }
+        } else {
+            const uint8_t *lows = tile_stream;
+            const uint8_t *highs = tile_stream + count;
+            for (uint8_t i = 0u; i < count && tile < tile_count; i++) {
+                set_prg_bank(data_bank);
+                uint16_t global_tile_id = lows[i];
+                global_tile_id |= (uint16_t)(((highs[i >> 2] >> ((i & 3u) << 1)) & 0x03u) << 8);
+                set_prg_bank(NES_PREVIEW_GLOBAL_CHR_BANK);
+                copy_to_ppu((uint16_t)(tile << 4), &nes_preview_global_chr[(uint16_t)(global_tile_id << 4)], 16u);
+                tile++;
+            }
+            tile_stream = highs + ((count + 3u) >> 2);
+        }
+    }
+}
+
+static uint8_t nes_renderer_data_bank(uint8_t roomID) {
+    switch (roomID) {
+    case 0u: return NES_LEVEL0_PREVIEW_DATA_BANK;
+    case 2u: return NES_LEVEL2_PREVIEW_DATA_BANK;
+    case 3u: return NES_LEVEL3_PREVIEW_DATA_BANK;
+    case 4u: return NES_LEVEL4_PREVIEW_DATA_BANK;
+    case 5u: return NES_LEVEL5_PREVIEW_DATA_BANK;
+    case 6u: return NES_LEVEL6_PREVIEW_DATA_BANK;
+    case 7u: return NES_LEVEL7_PREVIEW_DATA_BANK;
+    case 8u: return NES_LEVEL8_PREVIEW_DATA_BANK;
+    case 9u: return NES_LEVEL9_PREVIEW_DATA_BANK;
+    case 10u: return NES_LEVEL10_PREVIEW_DATA_BANK;
+    case 11u: return NES_LEVEL11_PREVIEW_DATA_BANK;
+    case 12u: return NES_LEVEL12_PREVIEW_DATA_BANK;
+    case 13u: return NES_LEVEL13_PREVIEW_DATA_BANK;
+    case 14u: return NES_LEVEL14_PREVIEW_DATA_BANK;
+    case 15u: return NES_LEVEL15_PREVIEW_DATA_BANK;
+    case 16u: return NES_LEVEL16_PREVIEW_DATA_BANK;
+    case 17u: return NES_LEVEL17_PREVIEW_DATA_BANK;
+    case 18u: return NES_LEVEL18_PREVIEW_DATA_BANK;
+    case 19u: return NES_LEVEL19_PREVIEW_DATA_BANK;
+    case 20u: return NES_LEVEL20_PREVIEW_DATA_BANK;
+    case 21u: return NES_LEVEL21_PREVIEW_DATA_BANK;
+    case 22u: return NES_LEVEL22_PREVIEW_DATA_BANK;
+    case 23u: return NES_LEVEL23_PREVIEW_DATA_BANK;
+    case 24u: return NES_LEVEL24_PREVIEW_DATA_BANK;
+    case 25u: return NES_LEVEL25_PREVIEW_DATA_BANK;
+    case 26u: return NES_LEVEL26_PREVIEW_DATA_BANK;
+    case 27u: return NES_LEVEL27_PREVIEW_DATA_BANK;
+    case 28u: return NES_LEVEL28_PREVIEW_DATA_BANK;
+    case 29u: return NES_LEVEL29_PREVIEW_DATA_BANK;
+    case 30u: return NES_LEVEL30_PREVIEW_DATA_BANK;
+    case 31u: return NES_LEVEL31_PREVIEW_DATA_BANK;
+    default: return NES_LEVEL1_PREVIEW_DATA_BANK;
+    }
+}
+
+static uint8_t nes_renderer_frame_count(uint8_t roomID) {
+    switch (roomID) {
+    case 0u: return NES_LEVEL0_PREVIEW_FRAME_COUNT;
+    case 2u: return NES_LEVEL2_PREVIEW_FRAME_COUNT;
+    case 3u: return NES_LEVEL3_PREVIEW_FRAME_COUNT;
+    case 4u: return NES_LEVEL4_PREVIEW_FRAME_COUNT;
+    case 5u: return NES_LEVEL5_PREVIEW_FRAME_COUNT;
+    case 6u: return NES_LEVEL6_PREVIEW_FRAME_COUNT;
+    case 7u: return NES_LEVEL7_PREVIEW_FRAME_COUNT;
+    case 8u: return NES_LEVEL8_PREVIEW_FRAME_COUNT;
+    case 9u: return NES_LEVEL9_PREVIEW_FRAME_COUNT;
+    case 10u: return NES_LEVEL10_PREVIEW_FRAME_COUNT;
+    case 11u: return NES_LEVEL11_PREVIEW_FRAME_COUNT;
+    case 12u: return NES_LEVEL12_PREVIEW_FRAME_COUNT;
+    case 13u: return NES_LEVEL13_PREVIEW_FRAME_COUNT;
+    case 14u: return NES_LEVEL14_PREVIEW_FRAME_COUNT;
+    case 15u: return NES_LEVEL15_PREVIEW_FRAME_COUNT;
+    case 16u: return NES_LEVEL16_PREVIEW_FRAME_COUNT;
+    case 17u: return NES_LEVEL17_PREVIEW_FRAME_COUNT;
+    case 18u: return NES_LEVEL18_PREVIEW_FRAME_COUNT;
+    case 19u: return NES_LEVEL19_PREVIEW_FRAME_COUNT;
+    case 20u: return NES_LEVEL20_PREVIEW_FRAME_COUNT;
+    case 21u: return NES_LEVEL21_PREVIEW_FRAME_COUNT;
+    case 22u: return NES_LEVEL22_PREVIEW_FRAME_COUNT;
+    case 23u: return NES_LEVEL23_PREVIEW_FRAME_COUNT;
+    case 24u: return NES_LEVEL24_PREVIEW_FRAME_COUNT;
+    case 25u: return NES_LEVEL25_PREVIEW_FRAME_COUNT;
+    case 26u: return NES_LEVEL26_PREVIEW_FRAME_COUNT;
+    case 27u: return NES_LEVEL27_PREVIEW_FRAME_COUNT;
+    case 28u: return NES_LEVEL28_PREVIEW_FRAME_COUNT;
+    case 29u: return NES_LEVEL29_PREVIEW_FRAME_COUNT;
+    case 30u: return NES_LEVEL30_PREVIEW_FRAME_COUNT;
+    case 31u: return NES_LEVEL31_PREVIEW_FRAME_COUNT;
+    default: return NES_LEVEL1_PREVIEW_FRAME_COUNT;
+    }
+}
+
+static uint8_t nes_renderer_scroll_min(uint8_t roomID) {
+    switch (roomID) {
+    case 0u: return NES_LEVEL0_PREVIEW_SCROLL_Y;
+    case 2u: return NES_LEVEL2_PREVIEW_SCROLL_Y;
+    case 3u: return NES_LEVEL3_PREVIEW_SCROLL_Y;
+    case 4u: return NES_LEVEL4_PREVIEW_SCROLL_Y;
+    case 5u: return NES_LEVEL5_PREVIEW_SCROLL_Y;
+    case 6u: return NES_LEVEL6_PREVIEW_SCROLL_Y;
+    case 7u: return NES_LEVEL7_PREVIEW_SCROLL_Y;
+    case 8u: return NES_LEVEL8_PREVIEW_SCROLL_Y;
+    case 9u: return NES_LEVEL9_PREVIEW_SCROLL_Y;
+    case 10u: return NES_LEVEL10_PREVIEW_SCROLL_Y;
+    case 11u: return NES_LEVEL11_PREVIEW_SCROLL_Y;
+    case 12u: return NES_LEVEL12_PREVIEW_SCROLL_Y;
+    case 13u: return NES_LEVEL13_PREVIEW_SCROLL_Y;
+    case 14u: return NES_LEVEL14_PREVIEW_SCROLL_Y;
+    case 15u: return NES_LEVEL15_PREVIEW_SCROLL_Y;
+    case 16u: return NES_LEVEL16_PREVIEW_SCROLL_Y;
+    case 17u: return NES_LEVEL17_PREVIEW_SCROLL_Y;
+    case 18u: return NES_LEVEL18_PREVIEW_SCROLL_Y;
+    case 19u: return NES_LEVEL19_PREVIEW_SCROLL_Y;
+    case 20u: return NES_LEVEL20_PREVIEW_SCROLL_Y;
+    case 21u: return NES_LEVEL21_PREVIEW_SCROLL_Y;
+    case 22u: return NES_LEVEL22_PREVIEW_SCROLL_Y;
+    case 23u: return NES_LEVEL23_PREVIEW_SCROLL_Y;
+    case 24u: return NES_LEVEL24_PREVIEW_SCROLL_Y;
+    case 25u: return NES_LEVEL25_PREVIEW_SCROLL_Y;
+    case 26u: return NES_LEVEL26_PREVIEW_SCROLL_Y;
+    case 27u: return NES_LEVEL27_PREVIEW_SCROLL_Y;
+    case 28u: return NES_LEVEL28_PREVIEW_SCROLL_Y;
+    case 29u: return NES_LEVEL29_PREVIEW_SCROLL_Y;
+    case 30u: return NES_LEVEL30_PREVIEW_SCROLL_Y;
+    case 31u: return NES_LEVEL31_PREVIEW_SCROLL_Y;
+    default: return NES_LEVEL1_PREVIEW_SCROLL_Y;
+    }
+}
+
+
+PORT_NOINLINE
+static bool nes_current_room_fruit_collected(void) {
+    uint16_t roomID = GLOBAL_ActiveLevel.currentRoomID;
+    uint8_t fruitIndex;
+    if (roomID == 0u || roomID > NES_GLOBAL_FRUIT_COUNT) {
+        return false;
+    }
+    fruitIndex = (uint8_t)(roomID - 1u);
+    return (GLOBAL_GotFruitBits[fruitIndex >> 3] & (uint8_t)(1u << (fruitIndex & 7u))) != 0u;
+}
+
+PORT_NOINLINE
+static void nes_renderer_find_breakable(void) {
+    uint8_t objectBytes = (GLOBAL_ActiveLevel.objectCount <= 13u) ? (uint8_t)(GLOBAL_ActiveLevel.objectCount * 3u) : 39u;
+    s_nesBreakableTileXY = 0u;
+    s_nesBreakableBroken = 0u;
+    for (uint8_t i = 0u; i < objectBytes; i = (uint8_t)(i + 3u)) {
+        if (GLOBAL_ActiveLevel.objectData[i] == (uint8_t)OBJ_BREAKABLE_WALL) {
+            uint8_t tile_x = GLOBAL_ActiveLevel.objectData[i + 1u];
+            uint8_t tile_y = GLOBAL_ActiveLevel.objectData[i + 2u];
+            if (tile_x < 15u && tile_y < 15u) {
+                s_nesBreakableTileXY = (uint8_t)(((tile_y << 4) | tile_x) + 1u);
+                return;
+            }
+        }
+    }
+}
+
+PORT_NOINLINE
+static void nes_breakable_remove_collected_room_objects(void) {
+    uint8_t objectBytes = (GLOBAL_ActiveLevel.objectCount <= 13u) ? (uint8_t)(GLOBAL_ActiveLevel.objectCount * 3u) : 39u;
+    for (uint8_t i = 0u; i < objectBytes; i = (uint8_t)(i + 3u)) {
+        if (GLOBAL_ActiveLevel.objectData[i] == (uint8_t)OBJ_BREAKABLE_WALL) {
+            GLOBAL_ActiveLevel.objectData[i] = 0u;
+        }
+    }
+}
+
+PORT_FUNC_NES6
+static bool nes_prepare_collected_breakable_clear(void) {
+    if (s_nesBreakableTileXY && nes_current_room_fruit_collected()) {
+        s_nesBreakableBroken = 1u;
+        nes_breakable_remove_collected_room_objects();
+        return true;
+    }
+    return false;
+}
+
+// One wall state in nes_breakable_state_tiles: 4x4 tiles, then 2x2 attribute bytes.
+#define NES_BREAKABLE_STATE_BYTES 20u
+
+PORT_NOINLINE
+__attribute__((section(".prg_rom_0")))
+static void nes_renderer_write_cached_breakable_direct(uint8_t restore) {
+    uint8_t src = NES_BREAKABLE_STATE_OFFSET(s_nesRendererRoom);
+    uint8_t tile_xy = s_nesBreakableTileXY;
+    uint8_t tile_x;
+    uint8_t tile_y;
+    uint8_t nes_tile_x;
+    uint8_t nes_tile_y;
+    uint8_t attr_addr;
+    if (tile_xy == 0u) {
+        return;
+    }
+    if (s_nesArtVariant & 1u) {
+        src = (uint8_t)(src + 2u * NES_BREAKABLE_STATE_BYTES);
+    }
+    if (!restore) {
+        src = (uint8_t)(src + NES_BREAKABLE_STATE_BYTES);
+    }
+    tile_xy--;
+    tile_x = (uint8_t)(tile_xy & 0x0Fu);
+    tile_y = (uint8_t)(tile_xy >> 4);
+    nes_tile_x = (uint8_t)(tile_x << 1);
+    nes_tile_y = (uint8_t)((tile_y << 1) + (nes_renderer_scroll_min(s_nesRendererRoom) >> 3));
+    PPU_CTRL = PPUCTRL_VAR;
+    (void)PPU_STATUS;
+    for (uint8_t row = 0u; row < 4u; row++) {
+        uint8_t y = (uint8_t)(nes_tile_y + row);
+        uint16_t addr = (y < 30u)
+            ? (uint16_t)(0x2000u + (((uint16_t)y) << 5) + nes_tile_x)
+            : (uint16_t)(0x2800u + (((uint16_t)(y - 30u)) << 5) + nes_tile_x);
+        PPU_ADDR = (uint8_t)(addr >> 8);
+        PPU_ADDR = (uint8_t)addr;
+        PPU_DATA = nes_breakable_state_tiles[src++];
+        PPU_DATA = nes_breakable_state_tiles[src++];
+        PPU_DATA = nes_breakable_state_tiles[src++];
+        PPU_DATA = nes_breakable_state_tiles[src++];
+    }
+    // Every breakable wall is in the lower nametable, whose attributes start at $2BC0.
+    attr_addr = (uint8_t)(0xC0u + (((uint8_t)(nes_tile_y - 30u) >> 2) << 3) + (nes_tile_x >> 2));
+    PPU_ADDR = 0x2Bu;
+    PPU_ADDR = attr_addr;
+    PPU_DATA = nes_breakable_state_tiles[src++];
+    PPU_DATA = nes_breakable_state_tiles[src++];
+    PPU_ADDR = 0x2Bu;
+    PPU_ADDR = (uint8_t)(attr_addr + 8u);
+    PPU_DATA = nes_breakable_state_tiles[src++];
+    PPU_DATA = nes_breakable_state_tiles[src];
+}
+
+__attribute__((used, noinline, section(".prg_rom_0")))
+static void nes_renderer_write_spring_tiles_direct(uint8_t tile_x, uint8_t tile_y, uint8_t state) {
+    uint8_t nes_tile_x;
+    uint8_t nes_tile_y;
+    uint8_t attr_y;
+    uint8_t attr_local_y;
+    uint8_t attr_shift;
+    uint8_t attr_byte;
+    uint8_t spring_base;
+    uint8_t compressed;
+    uint8_t hidden;
+    uint16_t addr;
+
+    nes_tile_x = (uint8_t)(tile_x << 1);
+    nes_tile_y = (uint8_t)((tile_y << 1) + (nes_renderer_scroll_min(s_nesRendererRoom) >> 3));
+    spring_base = (uint8_t)(s_nesSpringChrTileCount - NES_DYNAMIC_BG_TILE_COUNT);
+    compressed = (state == 1u) ? 1u : 0u;
+    hidden = (state == 2u) ? 1u : 0u;
+
+    PPU_CTRL = PPUCTRL_VAR;
+    (void)PPU_STATUS;
+    addr = (nes_tile_y < 30u)
+        ? (uint16_t)(0x2000u + (((uint16_t)nes_tile_y) << 5) + nes_tile_x)
+        : (uint16_t)(0x2800u + (((uint16_t)(nes_tile_y - 30u)) << 5) + nes_tile_x);
+    PPU_ADDR = (uint8_t)(addr >> 8);
+    PPU_ADDR = (uint8_t)addr;
+    PPU_DATA = (hidden || compressed) ? 0u : spring_base;
+    PPU_DATA = (hidden || compressed) ? 0u : (uint8_t)(spring_base + 1u);
+
+    nes_tile_y++;
+    addr = (nes_tile_y < 30u)
+        ? (uint16_t)(0x2000u + (((uint16_t)nes_tile_y) << 5) + nes_tile_x)
+        : (uint16_t)(0x2800u + (((uint16_t)(nes_tile_y - 30u)) << 5) + nes_tile_x);
+    PPU_ADDR = (uint8_t)(addr >> 8);
+    PPU_ADDR = (uint8_t)addr;
+    PPU_DATA = hidden ? 0u : (compressed ? (uint8_t)(spring_base + 4u) : (uint8_t)(spring_base + 2u));
+    PPU_DATA = hidden ? 0u : (compressed ? (uint8_t)(spring_base + 5u) : (uint8_t)(spring_base + 3u));
+
+    if (hidden) {
+        return;
+    }
+
+    nes_tile_y--;
+    attr_y = nes_tile_y;
+    addr = (attr_y < 30u)
+        ? (uint16_t)(0x23C0u + (((uint16_t)(attr_y >> 2u)) << 3) + (nes_tile_x >> 2u))
+        : (uint16_t)(0x2BC0u + (((uint16_t)((uint8_t)(attr_y - 30u) >> 2u)) << 3) + (nes_tile_x >> 2u));
+    attr_local_y = (attr_y < 30u) ? attr_y : (uint8_t)(attr_y - 30u);
+    attr_shift = (uint8_t)(((attr_local_y & 2u) << 1u) | (nes_tile_x & 2u));
+    (void)PPU_STATUS;
+    PPU_ADDR = (uint8_t)(addr >> 8);
+    PPU_ADDR = (uint8_t)addr;
+    (void)PPU_DATA;
+    attr_byte = PPU_DATA;
+    attr_byte = (uint8_t)((attr_byte & (uint8_t)~(uint8_t)(3u << attr_shift)) | (uint8_t)(s_nesSpringPalette << attr_shift));
+    PPU_ADDR = (uint8_t)(addr >> 8);
+    PPU_ADDR = (uint8_t)addr;
+    PPU_DATA = attr_byte;
+}
+
+__attribute__((used, noinline, section(".prg_rom_0")))
+static void nes_renderer_write_collapse_tiles_direct(uint8_t tile_x, uint8_t tile_y, uint8_t frame, uint8_t hidden) {
+    uint8_t nes_tile_x;
+    uint8_t nes_tile_y;
+    uint8_t attr_y;
+    uint8_t attr_local_y;
+    uint8_t attr_shift;
+    uint8_t attr_byte;
+    uint8_t collapse_base;
+    uint16_t addr;
+
+    nes_tile_x = (uint8_t)(tile_x << 1);
+    nes_tile_y = (uint8_t)((tile_y << 1) + (nes_renderer_scroll_min(s_nesRendererRoom) >> 3));
+    collapse_base = (uint8_t)(s_nesSpringChrTileCount - NES_COLLAPSE_DYNAMIC_TILE_COUNT);
+    if (frame > 2u) {
+        frame = 0u;
+    }
+    collapse_base = (uint8_t)(collapse_base + (uint8_t)(frame << 2));
+
+    PPU_CTRL = PPUCTRL_VAR;
+    (void)PPU_STATUS;
+    addr = (nes_tile_y < 30u)
+        ? (uint16_t)(0x2000u + (((uint16_t)nes_tile_y) << 5) + nes_tile_x)
+        : (uint16_t)(0x2800u + (((uint16_t)(nes_tile_y - 30u)) << 5) + nes_tile_x);
+    PPU_ADDR = (uint8_t)(addr >> 8);
+    PPU_ADDR = (uint8_t)addr;
+    PPU_DATA = hidden ? 0u : collapse_base;
+    PPU_DATA = hidden ? 0u : (uint8_t)(collapse_base + 1u);
+
+    nes_tile_y++;
+    addr = (nes_tile_y < 30u)
+        ? (uint16_t)(0x2000u + (((uint16_t)nes_tile_y) << 5) + nes_tile_x)
+        : (uint16_t)(0x2800u + (((uint16_t)(nes_tile_y - 30u)) << 5) + nes_tile_x);
+    PPU_ADDR = (uint8_t)(addr >> 8);
+    PPU_ADDR = (uint8_t)addr;
+    PPU_DATA = hidden ? 0u : (uint8_t)(collapse_base + 2u);
+    PPU_DATA = hidden ? 0u : (uint8_t)(collapse_base + 3u);
+
+    if (hidden) {
+        return;
+    }
+
+    nes_tile_y--;
+    attr_y = nes_tile_y;
+    addr = (attr_y < 30u)
+        ? (uint16_t)(0x23C0u + (((uint16_t)(attr_y >> 2u)) << 3) + (nes_tile_x >> 2u))
+        : (uint16_t)(0x2BC0u + (((uint16_t)((uint8_t)(attr_y - 30u) >> 2u)) << 3) + (nes_tile_x >> 2u));
+    attr_local_y = (attr_y < 30u) ? attr_y : (uint8_t)(attr_y - 30u);
+    attr_shift = (uint8_t)(((attr_local_y & 2u) << 1u) | (nes_tile_x & 2u));
+    (void)PPU_STATUS;
+    PPU_ADDR = (uint8_t)(addr >> 8);
+    PPU_ADDR = (uint8_t)addr;
+    (void)PPU_DATA;
+    attr_byte = PPU_DATA;
+    attr_byte = (uint8_t)((attr_byte & (uint8_t)~(uint8_t)(3u << attr_shift)) | (uint8_t)(s_nesCollapsePalette << attr_shift));
+    PPU_ADDR = (uint8_t)(addr >> 8);
+    PPU_ADDR = (uint8_t)addr;
+    PPU_DATA = attr_byte;
+}
+
+__attribute__((used, noinline, section(".prg_rom_0")))
+static void nes_renderer_write_spring_direct(uint8_t index) {
+    OBJ_DATA *spring;
+    if (index >= GLOBAL_OBJ_LIST_SIZE) {
+        return;
+    }
+    spring = &GLOBAL_OBJList[index];
+    nes_renderer_write_spring_tiles_direct(
+        (uint8_t)(spring->pos.x >> 3),
+        (uint8_t)((spring->pos.y + 1) >> 3),
+        spring->data.spring.isDisabled ? 2u : ((spring->oamTile == SPRING_SPRITE_2) ? 1u : 0u));
+}
+
+__attribute__((used, noinline, section(".prg_rom_0")))
+static void nes_renderer_write_collapse_direct(uint8_t index) {
+    OBJ_DATA *tile;
+    uint8_t frame;
+    uint8_t hidden;
+    if (index >= GLOBAL_OBJ_LIST_SIZE) {
+        return;
+    }
+    tile = &GLOBAL_OBJList[index];
+    frame = 0u;
+    if (tile->oamTile >= COLLAPSE_TILE_SPRITE_1 && tile->oamTile <= COLLAPSE_TILE_SPRITE_3) {
+        frame = (uint8_t)(tile->oamTile - COLLAPSE_TILE_SPRITE_1);
+    }
+    hidden = (tile->data.collapseTile.state == 2u) ? 1u : 0u;
+    nes_renderer_write_collapse_tiles_direct(
+        (uint8_t)(tile->pos.x >> 3),
+        (uint8_t)((tile->pos.y + 1) >> 3),
+        frame,
+        hidden);
+    s_nesCollapseWrittenState[index] = hidden ? 3u : frame;
+}
+
+__attribute__((used, noinline, section(".prg_rom_0")))
+static void nes_renderer_write_big_chest_direct(uint8_t index) {
+    (void)index;
+    __asm__ volatile(
+        "bit $2002\n"
+        "lda #$2a\n"
+        "sta $2006\n"
+        "lda #$10\n"
+        "sta $2006\n"
+        "lda #0\n"
+        "sta $2007\n"
+        "sta $2007\n"
+        "sta $2007\n"
+        "sta $2007\n"
+        "lda #$2a\n"
+        "sta $2006\n"
+        "lda #$30\n"
+        "sta $2006\n"
+        "lda #0\n"
+        "sta $2007\n"
+        "sta $2007\n"
+        "sta $2007\n"
+        "sta $2007\n"
+        "inc %0\n"
+        :
+        : "m"(s_nesBigChestWrittenOpen)
+        : "a", "memory");
+}
+
+static uint8_t nes_collapse_desired_state(uint8_t index) {
+    OBJ_DATA *tile;
+    if (index >= GLOBAL_OBJ_LIST_SIZE) {
+        return 0u;
+    }
+    tile = &GLOBAL_OBJList[index];
+    if (tile->eType != OBJ_COLLAPSE_TILE) {
+        return 0u;
+    }
+    if (tile->data.collapseTile.state == 2u) {
+        return 3u;
+    }
+    if (tile->oamTile >= COLLAPSE_TILE_SPRITE_1 && tile->oamTile <= COLLAPSE_TILE_SPRITE_3) {
+        return (uint8_t)(tile->oamTile - COLLAPSE_TILE_SPRITE_1);
+    }
+    return 0u;
+}
+
+PORT_NOINLINE
+static void nes_schedule_pending_collapse_tile(void) {
+    uint8_t i;
+    uint8_t pending = 0u;
+    if (s_nesBreakableClearDirty != 0u) {
+        return;
+    }
+    for (i = 0u; i < NES_COLLAPSE_PENDING_BYTES; ++i) {
+        pending |= s_nesCollapsePending[i];
+    }
+    if (pending == 0u) {
+        return;
+    }
+    for (i = 1u; i < GLOBAL_OBJ_LIST_SIZE; ++i) {
+        if (NES_COLLAPSE_PENDING_GET(s_nesCollapsePending, i) != 0u) {
+            if (nes_collapse_desired_state(i) == s_nesCollapseWrittenState[i]) {
+                NES_COLLAPSE_PENDING_CLEAR(s_nesCollapsePending, i);
+                continue;
+            }
+            s_nesSpringDirtyIndex = i;
+            s_nesBreakableClearDirty = NES_TILE_DIRTY_COLLAPSE;
+            break;
+        }
+    }
+}
+
+__attribute__((used, noinline, section(".prg_rom_0")))
+static void nes_renderer_write_queued_tile_direct(void) {
+    uint8_t dirty = s_nesBreakableClearDirty;
+    if (dirty == NES_TILE_DIRTY_SPRING) {
+        nes_renderer_write_spring_direct(s_nesSpringDirtyIndex);
+    } else if (dirty == NES_TILE_DIRTY_COLLAPSE) {
+        nes_renderer_write_collapse_direct(s_nesSpringDirtyIndex);
+        NES_COLLAPSE_PENDING_CLEAR(s_nesCollapsePending, s_nesSpringDirtyIndex);
+    } else if (dirty == NES_TILE_DIRTY_BIG_CHEST) {
+        nes_renderer_write_big_chest_direct(s_nesSpringDirtyIndex);
+    } else {
+        nes_renderer_write_cached_breakable_direct((uint8_t)(dirty - 1u));
+    }
+}
+
+#define NES_FLAG_PANEL_X_TILE 4u
+#define NES_FLAG_PANEL_Y_TILE 0u
+#define NES_FLAG_PANEL_W_TILES 24u
+#define NES_FLAG_PANEL_H_TILES 8u
+
+__attribute__((used, noinline, section(".prg_rom_5.text")))
+static void nes_renderer_write_flag_panel_row_direct(void) {
+    uint16_t sy = (uint16_t)(((uint16_t)(NES_FLAG_PANEL_Y_TILE + s_nesFlagPanelRowsWritten) << 3) + s_nesRendererScrollCurrent);
+    uint16_t base = 0x2000u;
+    uint16_t addr;
+    if (sy >= 240u) {
+        sy = (uint16_t)(sy - 240u);
+        base = 0x2800u;
+    }
+    addr = (uint16_t)(base + ((sy >> 3) << 5) + NES_FLAG_PANEL_X_TILE);
+    (void)PPU_STATUS;
+    PPU_ADDR = (uint8_t)(addr >> 8);
+    PPU_ADDR = (uint8_t)addr;
+    for (uint8_t i = 0u; i < NES_FLAG_PANEL_W_TILES; i++) {
+        PPU_DATA = 0u;
+    }
+    s_nesFlagPanelRowsWritten++;
+    s_nesFlagPanelPending = (s_nesFlagPanelRowsWritten < NES_FLAG_PANEL_H_TILES) ? 1u : 0u;
+}
+
+void port_syncCameraFromPlayer(const struct sPlayerData *player) {
+    if (!s_nesRendererActive || player == NULL) {
+        return;
+    }
+
+    int16_t playerRenderY = (int16_t)(player->objData.pos.y << 1);
+    int16_t scrollCalc = playerRenderY - 16 - (int16_t)GLOBAL_ActiveLevel.scrollPointY;
+    uint8_t scrollOffset = (uint8_t)CLAMP(scrollCalc, 0, 15);
+    s_nesRendererScrollTarget = (uint8_t)(nes_renderer_scroll_min(s_nesRendererRoom) + scrollOffset);
+}
+
+typedef struct {
+    const uint8_t *chr_stream;
+    const unsigned char *palette_data;
+    const unsigned char *nt0_pb;
+    const unsigned char *nt2_pb;
+    const unsigned char *attr0_pb;
+    const unsigned char *attr2_pb;
+    uint16_t chr_tile_count;
+} NesRoomArt;
+
+#define NES_ROOM_ART(n) { \
+    {nes_level##n##_preview_chr_stream_a, nes_level##n##_preview_palette_a, \
+      nes_level##n##_preview_nt0_pb_a, nes_level##n##_preview_nt2_pb_a, \
+      nes_level##n##_preview_attr0_pb_a, nes_level##n##_preview_attr2_pb_a, \
+      NES_LEVEL##n##_PREVIEW_CHR_TILE_COUNT_A}, \
+    {nes_level##n##_preview_chr_stream_b, nes_level##n##_preview_palette_b, \
+      nes_level##n##_preview_nt0_pb_b, nes_level##n##_preview_nt2_pb_b, \
+      nes_level##n##_preview_attr0_pb_b, nes_level##n##_preview_attr2_pb_b, \
+      NES_LEVEL##n##_PREVIEW_CHR_TILE_COUNT_B} \
+}
+
+static const NesRoomArt s_nesRoomArt[32][2] = {
+    NES_ROOM_ART(0), NES_ROOM_ART(1), NES_ROOM_ART(2), NES_ROOM_ART(3), NES_ROOM_ART(4), NES_ROOM_ART(5), NES_ROOM_ART(6), NES_ROOM_ART(7),
+    NES_ROOM_ART(8), NES_ROOM_ART(9), NES_ROOM_ART(10), NES_ROOM_ART(11), NES_ROOM_ART(12), NES_ROOM_ART(13), NES_ROOM_ART(14), NES_ROOM_ART(15),
+    NES_ROOM_ART(16), NES_ROOM_ART(17), NES_ROOM_ART(18), NES_ROOM_ART(19), NES_ROOM_ART(20), NES_ROOM_ART(21), NES_ROOM_ART(22), NES_ROOM_ART(23),
+    NES_ROOM_ART(24), NES_ROOM_ART(25), NES_ROOM_ART(26), NES_ROOM_ART(27), NES_ROOM_ART(28), NES_ROOM_ART(29), NES_ROOM_ART(30), NES_ROOM_ART(31),
+};
+
+#undef NES_ROOM_ART
+
+static void nes_renderer_load_authored_room(uint8_t roomID, uint8_t artVariant) {
+    const NesRoomArt *art = &s_nesRoomArt[(roomID < 32u) ? roomID : 1u][artVariant & 1u];
+    const unsigned char *palette_data = art->palette_data;
+    uint16_t chr_tile_count = art->chr_tile_count;
+    uint8_t data_bank;
+    uint8_t saved_ppuctrl;
+
+    data_bank = nes_renderer_data_bank(roomID);
+    s_nesSpringChrTileCount = (uint8_t)chr_tile_count;
+    set_prg_bank(data_bank);
+    s_nesSpringPalette = palette_data[16u] & 3u;
+    s_nesCollapsePalette = palette_data[17u] & 3u;
+    nes_renderer_copy_chr_tiles(art->chr_stream, chr_tile_count, data_bank);
+    set_prg_bank(data_bank);
+    for (uint8_t i = 0u; i < 16u; i++) {
+        palette_ram[i] = palette_data[i];
+        palette_ram[16u + i] = 0x0Fu;
+    }
+    nes_write_palette_range_direct(0x00, palette_ram, 32u);
+    saved_ppuctrl = PPUCTRL_VAR;
+    PPUCTRL_VAR = 0x80u;
+    PPU_CTRL = PPUCTRL_VAR;
+    nes_renderer_decode_packbits_to_ppu(art->nt0_pb, NTADR_A(0, 0), 960u);
+    nes_renderer_decode_packbits_to_ppu(art->nt2_pb, 0x2800u, 960u);
+    nes_renderer_decode_packbits_to_ppu(art->attr0_pb, 0x23C0u, 64u);
+    nes_renderer_decode_packbits_to_ppu(art->attr2_pb, 0x2BC0u, 64u);
+    memset(s_nesCollapsePending, 0, sizeof(s_nesCollapsePending));
+    memset(s_nesCollapseWrittenState, 0, sizeof(s_nesCollapseWrittenState));
+    s_nesBigChestWrittenOpen = 0u;
+    PPUCTRL_VAR = saved_ppuctrl;
+    PPU_CTRL = PPUCTRL_VAR;
+    nes_renderer_find_breakable();
+    set_prg_bank(6);
+    if (nes_prepare_collected_breakable_clear()) {
+        set_prg_bank(0);
+        nes_renderer_write_cached_breakable_direct(0u);
+    }
+    set_prg_bank(0);
+}
+
+
+static uint8_t nes_map_pad_state(uint8_t raw_state) {
+    uint8_t mapped_state = 0u;
+    if (raw_state & PAD_A)      mapped_state |= PORT_INPUT_B_MASK;
+    if (raw_state & PAD_B)      mapped_state |= PORT_INPUT_Y_MASK;
+    if (raw_state & PAD_SELECT) mapped_state |= PORT_INPUT_SELECT_MASK;
+    if (raw_state & PAD_START)  mapped_state |= PORT_INPUT_START_MASK;
+    if (raw_state & PAD_UP)     mapped_state |= PORT_INPUT_UP_MASK;
+    if (raw_state & PAD_DOWN)   mapped_state |= PORT_INPUT_DOWN_MASK;
+    if (raw_state & PAD_LEFT)   mapped_state |= PORT_INPUT_LEFT_MASK;
+    if (raw_state & PAD_RIGHT)  mapped_state |= PORT_INPUT_RIGHT_MASK;
+    return mapped_state;
+}
+
+static uint8_t nes_poll_input_mapped(void) {
+    volatile uint8_t raw = (uint8_t)pad_poll(0);
+    __asm__ __volatile__("" ::: "memory");
+    s_inputState = nes_map_pad_state(raw);
+    return s_inputState;
+}
+
+static void nes_title_set_mode(bool enabled) {
+    s_nesTitleMode = enabled;
+    if (enabled) {
+        s_nesRendererActive = false;
+    }
+}
+
+static void nes_gameplay_screen_begin(void) {
+    s_nesTitleMode = false;
+}
+
+static void nes_title_begin(void) {
+    ppu_off();
+    nes_nmi_off_direct();
+    oam_clear();
+    s_nesArtVariant = 0u;
+    s_nesTitleAnimFrame = 0u;
+    s_nesTitleFrameTimer = 0u;
+    s_nesTitlePrevRawInput = 0xFFu;
+    s_delta_active = 0u;
+    nes_renderer_load_authored_room(NES_TITLE_RENDERER_LEVEL, s_nesArtVariant);
+    nes_title_capture_base_palette();
+    s_nesTitlePaletteDirty = 0u;
+    PPUCTRL_VAR = 0x80u;
+    PPU_CTRL = PPUCTRL_VAR;
+    (void)PPU_STATUS;
+    PPU_SCROLL = 0u;
+    PPU_SCROLL = 0u;
+    PPUMASK_VAR = 0x1Eu;
+    PPU_MASK = PPUMASK_VAR;
+    s_nesTitleMode = true;
+    s_nesRendererActive = false;
+}
+
+static void nes_title_vblank(void) {
+    nes_set_oam_dma_for_tile_frame();
+    ppu_wait_nmi();
+    GLOBAL_FrameCount++;
+    nes_title_flush_palette_update();
+    if (s_delta_active) {
+        nes_level_preview_flush_ppu_writes(NES_TITLE_RENDERER_LEVEL, s_nesArtVariant);
+    }
+
+    PPU_CTRL = 0x80u;
+    PPU_SCROLL = 0u;
+    PPU_SCROLL = 0u;
+
+    uint8_t input = nes_poll_input_mapped();
+    uint8_t pressed = (uint8_t)(input & (uint8_t)~s_nesTitlePrevRawInput);
+    s_nesTitlePrevRawInput = input;
+
+    if (pressed & PORT_INPUT_SELECT_MASK) {
+        s_nesArtVariant ^= 1u;
+        s_delta_active = 0u;
+        ppu_off();
+        nes_renderer_load_authored_room(NES_TITLE_RENDERER_LEVEL, s_nesArtVariant);
+        nes_title_capture_base_palette();
+        nes_renderer_apply_deltas_full(NES_TITLE_RENDERER_LEVEL, s_nesArtVariant, s_nesTitleAnimFrame);
+        set_prg_bank(0);
+        PPU_CTRL = 0x80u;
+        nes_ppu_on_all_direct();
+        nes_title_queue_text_fade(s_nesTitleAnimFrame);
+    }
+
+    if (!s_delta_active) {
+        s_nesTitleFrameTimer++;
+        if (s_nesTitleFrameTimer >= TITLE_ANIM_SPEED) {
+            s_nesTitleFrameTimer = 0u;
+            nes_level_preview_prepare_delta(NES_TITLE_RENDERER_LEVEL, s_nesArtVariant, s_nesTitleAnimFrame);
+            s_nesTitleAnimFrame++;
+            if (s_nesTitleAnimFrame >= TITLE_FRAME_COUNT) {
+                s_nesTitleAnimFrame = 0u;
+            }
+            nes_title_queue_text_fade(s_nesTitleAnimFrame);
+        }
+    }
+    set_prg_bank(0);
+}
+
+static void nes_renderer_load_room(uint16_t roomID) {
+    uint8_t render_room = (roomID >= NES_LEVEL_PREVIEW_FIRST_LEVEL && roomID <= NES_LEVEL_PREVIEW_LAST_LEVEL)
+        ? (uint8_t)roomID
+        : NES_LEVEL_PREVIEW_FIRST_LEVEL;
+
+    ppu_off();
+    nes_nmi_off_direct();
+    set_vram_update(0);
+    s_delta_active = 0u;
+    s_nesBreakableClearDirty = 0u;
+    s_nesBreakableTileXY = 0u;
+    s_nesBreakableBroken = 0u;
+    s_nesBigChestWrittenOpen = 0u;
+    s_nesBigChestIndex = PORT_EXTRA_SLOT_UNUSED;
+    s_nesDoubleDashOrbIndex = PORT_EXTRA_SLOT_UNUSED;
+    s_nesFlagPanelRowsWritten = 0u;
+    s_nesFlagPanelPending = 0u;
+    g_nesFlagIndex = PORT_EXTRA_SLOT_UNUSED;
+    {
+        char prevBank = set_prg_bank(0);
+        nes_text_reset_banked();
+        set_bank_state(prevBank);
+    }
+    s_scrollY = 0u;
+    bank_bg(0);
+    bank_spr(NES_ENABLE_GAMEPLAY_SPRITE_LAYER ? 1 : 0);
+    oam_clear();
+
+    s_nesRendererActive = true;
+    s_nesTitleMode = false;
+    s_nesRendererRoom = render_room;
+    s_nesRendererAnimFrame = 0u;
+    s_nesRendererVisibleAnimFrame = 0u;
+    s_nesRendererFrameTimer = 0u;
+    s_nesPlatMovFrame = 0u;
+    s_nesRendererScrollCurrent = nes_renderer_scroll_min(render_room);
+    s_nesRendererScrollTarget = s_nesRendererScrollCurrent;
+
+    GLOBAL_ActiveLevel.currentRoomID = render_room;
+    GLOBAL_ActiveLevel.roomSizeX = LEVEL_WIDTH;
+    GLOBAL_ActiveLevel.roomSizeY = LEVEL_HEIGHT;
+    GLOBAL_ActiveLevel.isLevelLoadedVRAM = true;
+
+    nes_renderer_load_authored_room(render_room, s_nesArtVariant);
+    if (render_room == 12u) {
+        char prevBank = set_prg_bank(0);
+        nes_text_preload_monument_banked(s_nesArtVariant);
+        nes_text_set_fast_static_banked(0u);
+        set_bank_state(prevBank);
+    }
+#if NES_ENABLE_GAMEPLAY_SPRITE_LAYER
+    nes_renderer_load_sprite_chr();
+    nes_renderer_load_sprite_palettes(render_room);
+    if (render_room == 31u) {
+        char prevBank = set_prg_bank(0);
+        nes_text_preload_flag_sprite_banked();
+        nes_text_preload_monument_sprite_banked();
+        set_bank_state(prevBank);
+    }
+#endif
+    PPUCTRL_VAR = NES_ENABLE_GAMEPLAY_SPRITE_LAYER ? 0x88u : 0x80u;
+    PPU_CTRL = PPUCTRL_VAR;
+    (void)PPU_STATUS;
+    PPU_SCROLL = 0u;
+    PPU_SCROLL = s_nesRendererScrollCurrent;
+    PPUMASK_VAR = 0x1Eu;
+    PPU_MASK = PPUMASK_VAR;
+    set_prg_bank(0);
+}
+
+static void nes_renderer_vblank(void) {
+    uint8_t didPpuWork = 0u;
+    nes_set_oam_dma_for_tile_frame();
+    ppu_wait_nmi();
+    GLOBAL_FrameCount++;
+    if (GLOBAL_MonumentTextDisplayed && s_delta_active) {
+        s_delta_active = 0u;
+    }
+    if (s_delta_active) {
+        nes_level_preview_flush_ppu_writes(s_nesRendererRoom, s_nesArtVariant);
+        didPpuWork = 1u;
+        if (!s_delta_active) {
+            s_nesRendererVisibleAnimFrame = s_nesRendererAnimFrame;
+        }
+    } else if (s_nesBreakableClearDirty) {
+        nes_renderer_write_queued_tile_direct();
+        s_nesBreakableClearDirty = 0u;
+        didPpuWork = 1u;
+    } else if (s_nesFlagPanelPending) {
+        set_prg_bank(5);
+        nes_renderer_write_flag_panel_row_direct();
+        didPpuWork = 1u;
+    } else if (g_nesTextPending != 0u) {
+        set_prg_bank(0);
+        nes_text_flush_one_banked(s_nesRendererScrollCurrent);
+        didPpuWork = 1u;
+    }
+    if (!didPpuWork) {
+        update_player_hair_color();
+    }
+    set_vram_update(0);
+    PPU_CTRL = PPUCTRL_VAR;
+    PPU_SCROLL = 0u;
+    PPU_SCROLL = s_nesRendererScrollCurrent;
+    PPU_MASK = PPUMASK_VAR;
+    nes_poll_input_mapped();
+    set_prg_bank(0);
+}
+
+void port_nesRendererAdvance(void) {
+    if (!s_nesRendererActive) {
+        return;
+    }
+
+    if (s_nesRendererScrollCurrent < s_nesRendererScrollTarget) {
+        s_nesRendererScrollCurrent++;
+    } else if (s_nesRendererScrollCurrent > s_nesRendererScrollTarget) {
+        s_nesRendererScrollCurrent--;
+    }
+
+    if (!s_delta_active && !GLOBAL_MonumentTextDisplayed) {
+        s_nesRendererFrameTimer = (uint8_t)(s_nesRendererFrameTimer + GAME_ANIM_SPEED);
+        if (s_nesRendererFrameTimer >= NES_GAME_ANIM_TICKS_PER_SECOND) {
+            s_nesRendererFrameTimer = (uint8_t)(s_nesRendererFrameTimer - NES_GAME_ANIM_TICKS_PER_SECOND);
+            nes_level_preview_prepare_delta(s_nesRendererRoom, s_nesArtVariant, s_nesRendererAnimFrame);
+            s_nesRendererAnimFrame++;
+            if (s_nesRendererAnimFrame >= nes_renderer_frame_count(s_nesRendererRoom)) {
+                s_nesRendererAnimFrame = 0u;
+            }
+        }
+    }
+}
+
+void port_levelAnimAdvance(void) {
+    port_nesRendererAdvance();
+}
+
 void port_init(void) {
+    ppu_off();
+    nes_nmi_off_direct();
     memset(&GLOBAL_ActiveLevel, 0, sizeof(GLOBAL_ActiveLevel));
     GLOBAL_ActiveLevel.isLevelLoadedVRAM = true;
 
-    ppu_off();
     oam_clear();
-    oam_size(0);
 
     // Initialize CHR-RAM with game tiles (single 8KB bank, no bank switching)
     load_game_chr();
 
     bank_bg(0);
     bank_spr(0);  // Sprites use $0000 (all game sprite tiles are in BG pattern table)
-    ppu_on_all();
+    nes_ppu_on_all_direct();
+    nes_set_oam_dma_enabled(1u);
     ppu_wait_nmi();  // First NMI sets NTSC_MODE — must happen before music init
 
     // Init FamiStudio engine (engine + data both in bank 7)
     port_audioInit();
+    port_audioPlayMusic(0);
 
-    // Show title screen (blocks until START is pressed)
-    title_screen_loop();
+    s_nesTitleMode = false;
 }
 
 void port_beginSpriteBuild(const struct sPlayerData *playerObj) {
@@ -847,15 +1903,437 @@ void port_finishSpriteBuild(void) {
     s_rotateOffset++;
 }
 
+// First object of each drawn type, NULL when the room has none.
+static OBJ_DATA *s_nesDrawFruit;
+static OBJ_DATA *s_nesDrawKey;
+static OBJ_DATA *s_nesDrawChest;
+static OBJ_DATA *s_nesDrawOrb;
+static OBJ_DATA *s_nesDrawPlatMov;
+static OBJ_DATA *s_nesDrawFlag;
+static OBJ_DATA *s_nesDrawBalloon;
+static uint8_t s_nesDrawBalloonCount;
+
+PORT_NOINLINE
+static void nes_findDrawnObjects(void) {
+    OBJ_DATA *obj = &GLOBAL_OBJList[GLOBAL_OBJ_LIST_SIZE - 1u];
+    s_nesDrawFruit = NULL;
+    s_nesDrawKey = NULL;
+    s_nesDrawChest = NULL;
+    s_nesDrawOrb = NULL;
+    s_nesDrawPlatMov = NULL;
+    s_nesDrawFlag = NULL;
+    s_nesDrawBalloon = NULL;
+    s_nesDrawBalloonCount = 0u;
+    // Backwards, so the first of each type is the one left stored.
+    for (uint8_t i = GLOBAL_OBJ_LIST_SIZE - 1u; i != 0u; i--, obj--) {
+        uint8_t eType = (uint8_t)obj->eType;
+        if (eType == OBJ_UNUSED) {
+            continue;
+        }
+        if (eType == OBJ_BALLOON) {
+            s_nesDrawBalloon = obj;
+            s_nesDrawBalloonCount++;
+        } else if (eType == OBJ_STRAWBERRY || eType == OBJ_FLYING_BERRY) {
+            s_nesDrawFruit = obj;
+        } else if (PORT_IS_PLATMOV(eType)) {
+            s_nesDrawPlatMov = obj;
+        } else if (eType == OBJ_KEY) {
+            s_nesDrawKey = obj;
+        } else if (eType == OBJ_CHEST) {
+            s_nesDrawChest = obj;
+        } else if (eType == OBJ_DOUBLE_JUMP_ORB) {
+            s_nesDrawOrb = obj;
+        } else if (eType == OBJ_FLAG) {
+            s_nesDrawFlag = obj;
+        }
+    }
+}
+
+__attribute__((noinline, section(".prg_rom_4")))
+static void nes_drawRuntimeStrawberryOam(void) {
+    enum { NES_STRAWBERRY_OAM_START = OAM_PLAYER_END };
+    enum { NES_FLYING_BERRY_WING_LEFT_OAM_START = OAM_PLAYER_END + 80u };
+    enum { NES_FLYING_BERRY_WING_RIGHT_OAM_START = OAM_PLAYER_END + 96u };
+    OBJ_DATA *fruit = s_nesDrawFruit;
+    bool isFlyingBerry;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 0] = 240u;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 4] = 240u;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 8] = 240u;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 12] = 240u;
+    if (fruit == NULL) {
+        return;
+    }
+    isFlyingBerry = fruit->eType == OBJ_FLYING_BERRY;
+
+    uint8_t scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
+    uint8_t baseX = (uint8_t)(fruit->pos.x << 1);
+    uint8_t baseY = (uint8_t)((int16_t)(fruit->pos.y << 1) - (int16_t)scrollY - 32);
+    if (baseY > 231u) {
+        return;
+    }
+
+    uint8_t props;
+    uint8_t tileTl;
+    uint8_t tileTr;
+    uint8_t tileBl;
+    uint8_t tileBr;
+    if ((!isFlyingBerry && fruit->data.strawberry.isCollected) ||
+        (isFlyingBerry && fruit->data.flyingBerry.isCollected)) {
+        props = 2u;
+        tileTl = 244u;
+        tileTr = 245u;
+        tileBl = 246u;
+        tileBr = 247u;
+    } else if (isFlyingBerry) {
+        props = 0u;
+        tileTl = NES_TILE_FLYING_BERRY_TL;
+        tileTr = NES_TILE_FLYING_BERRY_TR;
+        tileBl = NES_TILE_FLYING_BERRY_BL;
+        tileBr = NES_TILE_FLYING_BERRY_BR;
+    } else {
+        props = 0u;
+        tileTl = NES_STRAWBERRY_TILE_TL;
+        tileTr = NES_STRAWBERRY_TILE_TR;
+        tileBl = NES_STRAWBERRY_TILE_BL;
+        tileBr = NES_STRAWBERRY_TILE_BR;
+    }
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 0] = baseY;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 1] = tileTl;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 2] = props;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 3] = baseX;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 4] = baseY;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 5] = tileTr;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 6] = props;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 7] = (uint8_t)(baseX + 8u);
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 8] = (uint8_t)(baseY + 8u);
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 9] = tileBl;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 10] = props;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 11] = baseX;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 12] = (uint8_t)(baseY + 8u);
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 13] = tileBr;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 14] = props;
+    OAM_BUF[NES_STRAWBERRY_OAM_START + 15] = (uint8_t)(baseX + 8u);
+
+    if (isFlyingBerry && fruit->data.flyingBerry.isCollected == 0u) {
+        uint8_t wingY = (baseY >= 4u) ? (uint8_t)(baseY - 4u) : 240u;
+        uint8_t wingXLeft = (uint8_t)(baseX - 12u);
+        uint8_t wingXRight = (uint8_t)(baseX + 12u);
+        uint8_t wingTl;
+        uint8_t wingTr;
+        uint8_t wingBl;
+        uint8_t wingBr;
+        if (fruit->pos.y < (int16_t)fruit->data.flyingBerry.startY) {
+            wingTl = NES_TILE_WING_1_TL;
+            wingTr = NES_TILE_WING_1_TR;
+            wingBl = NES_TILE_WING_1_BL;
+            wingBr = NES_TILE_WING_1_BR;
+        } else if (fruit->pos.y > (int16_t)fruit->data.flyingBerry.startY) {
+            wingTl = NES_TILE_WING_3_TL;
+            wingTr = NES_TILE_WING_3_TR;
+            wingBl = NES_TILE_WING_3_BL;
+            wingBr = NES_TILE_WING_3_BR;
+        } else {
+            wingTl = NES_TILE_WING_2_TL;
+            wingTr = NES_TILE_WING_2_TR;
+            wingBl = NES_TILE_WING_2_BL;
+            wingBr = NES_TILE_WING_2_BR;
+        }
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 0u] = wingY;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 1u] = wingTr;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 2u] = 0x42u;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 3u] = wingXLeft;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 4u] = wingY;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 5u] = wingTl;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 6u] = 0x42u;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 7u] = (uint8_t)(wingXLeft + 8u);
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 8u] = (uint8_t)(wingY + 8u);
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 9u] = wingBr;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 10u] = 0x42u;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 11u] = wingXLeft;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 12u] = (uint8_t)(wingY + 8u);
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 13u] = wingBl;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 14u] = 0x42u;
+        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 15u] = (uint8_t)(wingXLeft + 8u);
+
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 0u] = wingY;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 1u] = wingTl;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 2u] = 2u;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 3u] = wingXRight;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 4u] = wingY;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 5u] = wingTr;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 6u] = 2u;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 7u] = (uint8_t)(wingXRight + 8u);
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 8u] = (uint8_t)(wingY + 8u);
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 9u] = wingBl;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 10u] = 2u;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 11u] = wingXRight;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 12u] = (uint8_t)(wingY + 8u);
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 13u] = wingBr;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 14u] = 2u;
+        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 15u] = (uint8_t)(wingXRight + 8u);
+    }
+}
+
+__attribute__((noinline, section(".prg_rom_5.text")))
+static void nes_drawRuntimePlatMovOam(void) {
+    enum { NES_PLATMOV_OAM_START = OAM_PLAYER_END };
+    uint8_t room = (uint8_t)GLOBAL_ActiveLevel.currentRoomID;
+    OBJ_DATA *plat = s_nesDrawPlatMov;
+
+    if (room != 11u && room != 18u) {
+        return;
+    }
+
+    if (plat == NULL) {
+        return;
+    }
+
+    uint8_t scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
+    uint8_t baseX = (uint8_t)(plat->pos.x << 1);
+    uint8_t baseY = (uint8_t)((int16_t)(plat->pos.y << 1) - (int16_t)scrollY - 32);
+    if (baseY > 231u) {
+        return;
+    }
+
+    OAM_BUF[NES_PLATMOV_OAM_START + 0u] = baseY;
+    OAM_BUF[NES_PLATMOV_OAM_START + 1u] = NES_TILE_PLATFORM_1_TL;
+    OAM_BUF[NES_PLATMOV_OAM_START + 2u] = 2u;
+    OAM_BUF[NES_PLATMOV_OAM_START + 3u] = baseX;
+    OAM_BUF[NES_PLATMOV_OAM_START + 4u] = baseY;
+    OAM_BUF[NES_PLATMOV_OAM_START + 5u] = NES_TILE_PLATFORM_1_TR;
+    OAM_BUF[NES_PLATMOV_OAM_START + 6u] = 2u;
+    OAM_BUF[NES_PLATMOV_OAM_START + 7u] = (uint8_t)(baseX + 8u);
+    OAM_BUF[NES_PLATMOV_OAM_START + 8u] = baseY;
+    OAM_BUF[NES_PLATMOV_OAM_START + 9u] = NES_TILE_PLATFORM_2_TL;
+    OAM_BUF[NES_PLATMOV_OAM_START + 10u] = 2u;
+    OAM_BUF[NES_PLATMOV_OAM_START + 11u] = (uint8_t)(baseX + 16u);
+    OAM_BUF[NES_PLATMOV_OAM_START + 12u] = baseY;
+    OAM_BUF[NES_PLATMOV_OAM_START + 13u] = NES_TILE_PLATFORM_2_TR;
+    OAM_BUF[NES_PLATMOV_OAM_START + 14u] = 2u;
+    OAM_BUF[NES_PLATMOV_OAM_START + 15u] = (uint8_t)(baseX + 24u);
+}
+
+__attribute__((noinline, section(".prg_rom_30")))
+static void nes_drawRuntimeKeyOam(void) {
+    enum { NES_KEY_OAM_START = OAM_PLAYER_END + 16u };
+    OBJ_DATA *key = s_nesDrawKey;
+    OAM_BUF[NES_KEY_OAM_START + 0] = 240u;
+    OAM_BUF[NES_KEY_OAM_START + 4] = 240u;
+    OAM_BUF[NES_KEY_OAM_START + 8] = 240u;
+    OAM_BUF[NES_KEY_OAM_START + 12] = 240u;
+    if (key == NULL) {
+        return;
+    }
+
+    uint8_t scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
+    uint8_t baseX = (uint8_t)(key->pos.x << 1);
+    uint8_t baseY = (uint8_t)((int16_t)(key->pos.y << 1) - (int16_t)scrollY - 32);
+    if (baseY > 231u) {
+        return;
+    }
+
+    uint8_t props = (uint8_t)((key->oamProps & 0x40u) | 2u);
+    bool flipH = (key->oamProps & 0x40u) != 0u;
+    uint8_t t0 = NES_TILE_KEY_1_TL;
+    uint8_t t1 = NES_TILE_KEY_1_TR;
+    uint8_t t2 = NES_TILE_KEY_1_BL;
+    uint8_t t3 = NES_TILE_KEY_1_BR;
+    if (key->oamTile == KEY_SPRITE_2) {
+        t0 = NES_TILE_KEY_2_TL;
+        t1 = NES_TILE_KEY_2_TR;
+        t2 = NES_TILE_KEY_2_BL;
+        t3 = NES_TILE_KEY_2_BR;
+    } else if (key->oamTile == KEY_SPRITE_3) {
+        t0 = NES_TILE_KEY_3_TL;
+        t1 = NES_TILE_KEY_3_TR;
+        t2 = NES_TILE_KEY_3_BL;
+        t3 = NES_TILE_KEY_3_BR;
+    }
+    if (flipH) {
+        uint8_t tmp;
+        tmp = t0; t0 = t1; t1 = tmp;
+        tmp = t2; t2 = t3; t3 = tmp;
+    }
+    OAM_BUF[NES_KEY_OAM_START + 0] = baseY;
+    OAM_BUF[NES_KEY_OAM_START + 1] = t0;
+    OAM_BUF[NES_KEY_OAM_START + 2] = props;
+    OAM_BUF[NES_KEY_OAM_START + 3] = baseX;
+    OAM_BUF[NES_KEY_OAM_START + 4] = baseY;
+    OAM_BUF[NES_KEY_OAM_START + 5] = t1;
+    OAM_BUF[NES_KEY_OAM_START + 6] = props;
+    OAM_BUF[NES_KEY_OAM_START + 7] = (uint8_t)(baseX + 8u);
+    OAM_BUF[NES_KEY_OAM_START + 8] = (uint8_t)(baseY + 8u);
+    OAM_BUF[NES_KEY_OAM_START + 9] = t2;
+    OAM_BUF[NES_KEY_OAM_START + 10] = props;
+    OAM_BUF[NES_KEY_OAM_START + 11] = baseX;
+    OAM_BUF[NES_KEY_OAM_START + 12] = (uint8_t)(baseY + 8u);
+    OAM_BUF[NES_KEY_OAM_START + 13] = t3;
+    OAM_BUF[NES_KEY_OAM_START + 14] = props;
+    OAM_BUF[NES_KEY_OAM_START + 15] = (uint8_t)(baseX + 8u);
+}
+
+__attribute__((noinline, section(".prg_rom_30")))
+static void nes_drawRuntimeChestOam(void) {
+    enum { NES_CHEST_OAM_START = OAM_PLAYER_END + 32u };
+    OBJ_DATA *chest = s_nesDrawChest;
+    OAM_BUF[NES_CHEST_OAM_START + 0] = 240u;
+    OAM_BUF[NES_CHEST_OAM_START + 4] = 240u;
+    OAM_BUF[NES_CHEST_OAM_START + 8] = 240u;
+    OAM_BUF[NES_CHEST_OAM_START + 12] = 240u;
+    if (chest == NULL) {
+        return;
+    }
+
+    uint8_t scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
+    uint8_t baseX = (uint8_t)(chest->pos.x << 1);
+    uint8_t baseY = (uint8_t)((int16_t)(chest->pos.y << 1) - (int16_t)scrollY - 32);
+    if (baseY > 231u) {
+        return;
+    }
+
+    nes_write_2x2_oam(NES_CHEST_OAM_START, baseX, baseY, 1u, NES_TILE_CHEST_TL, NES_TILE_CHEST_TR, NES_TILE_CHEST_BL, NES_TILE_CHEST_BR);
+}
+
+__attribute__((noinline, section(".prg_rom_30")))
+static void nes_write_2x2_oam(uint8_t oam, uint8_t x, uint8_t y, uint8_t props, uint8_t tl, uint8_t tr, uint8_t bl, uint8_t br) {
+    OAM_BUF[oam + 0u] = y;
+    OAM_BUF[oam + 1u] = tl;
+    OAM_BUF[oam + 2u] = props;
+    OAM_BUF[oam + 3u] = x;
+    OAM_BUF[oam + 4u] = y;
+    OAM_BUF[oam + 5u] = tr;
+    OAM_BUF[oam + 6u] = props;
+    OAM_BUF[oam + 7u] = (uint8_t)(x + 8u);
+    OAM_BUF[oam + 8u] = (uint8_t)(y + 8u);
+    OAM_BUF[oam + 9u] = bl;
+    OAM_BUF[oam + 10u] = props;
+    OAM_BUF[oam + 11u] = x;
+    OAM_BUF[oam + 12u] = (uint8_t)(y + 8u);
+    OAM_BUF[oam + 13u] = br;
+    OAM_BUF[oam + 14u] = props;
+    OAM_BUF[oam + 15u] = (uint8_t)(x + 8u);
+}
+
+__attribute__((noinline, section(".prg_rom_30")))
+static void nes_drawRuntimeBalloonOam(void) {
+    enum { NES_BALLOON_OAM_START = OAM_PLAYER_END + 48u };
+    enum { NES_BALLOON_OAM_BYTES = 32u };
+    enum { NES_BALLOON_MAX_VISIBLE = 6u };
+    uint8_t slot = NES_BALLOON_OAM_START;
+    uint8_t visible = 0u;
+    // Hide every sprite from the first balloon to the end of OAM, four at a time for speed.
+    for (uint8_t oam = NES_BALLOON_OAM_START; oam != 0u; oam = (uint8_t)(oam + 16u)) {
+        OAM_BUF[oam + 0u] = 240u;
+        OAM_BUF[oam + 4u] = 240u;
+        OAM_BUF[oam + 8u] = 240u;
+        OAM_BUF[oam + 12u] = 240u;
+    }
+    if (s_nesDrawBalloonCount > NES_BALLOON_MAX_VISIBLE) {
+        s_nesDrawBalloonCount = NES_BALLOON_MAX_VISIBLE;
+    }
+    for (OBJ_DATA *balloon = s_nesDrawBalloon; visible < s_nesDrawBalloonCount; balloon++) {
+        uint8_t stringTile;
+        uint8_t scrollY;
+        uint8_t baseX;
+        uint8_t baseY;
+        uint8_t stringY;
+        if (balloon->eType != OBJ_BALLOON) {
+            continue;
+        }
+        if (balloon->data.balloon.state == 1u || balloon->data.balloon.hideFrameCount != 0u) {
+            visible++;
+            slot = (uint8_t)(slot + NES_BALLOON_OAM_BYTES);
+            continue;
+        }
+        scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
+        baseX = (uint8_t)(balloon->pos.x << 1);
+        baseY = (uint8_t)((int16_t)(balloon->pos.y << 1) - (int16_t)scrollY - 32);
+        stringY = (uint8_t)(baseY + 14u + (uint8_t)(balloon->data.balloon.spriteYOffset << 1));
+        if (baseY <= 231u) {
+            nes_write_2x2_oam(slot, baseX, baseY, 0u, NES_TILE_BALLOON_TL, NES_TILE_BALLOON_TR, NES_TILE_BALLOON_BL, NES_TILE_BALLOON_BR);
+        }
+        if (stringY <= 231u) {
+            stringTile = balloon->data.balloon.stringTile;
+            if (stringTile == BALLOON_STRING_2) {
+                nes_write_2x2_oam((uint8_t)(slot + 16u), baseX, stringY, 2u, NES_TILE_STRING_2_TL, NES_TILE_STRING_2_TR, NES_TILE_STRING_2_BL, NES_TILE_STRING_2_BR);
+            } else if (stringTile == BALLOON_STRING_3) {
+                nes_write_2x2_oam((uint8_t)(slot + 16u), baseX, stringY, 2u, NES_TILE_STRING_3_TL, NES_TILE_STRING_3_TR, NES_TILE_STRING_3_BL, NES_TILE_STRING_3_BR);
+            } else {
+                nes_write_2x2_oam((uint8_t)(slot + 16u), baseX, stringY, 2u, NES_TILE_STRING_1_TL, NES_TILE_STRING_1_TR, NES_TILE_STRING_1_BL, NES_TILE_STRING_1_BR);
+            }
+        }
+        visible++;
+        slot = (uint8_t)(slot + NES_BALLOON_OAM_BYTES);
+    }
+}
+
+__attribute__((noinline, section(".prg_rom_5.text")))
+static void nes_drawRuntimeDoubleDashOrbOam(void) {
+    enum { NES_ORB_OAM_START = OAM_LAST_SLOT - 20u };
+    OBJ_DATA *orb = s_nesDrawOrb;
+    OAM_BUF[NES_ORB_OAM_START + 0] = 240u;
+    OAM_BUF[NES_ORB_OAM_START + 4] = 240u;
+    OAM_BUF[NES_ORB_OAM_START + 8] = 240u;
+    OAM_BUF[NES_ORB_OAM_START + 12] = 240u;
+    if (orb == NULL) {
+        return;
+    }
+    uint8_t scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
+    uint8_t baseX = (uint8_t)(orb->pos.x << 1);
+    uint8_t baseY = (uint8_t)((int16_t)(orb->pos.y << 1) - (int16_t)scrollY - 32);
+    if (baseY > 231u) {
+        return;
+    }
+    OAM_BUF[NES_ORB_OAM_START + 0u] = baseY;
+    OAM_BUF[NES_ORB_OAM_START + 1u] = NES_TILE_DOUBLE_JUMP_ORB_TL;
+    OAM_BUF[NES_ORB_OAM_START + 2u] = 0u;
+    OAM_BUF[NES_ORB_OAM_START + 3u] = baseX;
+    OAM_BUF[NES_ORB_OAM_START + 4u] = baseY;
+    OAM_BUF[NES_ORB_OAM_START + 5u] = NES_TILE_DOUBLE_JUMP_ORB_TR;
+    OAM_BUF[NES_ORB_OAM_START + 6u] = 0u;
+    OAM_BUF[NES_ORB_OAM_START + 7u] = (uint8_t)(baseX + 8u);
+    OAM_BUF[NES_ORB_OAM_START + 8u] = (uint8_t)(baseY + 8u);
+    OAM_BUF[NES_ORB_OAM_START + 9u] = NES_TILE_DOUBLE_JUMP_ORB_BL;
+    OAM_BUF[NES_ORB_OAM_START + 10u] = 0u;
+    OAM_BUF[NES_ORB_OAM_START + 11u] = baseX;
+    OAM_BUF[NES_ORB_OAM_START + 12u] = (uint8_t)(baseY + 8u);
+    OAM_BUF[NES_ORB_OAM_START + 13u] = NES_TILE_DOUBLE_JUMP_ORB_BR;
+    OAM_BUF[NES_ORB_OAM_START + 14u] = 0u;
+    OAM_BUF[NES_ORB_OAM_START + 15u] = (uint8_t)(baseX + 8u);
+}
+
+__attribute__((noinline, section(".prg_rom_30")))
+static void nes_drawRuntimeAuxOam(void) {
+    nes_drawRuntimeKeyOam();
+    nes_drawRuntimeChestOam();
+    nes_drawRuntimeBalloonOam();
+}
+
 void port_updatePlayerSprite(const struct sPlayerData *playerObj) {
+    nes_findDrawnObjects();
+    set_prg_bank(30);
+    nes_drawRuntimeAuxOam();
+    set_prg_bank(4);
+    nes_drawRuntimeStrawberryOam();
+    set_prg_bank(5);
+    nes_drawRuntimeDoubleDashOrbOam();
+    nes_drawRuntimePlatMovOam();
+    set_prg_bank(7);
+    nes_drawFlagTextOam();
+    set_prg_bank(0);
     if (playerObj == NULL) {
         return;
     }
 
     const struct sOBJ_DATA *playerData = &playerObj->objData;
     uint8_t baseX = (uint8_t)(playerData->pos.x << 1);
-    uint8_t spriteY = (uint8_t)(playerData->pos.y << 1);
-    uint8_t baseY = (spriteY < 240) ? (spriteY - s_scrollY) : spriteY;
+    int16_t renderY = playerData->pos.y;
+    uint8_t scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
+    uint8_t oamY = (uint8_t)((int16_t)(renderY << 1) - (int16_t)scrollY + NES_PLAYER_SPRITE_Y_BIAS);
+    if (oamY > 231u) {
+        memset(OAM_BUF, 240, OAM_PLAYER_END);
+        return;
+    }
     const unsigned char *sd = get_object_sprite_data(playerData->oamTile);
     if (sd == NULL) {
         set_prg_bank(0);
@@ -863,15 +2341,14 @@ void port_updatePlayerSprite(const struct sPlayerData *playerObj) {
         return;
     }
     // Write player directly to OAM slots 0-3 (fixed, no rotation)
-    uint8_t props = (sd[0] & 0x03) & ~0x20;
-    bool flipH = (playerData->oamProps & 0x40) != 0;
-    if (flipH) props |= 0x40;
+    uint8_t props = playerData->oamProps & 0x43u;
+    bool flipH = (props & 0x40u) != 0u;
     uint8_t t0 = flipH ? sd[2] : sd[1], t1 = flipH ? sd[1] : sd[2];
     uint8_t t2 = flipH ? sd[4] : sd[3], t3 = flipH ? sd[3] : sd[4];
-    OAM_BUF[0]=baseY;   OAM_BUF[1]=t0; OAM_BUF[2]=props;  OAM_BUF[3]=baseX;
-    OAM_BUF[4]=baseY;   OAM_BUF[5]=t1; OAM_BUF[6]=props;  OAM_BUF[7]=baseX+8;
-    OAM_BUF[8]=baseY+8; OAM_BUF[9]=t2; OAM_BUF[10]=props; OAM_BUF[11]=baseX;
-    OAM_BUF[12]=baseY+8;OAM_BUF[13]=t3;OAM_BUF[14]=props; OAM_BUF[15]=baseX+8;
+    OAM_BUF[0]=oamY;    OAM_BUF[1]=t0; OAM_BUF[2]=props;  OAM_BUF[3]=baseX;
+    OAM_BUF[4]=oamY;    OAM_BUF[5]=t1; OAM_BUF[6]=props;  OAM_BUF[7]=baseX+8;
+    OAM_BUF[8]=oamY+8;  OAM_BUF[9]=t2; OAM_BUF[10]=props; OAM_BUF[11]=baseX;
+    OAM_BUF[12]=oamY+8; OAM_BUF[13]=t3;OAM_BUF[14]=props; OAM_BUF[15]=baseX+8;
     set_prg_bank(0);
 }
 
@@ -891,40 +2368,9 @@ void port_buildBreakableWall(uint8_t index) {
 
 __attribute__((section(".prg_rom_6")))
 void port_buildBalloon(uint8_t index) {
-    OBJ_DATA *balloon = &GLOBAL_OBJList[index];
-
-    // Check if balloon should be hidden (unused, popped, or hidden)
-    // BALLOON_STATE_IDLE = 0, BALLOON_STATE_POPPED = 1
-    if (balloon->eType == OBJ_UNUSED ||
-        balloon->data.balloon.state == 1 ||
-        balloon->data.balloon.hideFrameCount > 0) {
-        return;
+    if (index < GLOBAL_OBJ_LIST_SIZE) {
+        GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
     }
-
-    // Calculate balloon position with Y offset for bob animation
-    uint8_t baseX = (uint8_t)(balloon->pos.x << 1);
-    uint8_t spriteY = (uint8_t)(balloon->pos.y << 1);
-    int8_t yOffset = balloon->data.balloon.spriteYOffset << 1;
-    uint8_t balloonY = (spriteY < 240) ? ((uint8_t)((int16_t)spriteY - (int16_t)s_scrollY + (int16_t)yOffset)) : ((uint8_t)((int16_t)spriteY + (int16_t)yOffset));
-
-    // Render balloon sprite (top 16x16 sprite)
-    uint8_t tile_index = balloon->oamTile;  // BALLOON_SPRITE_1 = 22
-    const unsigned char *balloon_sprite_data = get_object_sprite_data(tile_index);
-    if (balloon_sprite_data == NULL) {
-        return;
-    }
-    render_16x16_sprite(balloon_sprite_data, baseX, balloonY, balloon->oamProps);
-
-    // Render string sprite (bottom 16x16 sprite, positioned below balloon)
-    uint8_t stringTile = balloon->data.balloon.stringTile;  // BALLOON_STRING_1, BALLOON_STRING_2, or BALLOON_STRING_3
-    const unsigned char *string_sprite_data = get_object_sprite_data(stringTile);
-    if (string_sprite_data == NULL) {
-        return;
-    }
-    // String sprite is positioned 14 pixels below the balloon (moved up 2 pixels)
-    uint8_t stringY = balloonY + 14;
-    // Use same palette as balloon
-    render_16x16_sprite(string_sprite_data, baseX, stringY, balloon->oamProps);
 }
 
 __attribute__((section(".prg_rom_6")))
@@ -936,470 +2382,199 @@ void port_buildMonument(uint8_t index) {
 
 __attribute__((section(".prg_rom_6")))
 void port_buildChest(uint8_t index) {
-    OBJ_DATA *chest = &GLOBAL_OBJList[index];
-    if (chest->eType == OBJ_UNUSED) {
-        return;
+    if (index < GLOBAL_OBJ_LIST_SIZE) {
+        GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
     }
-    // Hide chest when it's in the OPEN state (state == 2)
-    // CHEST_STATE_OPEN = 2
-    if (chest->data.chest.state == 2) {
-        return;
-    }
-    render_object_sprite(chest);
-    // render_object_sprite calls get_object_sprite_data which switches to bank 5
-    // We need to switch back to bank 6 since this function is in bank 6
-    set_prg_bank(6);
 }
 
 __attribute__((section(".prg_rom_6")))
 void port_buildBigChest(uint8_t index) {
-    // Big chest renders as background tiles, not sprites
-    // It is handled by the background tile update system (port_updateCollapseTileNametable)
-    (void)index;
+    if (index >= GLOBAL_OBJ_LIST_SIZE) {
+        return;
+    }
+    if (GLOBAL_OBJList[index].data.bigChest.state != 0u && !s_nesBigChestWrittenOpen) {
+        if (s_nesBreakableClearDirty != 0u) {
+            return;
+        }
+        s_nesSpringDirtyIndex = index;
+        s_nesBreakableClearDirty = NES_TILE_DIRTY_BIG_CHEST;
+    }
+    GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
 }
 
 __attribute__((section(".prg_rom_6")))
 void port_buildKey(uint8_t index) {
-    OBJ_DATA *key = &GLOBAL_OBJList[index];
-    if (key->eType == OBJ_UNUSED) {
-        return;
-    }
-    render_object_sprite(key);
-    // render_object_sprite calls get_object_sprite_data which switches to bank 5
-    // We need to switch back to bank 6 since this function is in bank 6
-    set_prg_bank(6);
-}
-
-// Render a 16x16 object sprite into rotating OAM slots
-__attribute__((section(".prg_rom_6")))
-static void render_16x16_sprite(const unsigned char *sprite_data, uint8_t baseX, uint8_t baseY, uint8_t oamProps) {
-    if (sprite_data == NULL) return;
-    uint8_t palette_idx = sprite_data[0];
-    uint8_t tl_tile = sprite_data[1], tr_tile = sprite_data[2];
-    uint8_t bl_tile = sprite_data[3], br_tile = sprite_data[4];
-    uint8_t baseProps = (palette_idx & 0x03) & ~0x20;
-    bool flip_horizontal = (oamProps & 0x40) != 0;
-    if (flip_horizontal) baseProps |= 0x40;
-
-    if (flip_horizontal) {
-        push_sprite(baseY,     tr_tile, baseProps, baseX);
-        push_sprite(baseY,     tl_tile, baseProps, baseX + 8);
-        push_sprite(baseY + 8, br_tile, baseProps, baseX);
-        push_sprite(baseY + 8, bl_tile, baseProps, baseX + 8);
-    } else {
-        push_sprite(baseY,     tl_tile, baseProps, baseX);
-        push_sprite(baseY,     tr_tile, baseProps, baseX + 8);
-        push_sprite(baseY + 8, bl_tile, baseProps, baseX);
-        push_sprite(baseY + 8, br_tile, baseProps, baseX + 8);
-    }
-}
-
-// Render a 16x8 sprite (2 sprites: left and right, top row only)
-__attribute__((section(".prg_rom_6")))
-static void render_16x8_sprite(const unsigned char *sprite_data, uint8_t baseX, uint8_t baseY, uint8_t oamProps) {
-    if (sprite_data == NULL) return;
-    uint8_t palette_idx = sprite_data[0];
-    uint8_t tl_tile = sprite_data[1], tr_tile = sprite_data[2];
-    uint8_t baseProps = (palette_idx & 0x03) & ~0x20;
-    bool flip_horizontal = (oamProps & 0x40) != 0;
-    if (flip_horizontal) baseProps |= 0x40;
-
-    if (flip_horizontal) {
-        push_sprite(baseY, tr_tile, baseProps, baseX);
-        push_sprite(baseY, tl_tile, baseProps, baseX + 8);
-    } else {
-        push_sprite(baseY, tl_tile, baseProps, baseX);
-        push_sprite(baseY, tr_tile, baseProps, baseX + 8);
+    if (index < GLOBAL_OBJ_LIST_SIZE) {
+        GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
     }
 }
 
 __attribute__((section(".prg_rom_6")))
 void port_buildSpring(uint8_t index) {
-    OBJ_DATA *spring = &GLOBAL_OBJList[index];
-    if (spring->eType == OBJ_UNUSED || spring->data.spring.isDisabled) {
-        return;
+    if (index < GLOBAL_OBJ_LIST_SIZE) {
+        if (s_nesBreakableClearDirty != 0u) {
+            return;
+        }
+        s_nesSpringDirtyIndex = index;
+        s_nesBreakableClearDirty = NES_TILE_DIRTY_SPRING;
+        GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
     }
-    render_object_sprite(spring);
 }
 
 // Queue a background tile object update (called from mainBankZero.c when state changes)
 // Handles collapse tiles, breakable walls, and other background tile objects
+__attribute__((section(".prg_rom_6")))
 void port_updateCollapseTileNametable(uint8_t index) {
-    if (index < 29) {
-        s_pendingBgTileMask |= (1UL << index);
+    if (index < GLOBAL_OBJ_LIST_SIZE && GLOBAL_OBJList[index].eType == OBJ_COLLAPSE_TILE) {
+        uint8_t desired = nes_collapse_desired_state(index);
+        if (desired != s_nesCollapseWrittenState[index]) {
+            NES_COLLAPSE_PENDING_SET(s_nesCollapsePending, index);
+            nes_schedule_pending_collapse_tile();
+        }
+        GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
+    } else if (index < GLOBAL_OBJ_LIST_SIZE && GLOBAL_OBJList[index].eType == OBJ_BIG_CHEST) {
+        if (GLOBAL_OBJList[index].data.bigChest.state != 0u && !s_nesBigChestWrittenOpen &&
+            s_nesBreakableClearDirty == 0u) {
+            s_nesSpringDirtyIndex = index;
+            s_nesBreakableClearDirty = NES_TILE_DIRTY_BIG_CHEST;
+        }
     }
 }
 
-static void prepare_bg_tiles_nametable(BgTileWrite *writes, uint8_t *write_count) {
-    *write_count = 0;
-    if (s_pendingBgTileMask == 0) return;
-
-    // Process 1 pending update per frame (find lowest set bit)
-    uint8_t index;
-    {
-        uint32_t mask = s_pendingBgTileMask;
-        for (index = 0; index < 29; index++) {
-            if (mask & (1UL << index)) break;
-        }
-        if (index >= 29) { s_pendingBgTileMask = 0; return; }
-    }
-    {
-        OBJ_DATA *bgTileObj = &GLOBAL_OBJList[index];
-        
-        uint8_t tileX = bgTileObj->pos.x / 8;
-        uint8_t tileY = (bgTileObj->pos.y + 1) / 8;
-        const unsigned char *tile_entry = NULL;
-        
-        // Handle collapse tiles
-        if (bgTileObj->eType == OBJ_COLLAPSE_TILE) {
-            if (bgTileObj->data.collapseTile.state != 2 && bgTileObj->oamTile >= COLLAPSE_TILE_SPRITE_1 && bgTileObj->oamTile <= COLLAPSE_TILE_SPRITE_3) {
-                // gid_to_tile_collapse is in bank 5, switch to it before accessing
-                set_prg_bank(5);
-                tile_entry = gid_to_tile_collapse[bgTileObj->oamTile - COLLAPSE_TILE_SPRITE_1];
-                // Switch back to bank 6
-                set_prg_bank(6);
-            }
-            // If state == 2 (HIDDEN), tile_entry remains NULL (will clear the tile)
-        }
-        // Handle breakable walls
-        else if (bgTileObj->eType == OBJ_BREAKABLE_WALL) {
-            // Breakable walls: if object still exists (not destroyed), show the wall tile
-            if (bgTileObj->oamTile == BREAKABLE_WALL_SPRITE_1) {
-                // gid_to_tile_breakable_wall is in bank 5, switch to it before accessing
-                set_prg_bank(5);
-                tile_entry = gid_to_tile_breakable_wall[0];
-                // Switch back to bank 6
-                set_prg_bank(6);
-            }
-            // If oamTile doesn't match, tile_entry remains NULL (will clear the tile)
-        }
-        // Handle monuments
-        else if (bgTileObj->eType == OBJ_MONUMENT) {
-            // Monuments: oamTile contains MONUMENT_SPRITE_1 (70)
-            // Monuments are 32x32 (4x4 tiles) composed of 4 sprites: 70, 71, 86, 87
-            // All monuments use the same tile data (index 0) which contains all 16 tiles
-            if (bgTileObj->oamTile == MONUMENT_SPRITE_1) {
-                // gid_to_tile_monument is in bank 5, switch to it before accessing
-                set_prg_bank(5);
-                tile_entry = gid_to_tile_monument[0];  // All monuments use index 0 (contains 16 tiles)
-                // Switch back to bank 6
-                set_prg_bank(6);
-            }
-        }
-        // Handle big chest
-        else if (bgTileObj->eType == OBJ_BIG_CHEST) {
-            // Big chest: oamTile contains BIG_CHEST_SPRITE_1 (96)
-            // Big chest is 32x32 (4x4 tiles) composed of sprites: 96, 97 (top), 112, 113 (bottom)
-            // All big chests use the same tile data (index 0) which contains all 16 tiles
-            if (bgTileObj->oamTile == BIG_CHEST_SPRITE_1) {
-                // gid_to_tile_big_chest is in bank 5, switch to it before accessing
-                set_prg_bank(5);
-                
-                // If chest is open (state != 0 means OPEN_ANIM or OPENED), clear top 8 tiles (rows 1 and 2)
-                // Keep bottom 8 tiles (rows 3 and 4, which are GIDs 112, 113) visible
-                // BIG_CHEST_STATE_IDLE = 0, BIG_CHEST_STATE_OPEN_ANIM = 1, BIG_CHEST_STATE_OPENED = 2
-                static unsigned char big_chest_open_tiles[18];  // Static buffer for modified tile data
-                if (bgTileObj->data.bigChest.state != 0) {  // 0 = BIG_CHEST_STATE_IDLE
-                    // Chest is open: clear top 8 tiles, keep bottom 8 tiles
-                    const unsigned char *full_tiles = gid_to_tile_big_chest[0];
-                    for (uint8_t i = 0; i < 8; i++) {
-                        big_chest_open_tiles[i] = 0;  // Clear top rows (indices 0-7)
-                    }
-                    for (uint8_t i = 8; i < 18; i++) {
-                        big_chest_open_tiles[i] = full_tiles[i];  // Keep bottom rows + palette + flip (indices 8-17)
-                    }
-                    tile_entry = big_chest_open_tiles;
-                } else {
-                    // Chest is closed: use full tile data
-                    tile_entry = gid_to_tile_big_chest[0];
-                }
-                // Switch back to bank 6
-                set_prg_bank(6);
-            }
-        }
-        // If object is OBJ_UNUSED, tile_entry remains NULL (will clear the tile)
-        // This handles the case where a breakable wall was queued before being destroyed
-        
-        BgTileWrite *write = &writes[(*write_count)++];
-        
-        // Check if this is a breakable wall (either active or destroyed)
-        // Destroyed breakable walls become OBJ_UNUSED but may still have BREAKABLE_WALL_SPRITE_1 in oamTile
-        bool is_breakable_wall = (bgTileObj->eType == OBJ_BREAKABLE_WALL) || 
-                                  (bgTileObj->eType == OBJ_UNUSED && bgTileObj->oamTile == BREAKABLE_WALL_SPRITE_1);
-        bool is_monument = (bgTileObj->eType == OBJ_MONUMENT);
-        bool is_big_chest = (bgTileObj->eType == OBJ_BIG_CHEST);
-        
-        if (is_breakable_wall || is_monument || is_big_chest) {
-            // 4x4 grid for breakable walls
-            uint8_t nes_tile_x = tileX * 2;
-            uint8_t nes_tile_y_row1 = tileY * 2;
-            uint8_t nes_tile_y_row2 = nes_tile_y_row1 + 1;
-            uint8_t nes_tile_y_row3 = nes_tile_y_row1 + 2;
-            uint8_t nes_tile_y_row4 = nes_tile_y_row1 + 3;
-            
-            uint16_t nametable_base_row1 = (nes_tile_y_row1 < 30) ? 0x2000 : 0x2800;
-            uint16_t nametable_base_row2 = (nes_tile_y_row2 < 30) ? 0x2000 : 0x2800;
-            uint16_t nametable_base_row3 = (nes_tile_y_row3 < 30) ? 0x2000 : 0x2800;
-            uint16_t nametable_base_row4 = (nes_tile_y_row4 < 30) ? 0x2000 : 0x2800;
-            
-            uint8_t nes_tile_y_adj_row1 = (nes_tile_y_row1 < 30) ? nes_tile_y_row1 : (nes_tile_y_row1 - 30);
-            uint8_t nes_tile_y_adj_row2 = (nes_tile_y_row2 < 30) ? nes_tile_y_row2 : (nes_tile_y_row2 - 30);
-            uint8_t nes_tile_y_adj_row3 = (nes_tile_y_row3 < 30) ? nes_tile_y_row3 : (nes_tile_y_row3 - 30);
-            uint8_t nes_tile_y_adj_row4 = (nes_tile_y_row4 < 30) ? nes_tile_y_row4 : (nes_tile_y_row4 - 30);
-            
-            write->addr_top = nametable_base_row1 + ((uint16_t)nes_tile_y_adj_row1 * 32) + nes_tile_x;
-            write->addr_bottom = nametable_base_row2 + ((uint16_t)nes_tile_y_adj_row2 * 32) + nes_tile_x;
-            write->addr_row2 = nametable_base_row3 + ((uint16_t)nes_tile_y_adj_row3 * 32) + nes_tile_x;
-            write->addr_row3 = nametable_base_row4 + ((uint16_t)nes_tile_y_adj_row4 * 32) + nes_tile_x;
-            write->is_4x4 = 1;
-        } else if (is_monument) {
-            // 4x4 grid for monuments (same as breakable walls)
-            uint8_t nes_tile_x = tileX * 2;
-            uint8_t nes_tile_y_row1 = tileY * 2;
-            uint8_t nes_tile_y_row2 = nes_tile_y_row1 + 1;
-            uint8_t nes_tile_y_row3 = nes_tile_y_row1 + 2;
-            uint8_t nes_tile_y_row4 = nes_tile_y_row1 + 3;
-            
-            uint16_t nametable_base_row1 = (nes_tile_y_row1 < 30) ? 0x2000 : 0x2800;
-            uint16_t nametable_base_row2 = (nes_tile_y_row2 < 30) ? 0x2000 : 0x2800;
-            uint16_t nametable_base_row3 = (nes_tile_y_row3 < 30) ? 0x2000 : 0x2800;
-            uint16_t nametable_base_row4 = (nes_tile_y_row4 < 30) ? 0x2000 : 0x2800;
-            
-            uint8_t nes_tile_y_adj_row1 = (nes_tile_y_row1 < 30) ? nes_tile_y_row1 : (nes_tile_y_row1 - 30);
-            uint8_t nes_tile_y_adj_row2 = (nes_tile_y_row2 < 30) ? nes_tile_y_row2 : (nes_tile_y_row2 - 30);
-            uint8_t nes_tile_y_adj_row3 = (nes_tile_y_row3 < 30) ? nes_tile_y_row3 : (nes_tile_y_row3 - 30);
-            uint8_t nes_tile_y_adj_row4 = (nes_tile_y_row4 < 30) ? nes_tile_y_row4 : (nes_tile_y_row4 - 30);
-            
-            write->addr_top = nametable_base_row1 + ((uint16_t)nes_tile_y_adj_row1 * 32) + nes_tile_x;
-            write->addr_bottom = nametable_base_row2 + ((uint16_t)nes_tile_y_adj_row2 * 32) + nes_tile_x;
-            write->addr_row2 = nametable_base_row3 + ((uint16_t)nes_tile_y_adj_row3 * 32) + nes_tile_x;
-            write->addr_row3 = nametable_base_row4 + ((uint16_t)nes_tile_y_adj_row4 * 32) + nes_tile_x;
-            write->is_4x4 = 1;
-        } else {
-            // 2x2 grid for collapse tiles
-            uint8_t nes_tile_x = tileX * 2;
-            uint8_t nes_tile_y_top = tileY * 2;
-            uint8_t nes_tile_y_bottom = nes_tile_y_top + 1;
-            uint16_t nametable_base_top = (nes_tile_y_top < 30) ? 0x2000 : 0x2800;
-            uint16_t nametable_base_bottom = (nes_tile_y_bottom < 30) ? 0x2000 : 0x2800;
-            uint8_t nes_tile_y_adj_top = (nes_tile_y_top < 30) ? nes_tile_y_top : (nes_tile_y_top - 30);
-            uint8_t nes_tile_y_adj_bottom = (nes_tile_y_bottom < 30) ? nes_tile_y_bottom : (nes_tile_y_bottom - 30);
-            write->addr_top = nametable_base_top + ((uint16_t)nes_tile_y_adj_top * 32) + nes_tile_x;
-            write->addr_bottom = nametable_base_bottom + ((uint16_t)nes_tile_y_adj_bottom * 32) + nes_tile_x;
-            write->addr_row2 = 0;
-            write->addr_row3 = 0;
-            write->is_4x4 = 0;
-        }
-        
-        write->tile_data = tile_entry;
-    }
-    // Clear the processed bit
-    s_pendingBgTileMask &= ~(1UL << index);
-}
-
-static void execute_bg_tiles_nametable_writes(const BgTileWrite *writes, uint8_t write_count) {
-    // Check if any writes need bank 5 data
-    bool needs_bank5 = false;
-    for (uint8_t i = 0; i < write_count; i++) {
-        if (writes[i].tile_data != NULL) {
-            needs_bank5 = true;
-            break;
-        }
-    }
-    
-    // Switch to bank 5 if needed (tile_data pointers point to data in bank 5)
-    if (needs_bank5) {
-        set_prg_bank(5);
-    }
-    
-    for (uint8_t i = 0; i < write_count; i++) {
-        const BgTileWrite *write = &writes[i];
-        if (write->tile_data != NULL) {
-            if (write->is_4x4) {
-                // 4x4 grid for breakable walls and monuments (16 tiles in row-major order)
-                vram_adr(write->addr_top);
-                vram_put(write->tile_data[0]);
-                vram_put(write->tile_data[1]);
-                vram_put(write->tile_data[2]);
-                vram_put(write->tile_data[3]);
-                vram_adr(write->addr_bottom);
-                vram_put(write->tile_data[4]);
-                vram_put(write->tile_data[5]);
-                vram_put(write->tile_data[6]);
-                vram_put(write->tile_data[7]);
-                vram_adr(write->addr_row2);
-                vram_put(write->tile_data[8]);
-                vram_put(write->tile_data[9]);
-                vram_put(write->tile_data[10]);
-                vram_put(write->tile_data[11]);
-                vram_adr(write->addr_row3);
-                vram_put(write->tile_data[12]);
-                vram_put(write->tile_data[13]);
-                vram_put(write->tile_data[14]);
-                vram_put(write->tile_data[15]);
-            } else {
-                // 2x2 grid for collapse tiles
-                vram_adr(write->addr_top);
-                vram_put(write->tile_data[0]);
-                vram_put(write->tile_data[1]);
-                vram_adr(write->addr_bottom);
-                vram_put(write->tile_data[2]);
-                vram_put(write->tile_data[3]);
-            }
-        } else {
-            if (write->is_4x4) {
-                // Clear 4x4 grid
-                vram_adr(write->addr_top);
-                vram_put(0);
-                vram_put(0);
-                vram_put(0);
-                vram_put(0);
-                vram_adr(write->addr_bottom);
-                vram_put(0);
-                vram_put(0);
-                vram_put(0);
-                vram_put(0);
-                vram_adr(write->addr_row2);
-                vram_put(0);
-                vram_put(0);
-                vram_put(0);
-                vram_put(0);
-                vram_adr(write->addr_row3);
-                vram_put(0);
-                vram_put(0);
-                vram_put(0);
-                vram_put(0);
-            } else {
-                // Clear 2x2 grid
-                vram_adr(write->addr_top);
-                vram_put(0);
-                vram_put(0);
-                vram_adr(write->addr_bottom);
-                vram_put(0);
-                vram_put(0);
-            }
-        }
-    }
-    
-    // Switch back to bank 6 (execute_bg_tiles_nametable_writes is called from bank 6 context)
-    if (needs_bank5) {
-        set_prg_bank(6);
-    }
-    if (write_count > 0) {
-        (void)PPU_STATUS;
-        PPU_ADDR = 0;
-        PPU_ADDR = 0;
+__attribute__((section(".prg_rom_6")))
+void port_initCollapseTileNametable(uint8_t index) {
+    if (index < GLOBAL_OBJ_LIST_SIZE) {
+        GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
     }
 }
 
+
+__attribute__((section(".prg_rom_6")))
 void port_buildCollapseTile(uint8_t index) {
-    (void)index;
+    if (index < GLOBAL_OBJ_LIST_SIZE) {
+        if (GLOBAL_OBJList[index].eType == OBJ_COLLAPSE_TILE) {
+            uint8_t desired = nes_collapse_desired_state(index);
+            if (desired != s_nesCollapseWrittenState[index]) {
+                NES_COLLAPSE_PENDING_SET(s_nesCollapsePending, index);
+            }
+            nes_schedule_pending_collapse_tile();
+        }
+        GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
+    }
 }
 
 __attribute__((section(".prg_rom_6")))
 void port_buildStrawberry(uint8_t index) {
-    OBJ_DATA *strawberry = &GLOBAL_OBJList[index];
-    if (strawberry->eType == OBJ_UNUSED ||
-        (strawberry->data.strawberry.isCollected && strawberry->data.strawberry.frameCount > 60)) {
-        return;
-    }
-    render_object_sprite(strawberry);
+    GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
 }
 
 __attribute__((section(".prg_rom_6")))
 void port_buildPlatMov(uint8_t index) {
-    OBJ_DATA *platMov = &GLOBAL_OBJList[index];
-    if (platMov->eType == OBJ_UNUSED) {
+    if (index < GLOBAL_OBJ_LIST_SIZE) {
+        GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
+    }
+}
+
+__attribute__((noinline, section(".prg_rom_6")))
+void port_initFlyingBerryObject(uint8_t index) {
+    g_nesFlyingBerryCallIndex = index;
+    banked_call(7, nes_initFlyingBerryObjectBanked);
+}
+
+__attribute__((noinline, section(".prg_rom_6")))
+void port_updateFlyingBerryObject(uint8_t index) {
+    g_nesFlyingBerryCallIndex = index;
+    banked_call(7, nes_updateFlyingBerryObjectBanked);
+}
+
+__attribute__((noinline, section(".prg_rom_6")))
+void port_initFlagObject(uint8_t index) {
+    g_nesFlagIndex = index;
+    banked_call(7, nes_initFlagObjectBanked);
+}
+
+__attribute__((noinline))
+void port_initMonumentObject(uint8_t index) {
+    OBJ_DATA *obj;
+    if (index >= GLOBAL_OBJ_LIST_SIZE) {
         return;
     }
+    obj = &GLOBAL_OBJList[index];
+    obj->extraSpriteBase = PORT_EXTRA_SLOT_UNUSED;
+    obj->extraSpriteCount = 0u;
+    obj->oamTile = MONUMENT_SPRITE_1;
+    obj->oamProps = 0x36u;
+    obj->flags &= (uint8_t)~OBJ_FLAG_DIRTY;
+    port_updateCollapseTileNametable(index);
+}
 
-    uint8_t baseX = (uint8_t)(platMov->pos.x << 1);
-    uint8_t spriteY = (uint8_t)(platMov->pos.y << 1);
-    uint8_t baseY = (spriteY < 240) ? (spriteY - s_scrollY) : spriteY;
-    uint8_t oamProps = platMov->oamProps;
+__attribute__((noinline))
+void port_updateMonumentObject(uint8_t index) {
+    g_nesMonumentCallIndex = index;
+    banked_call(0, nes_monumentUpdateBanked);
+}
 
-    // Render left side (PLATMOV_SPRITE_1 = 11)
-    const unsigned char *left_sprite_data = get_object_sprite_data(PLATMOV_SPRITE_1);
-    if (left_sprite_data == NULL) {
-        set_prg_bank(6);
-        return;
+PORT_NOINLINE
+void port_updatePlatMovPosition(uint8_t index, OBJ_DATA *obj, int8_t *platDelta) {
+    int16_t baseX;
+    int16_t offset;
+    int16_t period;
+    int16_t wrappedX;
+    int16_t delta;
+    (void)index;
+
+    baseX = obj->data.platMov.acc;
+    if (GLOBAL_ActiveLevel.currentRoomID != 7u) {
+        period = 128;
+        offset = (uint8_t)((s_nesPlatMovFrame >> 1) & 0x7Fu);
+        s_nesPlatMovFrame++;
+        wrappedX = obj->data.platMov.isMovingLeft ? (baseX - offset) : (baseX + offset);
+        if (obj->data.platMov.isMovingLeft) {
+            if (wrappedX <= (int16_t)(baseX - period)) {
+                wrappedX += period;
+            }
+        } else if (wrappedX >= (int16_t)(baseX + period)) {
+            wrappedX -= period;
+        }
+    } else {
+        // The authored art loops every 144px: 128px of room plus one platform width.
+        period = 144;
+        offset = (int16_t)(s_nesRendererVisibleAnimFrame << 1);
+        wrappedX = obj->data.platMov.isMovingLeft ? (baseX - offset) : (baseX - 8 + offset);
+        if (wrappedX < -16) {
+            wrappedX += period;
+        } else if (wrappedX >= 128) {
+            wrappedX -= period;
+        }
+        // The top row is drawn 4px above its map tile.
+        if (obj->pos.y == 40) {
+            obj->pos.y = 36;
+        }
     }
-    render_16x8_sprite(left_sprite_data, baseX, baseY, oamProps);
 
-    // Render right side (PLATMOV_SPRITE_2 = 12) at baseX + 16
-    const unsigned char *right_sprite_data = get_object_sprite_data(PLATMOV_SPRITE_2);
-    if (right_sprite_data == NULL) {
-        set_prg_bank(6);
-        return;
+    delta = wrappedX - obj->pos.x;
+    if (delta > (period >> 1)) {
+        delta -= period;
+    } else if (delta < -(period >> 1)) {
+        delta += period;
     }
-    render_16x8_sprite(right_sprite_data, baseX + 16, baseY, oamProps);
 
-    // get_object_sprite_data switches to bank 5, switch back to bank 6
-    set_prg_bank(6);
+    obj->pos.x = wrappedX;
+    *platDelta = (int8_t)delta;
 }
 
 __attribute__((section(".prg_rom_6")))
 void port_buildFlyingBerry(uint8_t index) {
-    OBJ_DATA *berry = &GLOBAL_OBJList[index];
-    bool isHidden = (berry->eType == OBJ_UNUSED ||
-                     (berry->data.strawberry.isCollected && berry->data.strawberry.frameCount > 60));
-
-    if (isHidden) {
-        return;
+    if (index < GLOBAL_OBJ_LIST_SIZE) {
+        GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
     }
-
-    // Render main berry sprite
-    render_object_sprite(berry);
-
-    // Calculate wing position and animation
-    uint8_t baseX = (uint8_t)(berry->pos.x << 1);
-    uint8_t spriteY = (uint8_t)(berry->pos.y << 1);
-    uint8_t baseY = (spriteY < 240) ? (spriteY - s_scrollY) : spriteY;
-
-    // Determine wing tile based on vertical movement (comparing current Y to startY)
-    int16_t deltaY = (int16_t)berry->pos.y - (int16_t)berry->data.strawberry.startY;
-    uint8_t wingTile;
-    if (deltaY < 0) {
-        wingTile = FLYING_BERRY_WING_UP;  // Moving up
-    } else if (deltaY > 0) {
-        wingTile = FLYING_BERRY_WING_DOWN;  // Moving down
-    } else {
-        wingTile = FLYING_BERRY_WING_MID;  // At rest
-    }
-
-    // Get wing sprite data
-    const unsigned char *wing_sprite_data = get_object_sprite_data(wingTile);
-    if (wing_sprite_data == NULL) {
-        set_prg_bank(6);
-        return;
-    }
-
-    // Render left wing (at baseX - 14, baseY - 2)
-    // Left wing uses flipped properties (0x74 = priority 3, palette 2, flip horizontal)
-    uint8_t leftWingX = (baseX >= 14) ? (baseX - 14) : 0;
-    uint8_t leftWingY = (baseY >= 2) ? (baseY - 2) : 0;
-    render_16x16_sprite(wing_sprite_data, leftWingX, leftWingY, 0x74);
-
-    // Render right wing (at baseX + 14, baseY - 2)
-    // Right wing uses normal properties (0x34 = priority 3, palette 2)
-    uint8_t rightWingX = baseX + 14;
-    uint8_t rightWingY = (baseY >= 2) ? (baseY - 2) : 0;
-    render_16x16_sprite(wing_sprite_data, rightWingX, rightWingY, 0x34);
-
-    // get_object_sprite_data switches to bank 5, switch back to bank 6
-    set_prg_bank(6);
 }
 
 __attribute__((section(".prg_rom_6")))
 void port_buildDoubleDashOrb(uint8_t index) {
-    OBJ_DATA *orb = &GLOBAL_OBJList[index];
-    if (orb->eType == OBJ_UNUSED) {
-        return;
+    if (index < GLOBAL_OBJ_LIST_SIZE) {
+        GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
     }
-    render_object_sprite(orb);
-    // render_object_sprite calls get_object_sprite_data which switches to bank 5
-    // We need to switch back to bank 6 since this function is in bank 6
-    set_prg_bank(6);
 }
 
 __attribute__((section(".prg_rom_6")))
@@ -1424,10 +2599,15 @@ void port_buildSpriteIfDirty(uint8_t index, enum eOBJType eType)
     // These don't push OAM sprites, so rebuilding every frame just
     // wastes CPU cycles that are needed for vblank nametable updates.
     if (eType == OBJ_COLLAPSE_TILE || eType == OBJ_BREAKABLE_WALL ||
-        eType == OBJ_MONUMENT || eType == OBJ_BIG_CHEST ||
+        eType == OBJ_SPRING ||
+        eType == OBJ_MONUMENT ||
         eType == OBJ_DECO_TREE || eType == OBJ_DECO_FLOWER ||
-        eType == OBJ_SMOKE) {
+        eType == OBJ_SMOKE || eType == OBJ_STRAWBERRY) {
         if ((obj->flags & OBJ_FLAG_DIRTY) == 0U) {
+            return;
+        }
+        if (eType == OBJ_SPRING) {
+            port_buildSpring(index);
             return;
         }
         obj->flags &= (uint8_t)~OBJ_FLAG_DIRTY;
@@ -1436,10 +2616,6 @@ void port_buildSpriteIfDirty(uint8_t index, enum eOBJType eType)
             port_buildCollapseTile(index);
         } else if (eType == OBJ_BREAKABLE_WALL) {
             port_buildBreakableWall(index);
-        } else if (eType == OBJ_MONUMENT) {
-            port_buildMonument(index);
-        } else if (eType == OBJ_BIG_CHEST) {
-            port_buildBigChest(index);
         }
         // SMOKE, DECO_TREE, DECO_FLOWER have empty build functions
         return;
@@ -1454,10 +2630,8 @@ void port_buildSpriteIfDirty(uint8_t index, enum eOBJType eType)
         port_buildDoubleDashOrb(index);
     } else if (eType == OBJ_KEY) {
         port_buildKey(index);
-    } else if (eType == OBJ_PLATMOV_R || eType == OBJ_PLATMOV_L) {
+    } else if (PORT_IS_PLATMOV(eType)) {
         port_buildPlatMov(index);
-    } else if (eType == OBJ_SPRING) {
-        port_buildSpring(index);
     } else if (eType == OBJ_CHEST) {
         port_buildChest(index);
     } else if (eType == OBJ_BALLOON) {
@@ -1478,55 +2652,373 @@ void port_resetSprites(void) {
     s_inputState = 0;
 }
 
-__attribute__((section(".prg_rom_6")))
+PORT_FUNC_MONUMENT
 void port_drawText(const unsigned char *text, uint8_t x, uint8_t y) {
+    uint8_t len = 0u;
+    while (text[len] != '\0' && len < NES_TEXT_WRAPPER_MAX_CHARS) {
+        len++;
+    }
+    port_drawTextPico8N(text, len, x, y);
+}
+
+PORT_FUNC_MONUMENT
+void port_drawTextN(const unsigned char *text, uint8_t length, uint8_t x, uint8_t y) {
+    port_drawTextPico8N(text, length, x, y);
+}
+
+PORT_FUNC_MONUMENT
+void port_drawTextPico8N(const unsigned char *text, uint8_t length, uint8_t x, uint8_t y) {
+    char prevBank = set_prg_bank(0);
+    nes_text_draw_pico8_n_banked(text, length, x, y);
+    set_bank_state(prevBank);
+}
+
+PORT_FUNC_MONUMENT
+bool port_reservePico8RunN(uint8_t x, uint8_t y, uint8_t length, uint8_t advancePx) {
+    bool ok;
+    char prevBank = set_prg_bank(0);
+    ok = nes_text_reserve_banked(x, y, length, advancePx);
+    set_bank_state(prevBank);
+    return ok;
+}
+
+PORT_FUNC_MONUMENT
+bool port_clearReservedPico8RunN(uint8_t x, uint8_t y, uint8_t length, uint8_t advancePx) {
+    bool ok;
+    char prevBank = set_prg_bank(0);
+    ok = nes_text_clear_banked(x, y, length, advancePx);
+    set_bank_state(prevBank);
+    return ok;
+}
+
+void port_drawTextWhiteOnBlack(const unsigned char *text, uint8_t x, uint8_t y) {
     (void)text;
     (void)x;
     (void)y;
 }
 
-static char (*volatile pad_poll_fn)(char) = pad_poll;
-static void update_player_hair_color(void);
-static void prepare_bg_tiles_nametable(BgTileWrite *writes, uint8_t *write_count);
-static void execute_bg_tiles_nametable_writes(const BgTileWrite *writes, uint8_t write_count);
+void port_drawTextBoxBlack(uint8_t x, uint8_t y, uint8_t w, uint8_t h) {
+    (void)x;
+    (void)y;
+    (void)w;
+    (void)h;
+}
+
+void port_roomTitleDemoteSprites(void) {
+}
+
+void port_drainFlagOverlayPreRender(void) {
+}
+
+void port_drainBg1TextDma(void) {
+}
+
+PORT_FUNC_NES6
+void port_buildFlag(uint8_t index) {
+    GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
+}
+
+#define NES_FLAG_TEXT_Y0 16u
+#define NES_FLAG_TEXT_Y1 32u
+#define NES_FLAG_TEXT_Y2 48u
+#define NES_FLAG_SCORE_ICON_X 108u
+#define NES_FLAG_SCORE_ICON_Y 11u
+#define NES_FLAG_SCORE_TEXT_X 128u
+#define NES_FLAG_TEXT_ADVANCE 8u
+#define NES_FLAG_TEXT_OAM_START OAM_PLAYER_END
+#define NES_FLAG_TEXT_OAM_END 232u
+#define NES_FLAG_SPRITE_OAM_START 232u
+#define NES_FLAG_TEXT_SPRITE_TILE_BASE 192u
+#define NES_FLAG_TEXT_PROPS 2u
+#define NES_FLAG_SPRITE_PROPS 0u
+#define NES_FLAG_FRAME_1_BASE 232u
+#define NES_FLAG_FRAME_2_BASE 236u
+#define NES_FLAG_FRAME_3_BASE 240u
+
+__attribute__((noinline, section(".prg_rom_7")))
+static uint8_t nes_flag_text_tile(unsigned char ch, uint8_t row) {
+    uint8_t glyph = 0u;
+    switch (ch) {
+    case '-': glyph = 1u; break;
+    case ':': glyph = 2u; break;
+    case '0': glyph = 3u; break;
+    case '1': glyph = 4u; break;
+    case '2': glyph = 5u; break;
+    case '3': glyph = 6u; break;
+    case '4': glyph = 7u; break;
+    case '5': glyph = 8u; break;
+    case '6': glyph = 9u; break;
+    case '7': glyph = 10u; break;
+    case '8': glyph = 11u; break;
+    case '9': glyph = 12u; break;
+    case 'a': glyph = 13u; break;
+    case 'd': glyph = 14u; break;
+    case 'e': glyph = 15u; break;
+    case 'h': glyph = 16u; break;
+    case 's': glyph = 17u; break;
+    case 't': glyph = 18u; break;
+    case 'x': glyph = 19u; break;
+    default: glyph = 0u; break;
+    }
+    return (uint8_t)(NES_FLAG_TEXT_SPRITE_TILE_BASE + (glyph << 1u) + row);
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+static void nes_flag_text_write_line_oam(uint8_t *oam, const unsigned char *text, uint8_t length, uint8_t x, uint8_t y) {
+    for (uint8_t i = 0u; i < length; i++) {
+        uint8_t charX = (uint8_t)(x + (i * NES_FLAG_TEXT_ADVANCE));
+        if ((uint8_t)(*oam + 8u) > NES_FLAG_TEXT_OAM_END) {
+            break;
+        }
+        OAM_BUF[*oam + 0u] = y;
+        OAM_BUF[*oam + 1u] = nes_flag_text_tile(text[i], 0u);
+        OAM_BUF[*oam + 2u] = NES_FLAG_TEXT_PROPS;
+        OAM_BUF[*oam + 3u] = charX;
+        *oam = (uint8_t)(*oam + 4u);
+        OAM_BUF[*oam + 0u] = (uint8_t)(y + 8u);
+        OAM_BUF[*oam + 1u] = nes_flag_text_tile(text[i], 1u);
+        OAM_BUF[*oam + 2u] = NES_FLAG_TEXT_PROPS;
+        OAM_BUF[*oam + 3u] = charX;
+        *oam = (uint8_t)(*oam + 4u);
+    }
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+static void nes_flag_write_score_icon_oam(uint8_t *oam) {
+    if ((uint8_t)(*oam + 16u) > NES_FLAG_TEXT_OAM_END) {
+        return;
+    }
+    OAM_BUF[*oam + 0u] = NES_FLAG_SCORE_ICON_Y;
+    OAM_BUF[*oam + 1u] = NES_STRAWBERRY_TILE_TL;
+    OAM_BUF[*oam + 2u] = NES_STRAWBERRY_OAM_ATTR;
+    OAM_BUF[*oam + 3u] = NES_FLAG_SCORE_ICON_X;
+    OAM_BUF[*oam + 4u] = NES_FLAG_SCORE_ICON_Y;
+    OAM_BUF[*oam + 5u] = NES_STRAWBERRY_TILE_TR;
+    OAM_BUF[*oam + 6u] = NES_STRAWBERRY_OAM_ATTR;
+    OAM_BUF[*oam + 7u] = (uint8_t)(NES_FLAG_SCORE_ICON_X + 8u);
+    OAM_BUF[*oam + 8u] = (uint8_t)(NES_FLAG_SCORE_ICON_Y + 8u);
+    OAM_BUF[*oam + 9u] = NES_STRAWBERRY_TILE_BL;
+    OAM_BUF[*oam + 10u] = NES_STRAWBERRY_OAM_ATTR;
+    OAM_BUF[*oam + 11u] = NES_FLAG_SCORE_ICON_X;
+    OAM_BUF[*oam + 12u] = (uint8_t)(NES_FLAG_SCORE_ICON_Y + 8u);
+    OAM_BUF[*oam + 13u] = NES_STRAWBERRY_TILE_BR;
+    OAM_BUF[*oam + 14u] = NES_STRAWBERRY_OAM_ATTR;
+    OAM_BUF[*oam + 15u] = (uint8_t)(NES_FLAG_SCORE_ICON_X + 8u);
+    *oam = (uint8_t)(*oam + 16u);
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+static uint8_t nes_flag_append_decimal(unsigned char *line, uint8_t pos, uint16_t value) {
+    uint16_t divisor = 10000u;
+    uint8_t started = 0u;
+    while (divisor != 0u && pos < 16u) {
+        uint8_t digit = 0u;
+        while (value >= divisor) {
+            value = (uint16_t)(value - divisor);
+            digit++;
+        }
+        if (digit != 0u || started != 0u || divisor == 1u) {
+            line[pos++] = (unsigned char)('0' + digit);
+            started = 1u;
+        }
+        divisor = (uint16_t)(divisor / 10u);
+    }
+    line[pos] = '\0';
+    return pos;
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+static uint8_t nes_flag_append_two_digits(unsigned char *line, uint8_t pos, uint16_t value) {
+    uint8_t tens = 0u;
+    while (value >= 100u) {
+        value = (uint16_t)(value - 100u);
+    }
+    while (value >= 10u) {
+        value = (uint16_t)(value - 10u);
+        tens++;
+    }
+    line[pos++] = (unsigned char)('0' + tens);
+    line[pos++] = (unsigned char)('0' + (uint8_t)value);
+    line[pos] = '\0';
+    return pos;
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+static void nes_formatFlagOverlayIfDirty(void) {
+    uint16_t totalMinutes;
+    uint16_t hours;
+    uint16_t minutes;
+    uint8_t pos;
+    if (!GLOBAL_FlagOverlayDirty) {
+        return;
+    }
+
+    GLOBAL_FlagOverlayLine0[0] = 'x';
+    GLOBAL_FlagOverlayLine0Len = nes_flag_append_decimal(GLOBAL_FlagOverlayLine0, 1u, GLOBAL_FruitCount);
+
+    totalMinutes = GLOBAL_TimerMinutes;
+    hours = 0u;
+    while (totalMinutes >= 60u) {
+        totalMinutes = (uint16_t)(totalMinutes - 60u);
+        hours++;
+    }
+    minutes = totalMinutes;
+    pos = nes_flag_append_two_digits(GLOBAL_FlagOverlayLine1, 0u, hours);
+    GLOBAL_FlagOverlayLine1[pos++] = ':';
+    pos = nes_flag_append_two_digits(GLOBAL_FlagOverlayLine1, pos, minutes);
+    GLOBAL_FlagOverlayLine1[pos++] = ':';
+    GLOBAL_FlagOverlayLine1Len = nes_flag_append_two_digits(GLOBAL_FlagOverlayLine1, pos, GLOBAL_TimerSeconds);
+
+    GLOBAL_FlagOverlayLine2[0] = 'd';
+    GLOBAL_FlagOverlayLine2[1] = 'e';
+    GLOBAL_FlagOverlayLine2[2] = 'a';
+    GLOBAL_FlagOverlayLine2[3] = 't';
+    GLOBAL_FlagOverlayLine2[4] = 'h';
+    GLOBAL_FlagOverlayLine2[5] = 's';
+    GLOBAL_FlagOverlayLine2[6] = ':';
+    GLOBAL_FlagOverlayLine2Len = nes_flag_append_decimal(GLOBAL_FlagOverlayLine2, 7u, GLOBAL_DeathCount);
+    GLOBAL_FlagOverlayDirty = false;
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+static uint8_t nes_flag_text_center_x(uint8_t length) {
+    uint8_t width = (uint8_t)(length * NES_FLAG_TEXT_ADVANCE);
+    return (uint8_t)((256u - width) >> 1u);
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+static uint8_t nes_flag_sprite_base(uint8_t tile) {
+    if (tile == PORT_FLAG_SPRITE_2) {
+        return NES_FLAG_FRAME_2_BASE;
+    }
+    if (tile == PORT_FLAG_SPRITE_3) {
+        return NES_FLAG_FRAME_3_BASE;
+    }
+    return NES_FLAG_FRAME_1_BASE;
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+static void nes_drawFlagObjectOam(void) {
+    if (s_nesDrawFlag != NULL) {
+        OBJ_DATA *obj = s_nesDrawFlag;
+        {
+            uint8_t scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
+            uint8_t baseX = (uint8_t)(obj->pos.x << 1);
+            uint8_t baseY = (uint8_t)((int16_t)(obj->pos.y << 1) - (int16_t)scrollY - 33);
+            uint8_t tile = nes_flag_sprite_base(obj->oamTile);
+            if (baseY <= 231u) {
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 0u] = baseY;
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 1u] = tile;
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 2u] = NES_FLAG_SPRITE_PROPS;
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 3u] = baseX;
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 4u] = baseY;
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 5u] = (uint8_t)(tile + 1u);
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 6u] = NES_FLAG_SPRITE_PROPS;
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 7u] = (uint8_t)(baseX + 8u);
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 8u] = (uint8_t)(baseY + 8u);
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 9u] = (uint8_t)(tile + 2u);
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 10u] = NES_FLAG_SPRITE_PROPS;
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 11u] = baseX;
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 12u] = (uint8_t)(baseY + 8u);
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 13u] = (uint8_t)(tile + 3u);
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 14u] = NES_FLAG_SPRITE_PROPS;
+                OAM_BUF[NES_FLAG_SPRITE_OAM_START + 15u] = (uint8_t)(baseX + 8u);
+            }
+        }
+    }
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+static void nes_drawFlagTextOam(void) {
+    uint8_t oam = NES_FLAG_TEXT_OAM_START;
+    nes_drawFlagObjectOam();
+    nes_formatFlagOverlayIfDirty();
+    if (!GLOBAL_FlagOverlayShow || GLOBAL_ActiveLevel.currentRoomID != 31u) {
+        return;
+    }
+    nes_flag_write_score_icon_oam(&oam);
+    nes_flag_text_write_line_oam(&oam, GLOBAL_FlagOverlayLine0, GLOBAL_FlagOverlayLine0Len,
+                                 NES_FLAG_SCORE_TEXT_X, NES_FLAG_TEXT_Y0);
+    nes_flag_text_write_line_oam(&oam, GLOBAL_FlagOverlayLine1, GLOBAL_FlagOverlayLine1Len,
+                                 nes_flag_text_center_x(GLOBAL_FlagOverlayLine1Len), NES_FLAG_TEXT_Y1);
+    nes_flag_text_write_line_oam(&oam, GLOBAL_FlagOverlayLine2, GLOBAL_FlagOverlayLine2Len,
+                                 nes_flag_text_center_x(GLOBAL_FlagOverlayLine2Len), NES_FLAG_TEXT_Y2);
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+void nes_initFlagObjectBanked(void) {
+    if (g_nesFlagIndex < GLOBAL_OBJ_LIST_SIZE) {
+        flagInit(g_nesFlagIndex);
+    }
+}
+
+__attribute__((noinline, section(".prg_rom_7")))
+static void nes_flag_text_update_banked(void) {
+    if (GLOBAL_ActiveLevel.currentRoomID == 31u && GLOBAL_FlagOverlayShow) {
+        if (s_nesFlagPanelRowsWritten < NES_FLAG_PANEL_H_TILES) {
+            s_nesFlagPanelPending = 1u;
+        }
+        s_nesRendererScrollTarget = s_nesRendererScrollCurrent;
+    }
+}
+
+PORT_FUNC_FLAG
+void port_renderTextOverlays(void) {
+    if (g_nesFlagIndex < GLOBAL_OBJ_LIST_SIZE &&
+        GLOBAL_OBJList[g_nesFlagIndex].eType == OBJ_FLAG) {
+        flagUpdate(g_nesFlagIndex);
+        GLOBAL_OBJList[g_nesFlagIndex].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
+    }
+    nes_flag_text_update_banked();
+} 
+
+#undef NES_FLAG_TEXT_X0
+#undef NES_FLAG_TEXT_X1
+#undef NES_FLAG_TEXT_X2
+#undef NES_FLAG_TEXT_Y0
+#undef NES_FLAG_TEXT_Y1
+#undef NES_FLAG_TEXT_Y2
+#undef NES_FLAG_SCORE_ICON_X
+#undef NES_FLAG_SCORE_ICON_Y
+#undef NES_FLAG_SCORE_TEXT_X
+#undef NES_FLAG_TEXT_ADVANCE
+#undef NES_FLAG_TEXT_OAM_START
+#undef NES_FLAG_TEXT_OAM_END
+#undef NES_FLAG_SPRITE_OAM_START
+#undef NES_FLAG_TEXT_SPRITE_TILE_BASE
+#undef NES_FLAG_TEXT_PROPS
+#undef NES_FLAG_SPRITE_PROPS
+#undef NES_FLAG_FRAME_1_BASE
+#undef NES_FLAG_FRAME_2_BASE
+#undef NES_FLAG_FRAME_3_BASE
+
+static void update_player_hair_color(void) {
+    uint8_t hair_color_index = 16u + 3u * 4u + 1u;
+    uint8_t dashes_left = GLOBAL_PlayerData.dashesLeft;
+    uint8_t hair_color = (dashes_left == 0u) ? 0x12u : ((dashes_left == 1u) ? 0x15u : 0x1Au);
+    if (palette_ram[hair_color_index] != hair_color) {
+        palette_ram[hair_color_index] = hair_color;
+        nes_write_palette_color_direct(hair_color_index, hair_color);
+    }
+}
 
 __attribute__((noinline)) void port_vblank(void) {
-    int16_t playerY = (int16_t)(GLOBAL_PlayerData.objData.pos.y << 1);
-    int16_t scrollCalc = playerY - 16 - (int16_t)GLOBAL_ActiveLevel.scrollPointY;
-    s_scrollY = (uint8_t)CLAMP(scrollCalc, 0, 16);
-    BgTileWrite bgTileWrites[MAX_BG_TILE_WRITES];
-    uint8_t bgTileWriteCount = 0;
-    set_prg_bank(6);
-    prepare_bg_tiles_nametable(bgTileWrites, &bgTileWriteCount);
-    ppu_wait_nmi();
-    volatile uint8_t raw_state = (uint8_t)pad_poll_fn(0);
-    __asm__ __volatile__("" ::: "memory");
-    uint8_t mapped_state = 0;
-    if (raw_state & PAD_A)      mapped_state |= PORT_INPUT_B_MASK;
-    if (raw_state & PAD_B)      mapped_state |= PORT_INPUT_Y_MASK;
-    if (raw_state & PAD_SELECT) mapped_state |= PORT_INPUT_SELECT_MASK;
-    if (raw_state & PAD_START)  mapped_state |= PORT_INPUT_START_MASK;
-    if (raw_state & PAD_UP)     mapped_state |= PORT_INPUT_UP_MASK;
-    if (raw_state & PAD_DOWN)   mapped_state |= PORT_INPUT_DOWN_MASK;
-    if (raw_state & PAD_LEFT)   mapped_state |= PORT_INPUT_LEFT_MASK;
-    if (raw_state & PAD_RIGHT)  mapped_state |= PORT_INPUT_RIGHT_MASK;
-    s_inputState = mapped_state;
-    execute_bg_tiles_nametable_writes(bgTileWrites, bgTileWriteCount);
-    // Animation tile writes are handled by NMI via set_vram_update — no manual flush needed.
-    set_prg_bank(0);
-    update_player_hair_color();
-
-    // Use neslib's NMI-driven scroll and pattern table select.
-    // These take effect at the START of the next vblank — guaranteed timing
-    // even if game logic overruns the frame.
-    int8_t shakeOffset = 0;
-    if (GLOBAL_ActiveLevel.shakeFrames > 0) {
-        shakeOffset = (s_frameCounter & 1) ? 2 : -2;
-        s_frameCounter++;
+    char prevBank = set_prg_bank(0);
+    if (s_nesTitleMode) {
+        nes_title_vblank();
+        set_bank_state(prevBank);
+        return;
     }
-    // bank_bg: 0 = BG from $0000 (normal), 1 = BG from $1000 (level 4 animation)
-    bank_bg(s_levelAnimActive ? 1 : 0);
-    scroll(0, (unsigned)(uint8_t)CLAMP((int16_t)s_scrollY + shakeOffset, 0, 255));
+    if (s_nesRendererActive) {
+        nes_renderer_vblank();
+        set_bank_state(prevBank);
+        return;
+    }
+    nes_set_oam_dma_enabled(1u);
+    ppu_wait_nmi();
+    GLOBAL_FrameCount++;
+    nes_poll_input_mapped();
+    set_bank_state(prevBank);
 }
 
 uint8_t port_getInputs(void) {
@@ -1537,250 +3029,229 @@ static uint8_t nes_6bit_to_palette_index(uint8_t nes_6bit) {
     return nes_6bit;
 }
 
-static inline uint8_t get_level_bank(uint16_t level_idx) {
-    (void)level_idx;
-    return 1; // All levels currently in bank 1
-}
 
-static void load_background_palettes(void) {
-    for (uint8_t i = 0; i < 16; i++) palette_ram[i] = 0x0D;
-    uint16_t level_idx = GLOBAL_ActiveLevel.currentRoomID - 1;
-    if (level_idx >= LEVEL_DATA_COUNT) level_idx = 0;
-    set_prg_bank(1);
-    const LevelData *level = &level_data[level_idx];
-    for (uint8_t pal_idx = 0; pal_idx < 4; pal_idx++) {
-        for (uint8_t col_idx = 0; col_idx < 4; col_idx++) {
-            palette_ram[pal_idx * 4 + col_idx] = nes_6bit_to_palette_index(level->bg_palettes[pal_idx][col_idx]);
-        }
-    }
-    pal_bg(palette_ram);
-    set_prg_bank(6);
-}
-
-static void load_sprite_palettes(void) {
-    for (uint8_t i = 0; i < 16; i++) palette_ram[16 + i] = 0x0D;
-    uint16_t level_idx = GLOBAL_ActiveLevel.currentRoomID - 1;
-    if (level_idx >= LEVEL_DATA_COUNT) level_idx = 0;
-    set_prg_bank(1);
-    const LevelData *level = &level_data[level_idx];
-    for (uint8_t pal_idx = 0; pal_idx < 4; pal_idx++) {
-        for (uint8_t col_idx = 0; col_idx < 4; col_idx++) {
-            palette_ram[16 + pal_idx * 4 + col_idx] = nes_6bit_to_palette_index(level->sprite_palettes[pal_idx][col_idx]);
-        }
-    }
-    pal_spr(&palette_ram[16]);
-    set_prg_bank(0);
-}
-
-static void update_player_hair_color(void) {
-    uint8_t hair_color_index = 16 + 3 * 4 + 1;
-    uint8_t dashes_left = GLOBAL_PlayerData.dashesLeft;
-    uint8_t hair_color = (dashes_left == 0) ? 0x12 : ((dashes_left == 1) ? 0x15 : 0x1A);
-    if (palette_ram[hair_color_index] != hair_color) {
-        palette_ram[hair_color_index] = hair_color;
-        pal_spr(&palette_ram[16]);
-    }
-}
-
-static uint8_t get_palette_from_gid(uint8_t gid, const unsigned char (*gid_to_tile_map)[6], uint16_t gid_map_count) {
-    if (gid >= gid_map_count || !gid_to_tile_map) return 0;
-    return (gid_to_tile_map[gid][4] & 0x03);
-}
-
-static void write_nametable(void) {
-    uint16_t level_idx = GLOBAL_ActiveLevel.currentRoomID - 1;
-    if (level_idx >= LEVEL_DATA_COUNT) level_idx = 0;
-    set_prg_bank(1);  // Switch to bank 1 to access level_data array (all levels are in bank 1)
-    const LevelData *level = &level_data[level_idx];
-    uint8_t level_bank = get_level_bank(level_idx);  // Always returns 1
-    // decompress_tilemap is in fixed bank, so it can be called from any bank
-    // compressed_data pointer is in bank 1 (all levels are in bank 1)
-    uint8_t *decompressed_tilemap = (uint8_t *)GLOBAL_OBJList;
-    decompress_tilemap(level->tilemap_compressed, decompressed_tilemap, level_bank);
-    // Switch to bank 5 to access gid_to_tile_shared (which is in bank 5)
-    set_prg_bank(5);
-    const unsigned char *tilemap_gids = decompressed_tilemap;
-    const unsigned char (*gid_to_tile_map)[6] = GID_TO_TILE_MAP;
-    uint16_t gid_map_count = GID_TO_TILE_MAP_COUNT;
-    uint8_t total_nes_rows = LEVEL_HEIGHT * 2;
-    
-    // Write tiles to nametable 0 (rows 0-29)
-    vram_adr(NTADR_A(0, 0));
-    uint8_t nes_rows_nt0 = (total_nes_rows < 30) ? total_nes_rows : 30;
-    for (uint8_t nes_y = 0; nes_y < nes_rows_nt0; nes_y++) {
-        uint8_t map_y = nes_y / 2;
-        uint8_t tile_row = nes_y % 2;
-        for (uint8_t map_x = 0; map_x < LEVEL_WIDTH; map_x++) {
-            uint16_t tilemap_idx = map_y * LEVEL_WIDTH + map_x;
-            uint8_t gid = (tilemap_idx < LEVEL_TILE_COUNT) ? tilemap_gids[tilemap_idx] : 0;
-            const unsigned char *tile_entry = (gid < gid_map_count && gid_to_tile_map) ? gid_to_tile_map[gid] : (gid_to_tile_map ? gid_to_tile_map[0] : NULL);
-            if (tile_entry) {
-                vram_put(tile_entry[tile_row * 2]);
-                vram_put(tile_entry[tile_row * 2 + 1]);
-            } else {
-                vram_put(0); vram_put(0);
-            }
-        }
-    }
-    
-    // Write tiles to nametable 2 (rows 30-31)
-    if (total_nes_rows > 30) {
-        vram_adr(0x2800);
-        uint8_t nes_rows_nt2 = total_nes_rows - 30;
-        for (uint8_t nes_y = 0; nes_y < nes_rows_nt2; nes_y++) {
-            uint8_t map_y = (nes_y + 30) / 2;
-            uint8_t tile_row = (nes_y + 30) % 2;
-            for (uint8_t map_x = 0; map_x < LEVEL_WIDTH; map_x++) {
-                uint16_t tilemap_idx = map_y * LEVEL_WIDTH + map_x;
-                uint8_t gid = (tilemap_idx < LEVEL_TILE_COUNT) ? tilemap_gids[tilemap_idx] : 0;
-                const unsigned char *tile_entry = (gid < gid_map_count && gid_to_tile_map) ? gid_to_tile_map[gid] : (gid_to_tile_map ? gid_to_tile_map[0] : NULL);
-                if (tile_entry) {
-                    vram_put(tile_entry[tile_row * 2]);
-                    vram_put(tile_entry[tile_row * 2 + 1]);
-                } else {
-                    vram_put(0); vram_put(0);
-                }
-            }
-        }
-    }
-    
-    // Write attributes to nametable 0
-    vram_adr(0x23C0);
-    for (uint8_t attr_y = 0; attr_y < LEVEL_HEIGHT / 2; attr_y++) {
-        for (uint8_t attr_x = 0; attr_x < LEVEL_WIDTH / 2; attr_x++) {
-            uint16_t base_idx = (attr_y * 2) * LEVEL_WIDTH + (attr_x * 2);
-            uint8_t tl_palette = get_palette_from_gid((base_idx < LEVEL_TILE_COUNT) ? tilemap_gids[base_idx] : 0, gid_to_tile_map, gid_map_count);
-            uint8_t tr_palette = get_palette_from_gid((base_idx + 1 < LEVEL_TILE_COUNT) ? tilemap_gids[base_idx + 1] : 0, gid_to_tile_map, gid_map_count);
-            uint8_t bl_palette = get_palette_from_gid((base_idx + LEVEL_WIDTH < LEVEL_TILE_COUNT) ? tilemap_gids[base_idx + LEVEL_WIDTH] : 0, gid_to_tile_map, gid_map_count);
-            uint8_t br_palette = get_palette_from_gid((base_idx + LEVEL_WIDTH + 1 < LEVEL_TILE_COUNT) ? tilemap_gids[base_idx + LEVEL_WIDTH + 1] : 0, gid_to_tile_map, gid_map_count);
-            vram_put(tl_palette | (tr_palette << 2) | (bl_palette << 4) | (br_palette << 6));
-        }
-    }
-    
-    // Write attributes to nametable 2
-    // NT2 rows 0-1 display game row 15 (the last game tile row), so the
-    // top quadrants (tl/tr) of NT2's first attribute row must use row 15's
-    // palette. Bottom quadrants are beyond the level, left as palette 0.
-    if (total_nes_rows > 30) {
-        vram_adr(0x2BC0);
-        uint8_t last_game_row = LEVEL_HEIGHT - 1;
-        for (uint8_t attr_x = 0; attr_x < LEVEL_WIDTH / 2; attr_x++) {
-            uint16_t base_idx = last_game_row * LEVEL_WIDTH + (attr_x * 2);
-            uint8_t tl_palette = get_palette_from_gid((base_idx < LEVEL_TILE_COUNT) ? tilemap_gids[base_idx] : 0, gid_to_tile_map, gid_map_count);
-            uint8_t tr_palette = get_palette_from_gid((base_idx + 1 < LEVEL_TILE_COUNT) ? tilemap_gids[base_idx + 1] : 0, gid_to_tile_map, gid_map_count);
-            vram_put(tl_palette | (tr_palette << 2));
-        }
-    }
-    set_prg_bank(0);  // Switch back to fixed bank before returning (write_nametable is in fixed bank)
-}
-
-static void fix_collapse_tile_palettes(const uint8_t *decompressed_tilemap) {
-    for (uint8_t map_y = 0; map_y < LEVEL_HEIGHT; map_y++) {
-        for (uint8_t map_x = 0; map_x < LEVEL_WIDTH; map_x++) {
-            uint8_t gid = decompressed_tilemap[map_y * LEVEL_WIDTH + map_x];
-            if (gid >= 24 && gid <= 26) {
-                uint8_t attr_x = map_x / 2;
-                uint8_t attr_y = map_y / 2;
-                // In NT2, game row 15 is at the top (rows 0-1), so use top quadrants (0/1)
-                uint8_t quadrant = (map_y == 15) ? (map_x & 1) : (((map_y & 1) << 1) | (map_x & 1));
-                uint16_t attr_addr = (map_y == 15) ? (0x2BC0 + attr_x) : (0x23C0 + (attr_y * 8) + attr_x);
-                vram_adr(attr_addr);
-                (void)PPU_STATUS;
-                (void)PPU_DATA;
-                uint8_t attr_byte = PPU_DATA;
-                uint8_t mask = 0x03 << (quadrant * 2);
-                attr_byte = (attr_byte & ~mask) | (1 << (quadrant * 2));
-                vram_adr(attr_addr);
-                vram_put(attr_byte);
-            }
-        }
-    }
-}
-
-// Must be in fixed bank — does internal bank switching to banks 1 and 5
 void port_LoadRoomData(uint16_t roomID) {
-    ppu_off(); // Turn off rendering immediately when reloading
-    uint16_t level_idx = roomID - 1;
-    if (level_idx >= LEVEL_DATA_COUNT) level_idx = 0;
-    set_prg_bank(1);  // Switch to bank 1 to access level_data array (all levels are in bank 1)
-    const LevelData *level = &level_data[level_idx];
-    uint8_t level_bank = get_level_bank(level_idx);  // Always returns 1
-    s_pendingBgTileMask = 0;
-    GLOBAL_ActiveLevel.currentRoomID = roomID;
-    GLOBAL_ActiveLevel.roomSizeX = LEVEL_WIDTH;
-    GLOBAL_ActiveLevel.roomSizeY = LEVEL_HEIGHT;
-    // decompress_tilemap is in fixed bank, so it can be called from any bank
-    // compressed_data pointer is in bank 1 (all levels are in bank 1)
-    uint8_t *decompressed_tilemap = (uint8_t *)GLOBAL_OBJList;
-    decompress_tilemap(level->tilemap_compressed, decompressed_tilemap, level_bank);
-    // Switch to bank 5 to access gid_to_collision (which is in bank 5)
-    set_prg_bank(5);
-    for (uint16_t i = 0; i < LEVEL_TILE_COUNT && i < 256; i++) {
-        uint8_t gid = decompressed_tilemap[i];
-        uint8_t collision_flag = (gid < GID_TO_COLLISION_COUNT) ? gid_to_collision[gid] : 0;
-        GLOBAL_ActiveLevel.collisionFlagsArr[i] = collision_flag;
-    }
-    // Switch back to bank 1 to access level_data array (all levels are in bank 1)
-    set_prg_bank(1);
-    const LevelData *level_for_struct = &level_data[level_idx];  // Re-get pointer while in bank 1
-    GLOBAL_ActiveLevel.playerSpawnX = level_for_struct->spawn_x;
-    GLOBAL_ActiveLevel.playerSpawnY = level_for_struct->spawn_y;
-    GLOBAL_ActiveLevel.objectCount = level_for_struct->object_count;
-    // level->objects is also in bank 1 (all levels are in bank 1)
-    const LevelData *level_for_objects = &level_data[level_idx];  // Re-get pointer while in bank 1
-    memcpy(GLOBAL_ActiveLevel.objectData, level_for_objects->objects, level_for_objects->object_count * 3);
-    GLOBAL_ActiveLevel.scrollPointY = 72;
-    // Deactivate level animation when leaving level 4
-    // No CHR restore needed — animation tiles are at $1000, game tiles at $0000 are untouched.
-    // PPU_CTRL will revert to default (BG from $0000) on next vblank.
-    // Clear any NMI VRAM update buffer immediately (prevents stale writes during load)
-    set_vram_update(0);
-    if (s_levelAnimActive && roomID != 4) {
-        s_levelAnimActive = 0;
-        s_delta_active = 0;
-    }
-    if (roomID == 4) {
-        // la_init_bank4 writes animation tiles to $1000.
-        // port_vblank sets PPU_CTRL bit 4 so BG reads from $1000 during level 4.
-        s_levelAnimActive = 1;
-        s_delta_active = 0;
-        set_prg_bank(LEVEL4_ANIM_BANK);
-        la_init_bank4();
-        // Copy collapse tile CHR patterns (indices 73-84) from game CHR to $1000
-        // so they render correctly when the game updates nametable during animation.
-        {
-            extern const unsigned char game_chr_data[];
-            set_prg_bank(5);  // game_chr_data is in bank 5
-            for (uint8_t tile = 73; tile <= 84; tile++) {
-                copy_to_ppu(0x1000 + (uint16_t)tile * 16, &game_chr_data[tile * 16], 16);
-            }
-        }
-    } else {
-        write_nametable();
-        fix_collapse_tile_palettes(decompressed_tilemap);
-        load_background_palettes();
-    }
-    load_sprite_palettes();
-    GLOBAL_ActiveLevel.isLevelLoadedVRAM = true;
-    ppu_on_all();
-    set_prg_bank(6); // Restore bank 6 for caller (LoadRoomData is in bank 6)
+    nes_load_room_metadata(roomID);
+    nes_renderer_load_room(roomID);
 }
 
 // Restore collision from ROM (death/respawn without full level reload)
 // Must be in fixed bank — does internal bank switching
 __attribute__((noinline)) void port_restoreCollisionFlags(void) {
-    uint16_t level_idx = GLOBAL_ActiveLevel.currentRoomID - 1;
-    if (level_idx >= LEVEL_DATA_COUNT) level_idx = 0;
-    set_prg_bank(1);
-    const LevelData *level = &level_data[level_idx];
-    uint8_t level_bank = get_level_bank(level_idx);
-    uint8_t *buf = (uint8_t *)GLOBAL_OBJList;
-    decompress_tilemap(level->tilemap_compressed, buf, level_bank);
-    set_prg_bank(5);
-    for (uint16_t i = 0; i < LEVEL_TILE_COUNT && i < 256; i++) {
-        uint8_t gid = buf[i];
-        uint8_t cf = (gid < GID_TO_COLLISION_COUNT) ? gid_to_collision[gid] : 0;
-        GLOBAL_ActiveLevel.collisionFlagsArr[i] = cf;
-    }
+    nes_load_room_metadata(GLOBAL_ActiveLevel.currentRoomID);
     set_prg_bank(6); // Restore caller's bank (playerInit is in bank 6)
+}
+
+PORT_NOINLINE void port_restorePlayerCollisionFlags(void) {
+    uint8_t wasBroken = s_nesBreakableBroken;
+    uint8_t fruitCollected;
+    fruitCollected = nes_current_room_fruit_collected() ? 1u : 0u;
+    port_restoreCollisionFlags();
+    if (wasBroken) {
+        if (fruitCollected) {
+            s_nesBreakableBroken = 1u;
+            s_nesBreakableClearDirty = NES_BREAKABLE_DIRTY_CLEAR;
+            nes_breakable_remove_collected_room_objects();
+        } else {
+            s_nesBreakableBroken = 0u;
+            s_nesBreakableClearDirty = NES_BREAKABLE_DIRTY_RESTORE;
+        }
+    } else if (fruitCollected && s_nesBreakableTileXY) {
+        s_nesBreakableBroken = 1u;
+        s_nesBreakableClearDirty = NES_BREAKABLE_DIRTY_CLEAR;
+        nes_breakable_remove_collected_room_objects();
+    }
+    set_prg_bank(6);
+}
+
+void port_restoreBreakableWallCollision(uint16_t i0, uint16_t i1, uint16_t i2, uint16_t i3) {
+    GLOBAL_ActiveLevel.collisionFlagsArr[i0] &= (uint8_t)~0x01u;
+    GLOBAL_ActiveLevel.collisionFlagsArr[i1] &= (uint8_t)~0x01u;
+    // Level 17's wall stands on floor tiles that stay solid.
+    if (GLOBAL_ActiveLevel.currentRoomID != 17u) {
+        GLOBAL_ActiveLevel.collisionFlagsArr[i2] &= (uint8_t)~0x01u;
+        GLOBAL_ActiveLevel.collisionFlagsArr[i3] &= (uint8_t)~0x01u;
+    }
+}
+
+void port_onBreakableWallBroken(uint8_t index) {
+    OBJ_DATA *wall = &GLOBAL_OBJList[index];
+    uint8_t tile_x = (uint8_t)(wall->pos.x >> 3);
+    uint8_t tile_y = (uint8_t)((wall->pos.y + 1) >> 3);
+    if (tile_x < 15u && tile_y < 15u) {
+        s_nesBreakableTileXY = (uint8_t)(((tile_y << 4) | tile_x) + 1u);
+        s_nesBreakableBroken = 1u;
+        s_nesBreakableClearDirty = NES_BREAKABLE_DIRTY_CLEAR;
+    }
+}
+
+void port_onBigChestOpenStart(void) {
+}
+
+PORT_FUNC_NES6
+void port_trackBigChestObject(uint8_t index) {
+    s_nesBigChestIndex = index;
+}
+
+PORT_FUNC_NES6
+void port_trackDoubleDashOrbObject(uint8_t index) {
+    s_nesDoubleDashOrbIndex = index;
+}
+
+void port_initSpringObject(uint8_t index) {
+    OBJ_DATA *obj;
+    if (index >= GLOBAL_OBJ_LIST_SIZE) {
+        return;
+    }
+    obj = &GLOBAL_OBJList[index];
+    obj->data.spring.frameCount = 0u;
+    obj->data.spring.isDisabled = false;
+    obj->data.spring.linkedCollapseTileIndex = -1;
+    obj->oamTile = SPRING_SPRITE_1;
+    obj->oamProps = 0u;
+    obj->extraSpriteBase = PORT_EXTRA_SLOT_UNUSED;
+    obj->extraSpriteCount = 0u;
+    obj->flags |= OBJ_FLAG_DIRTY;
+}
+
+static PORT_NOINLINE __attribute__((section(".prg_rom_6"))) void nes_spring_trigger_linked_collapse(uint8_t linkedIndex) {
+    if (linkedIndex != 0xFFu) {
+        OBJ_DATA *collapse = &GLOBAL_OBJList[linkedIndex];
+        if (collapse->data.collapseTile.state == PORT_COLLAPSE_TILE_STATE_VALUE_IDLE) {
+            collapse->data.collapseTile.state = PORT_COLLAPSE_TILE_STATE_VALUE_COLLAPSING;
+            collapse->data.collapseTile.frameCount = 15u;
+        }
+    }
+}
+
+__attribute__((section(".prg_rom_6")))
+void port_updateSpringObject(uint8_t index) {
+    OBJ_DATA *spring;
+    uint8_t springX;
+    uint8_t springY;
+    uint8_t playerX;
+    uint8_t playerY;
+
+    spring = &GLOBAL_OBJList[index];
+    springX = (uint8_t)spring->pos.x;
+    springY = (uint8_t)spring->pos.y;
+
+    playerX = (uint8_t)GLOBAL_PlayerData.objData.pos.x;
+    playerY = (uint8_t)GLOBAL_PlayerData.objData.pos.y;
+    if (!spring->data.spring.isDisabled &&
+        (GLOBAL_PlayerData.spd.y >= 0) &&
+        (uint8_t)(playerX + 7u) > springX &&
+        (uint8_t)(playerX + 1u) < (uint8_t)(springX + 8u) &&
+        (uint8_t)(playerY + 8u) > springY &&
+        (uint8_t)(playerY + 3u) < (uint8_t)(springY + 8u)) {
+        GLOBAL_PlayerData.objData.pos.y = (int16_t)(springY - 4u);
+        GLOBAL_PlayerData.posF.y = 0;
+        GLOBAL_PlayerData.spd.x >>= 2;
+        GLOBAL_PlayerData.spd.y = NES_SPRING_BOUNCE_SPEED;
+        GLOBAL_PlayerData.dashesLeft = GLOBAL_PlayerData.doubleDashUnlocked ? 2u : 1u;
+        spring->data.spring.frameCount = 10u;
+        spring->oamTile = SPRING_SPRITE_2;
+        spring->flags |= OBJ_FLAG_DIRTY;
+        port_audioPlaySfx(NES_SPRING_SFX_ID);
+        nes_spring_trigger_linked_collapse((uint8_t)spring->data.spring.linkedCollapseTileIndex);
+    } else if (spring->data.spring.frameCount != 0u) {
+        spring->data.spring.frameCount--;
+        if (spring->data.spring.frameCount == 0u) {
+            spring->oamTile = SPRING_SPRITE_1;
+            spring->flags |= OBJ_FLAG_DIRTY;
+        }
+    }
+}
+
+void port_initSpringSpriteSlots(OBJ_DATA *obj, uint8_t index) {
+    (void)index;
+    obj->extraSpriteBase = PORT_EXTRA_SLOT_UNUSED;
+    obj->extraSpriteCount = 0u;
+}
+
+void port_initStrawberrySpriteSlots(OBJ_DATA *obj, uint8_t index) {
+    obj->extraSpriteBase = (uint8_t)(4u + (index * 4u));
+    obj->extraSpriteCount = 4u;
+}
+
+uint8_t port_collapseTileFrame(uint8_t baseTile, uint8_t frameOffset) {
+    return (uint8_t)(baseTile + frameOffset);
+}
+
+bool port_shouldUpdateObject(enum eOBJType eType, uint16_t frameCount) {
+    uint8_t frameSlot = (uint8_t)((frameCount >> 1) & 0x01u);
+    if (eType == OBJ_DECO_TREE || eType == OBJ_DECO_FLOWER) {
+        return false;
+    }
+    if (eType == OBJ_SMOKE || eType == OBJ_KEY || eType == OBJ_DOUBLE_JUMP_ORB ||
+        eType == OBJ_FLYING_BERRY ||
+        eType == OBJ_BALLOON) {
+        return frameSlot == 0u;
+    }
+    return true;
+}
+
+void port_onObjectUpdateSkipped(OBJ_DATA *obj) {
+    obj->flags |= OBJ_FLAG_DIRTY;
+}
+
+PORT_FUNC_NES6
+void port_initRoomRuntimeObjects(void) {
+    if (GLOBAL_ActiveLevel.currentRoomID != 7u) {
+        s_nesPlatMovFrame = 0u;
+    }
+}
+
+PORT_FUNC_NES6
+void port_restoreRoomRuntimeObjectsForSpriteRebuild(void) {
+    uint8_t i;
+    for (i = 1u; i < GLOBAL_OBJ_LIST_SIZE; ++i) {
+        OBJ_DATA *obj = &GLOBAL_OBJList[i];
+        if (obj->eType == OBJ_COLLAPSE_TILE) {
+            uint8_t tile_x = (uint8_t)(obj->pos.x >> 3);
+            uint8_t tile_y = (uint8_t)((obj->pos.y + 1) >> 3);
+            obj->data.collapseTile.state = 0u;
+            obj->data.collapseTile.frameCount = 0u;
+            obj->oamTile = COLLAPSE_TILE_SPRITE_1;
+            obj->flags &= (uint8_t)~OBJ_FLAG_DIRTY;
+            if (tile_x < LEVEL_WIDTH && tile_y < LEVEL_HEIGHT) {
+                GLOBAL_ActiveLevel.collisionFlagsArr[(uint8_t)(tile_x + (tile_y * LEVEL_WIDTH))] |= 0x01u;
+            }
+            if (obj->data.collapseTile.linkedSpringIndex > 0 &&
+                obj->data.collapseTile.linkedSpringIndex < GLOBAL_OBJ_LIST_SIZE) {
+                OBJ_DATA *linkedSpring = &GLOBAL_OBJList[obj->data.collapseTile.linkedSpringIndex];
+                linkedSpring->data.spring.isDisabled = false;
+                linkedSpring->flags |= OBJ_FLAG_DIRTY;
+            }
+            port_updateCollapseTileNametable(i);
+        }
+    }
+}
+
+PORT_FUNC_NES6
+void port_updateRoomRuntimeObjects(void) {
+    if (s_nesBigChestIndex < GLOBAL_OBJ_LIST_SIZE &&
+        GLOBAL_OBJList[s_nesBigChestIndex].eType == OBJ_BIG_CHEST) {
+        bigChestUpdate(s_nesBigChestIndex);
+        if ((GLOBAL_OBJList[s_nesBigChestIndex].flags & OBJ_FLAG_DIRTY) != 0u) {
+            port_buildBigChest(s_nesBigChestIndex);
+        }
+    }
+    if (s_nesDoubleDashOrbIndex < GLOBAL_OBJ_LIST_SIZE &&
+        GLOBAL_OBJList[s_nesDoubleDashOrbIndex].eType == OBJ_DOUBLE_JUMP_ORB) {
+        OBJ_DATA *orb = &GLOBAL_OBJList[s_nesDoubleDashOrbIndex];
+#if PORT_DOUBLE_DASH_ORB_SIMPLE_UPDATE
+        doubleDashOrbUpdate(s_nesDoubleDashOrbIndex);
+#else
+        if (port_shouldUpdateObject(OBJ_DOUBLE_JUMP_ORB, GLOBAL_FrameCount)) {
+            doubleDashOrbUpdate(s_nesDoubleDashOrbIndex);
+        } else {
+            port_onObjectUpdateSkipped(orb);
+        }
+#endif
+        if ((orb->flags & OBJ_FLAG_DIRTY) != 0u) {
+            port_buildDoubleDashOrb(s_nesDoubleDashOrbIndex);
+        }
+    }
+    nes_schedule_pending_collapse_tile();
 }

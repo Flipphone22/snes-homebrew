@@ -13,9 +13,6 @@
 #include "../shared/src/snes_regs_xc.h"
 #include "../shared/src/initsnes.h"
 #include "port/port.h"
-#ifndef __NES__
-#include "port/snes_farcall.h"
-#endif
 
 // 60fps vs 30fps physics scaling factor
 
@@ -54,59 +51,50 @@ enum eSoundEffect {
     SOUND_EFFECT_FLAG
 };
 
-#ifndef __NES__
-    enum eMusicPattern {
-        MUSIC_PATTERN_LEVEL_START = 0,
-        MUSIC_PATTERN_ORB = 10,
-        MUSIC_PATTERN_WIND = 20,
-        MUSIC_PATTERN_WIDE_OPEN = 30,
-        MUSIC_PATTERN_TITLE = 40
-    };
-    static uint8_t s_musicTimer = 0u;
-    static bool s_inTitleScreen = false;
-    static int8_t s_titleStartTimer = 0;
-    static bool s_titleStartActive = false;  // true between press and begin_game (timer 0 is mid-sequence, can't gate on timer alone)
-#ifndef __NES__
-    // Konami-code easter-egg state. On title screen, pressing
-    // ↑↓↑↓←→←→Start shows a 10-second dedication screen before the
-    // game starts normally.
-    static uint8_t  s_cheatStep = 0u;
-    static uint8_t  s_prevTitleInput = 0u;
-    static uint16_t s_dedicationTimer = 0u;
-    #define CHEAT_STEP_COUNT 9u
-#endif
+enum eMusicPattern {
+    MUSIC_PATTERN_LEVEL_START = 0,
+    MUSIC_PATTERN_ORB = 10,
+    MUSIC_PATTERN_WIND = 20,
+    MUSIC_PATTERN_WIDE_OPEN = 30,
+    MUSIC_PATTERN_TITLE = 40
+};
+static uint8_t s_musicTimer = 0u;
+static bool s_inTitleScreen = false;
+static int8_t s_titleStartTimer = 0;
+static bool s_titleStartActive = false;  // true between press and begin_game (timer 0 is mid-sequence, can't gate on timer alone)
+// Konami-code easter-egg state. On title screen, pressing
+// up/down/up/down/left/right/left/right/Start shows a 10-second dedication
+// screen before the game starts normally.
+static uint8_t  s_cheatStep = 0u;
+static uint8_t  s_prevTitleInput = 0u;
+static uint16_t s_dedicationTimer = 0u;
+#define CHEAT_STEP_COUNT 9u
 
-    static uint8_t mapSoundEffectToSpcID(enum eSoundEffect soundEffect) {
-        switch (soundEffect) {
-            case SOUND_EFFECT_JUMP: return 1u;
-            case SOUND_EFFECT_WALL_JUMP: return 2u;
-            case SOUND_EFFECT_DASH_START: return 3u;
-            case SOUND_EFFECT_DASH_END: return 2u;
-            case SOUND_EFFECT_DASH_RESTORED: return 54u;
-            case SOUND_EFFECT_DASH_MISFIRE: return 9u;
-            case SOUND_EFFECT_DEATH: return 0u;
-            case SOUND_EFFECT_BREAKABLE_WALL_HIT: return 16u;
-            case SOUND_EFFECT_STRAWBERRY: return 13u;
-            case SOUND_EFFECT_SPRING: return 8u;
-            case SOUND_EFFECT_BALLOON_POP: return 6u;
-            case SOUND_EFFECT_KEY_COLLECT: return 23u;
-            case SOUND_EFFECT_TEXT_DISPLAY: return 35u;
-            case SOUND_EFFECT_BIG_CHEST: return 37u;
-            case SOUND_EFFECT_FLYING_BERRY: return 14u;
-            case SOUND_EFFECT_TITLE_START: return 38u;
-            case SOUND_EFFECT_FLAG: return 55u;
-            default: return 0u;
-        }
+static uint8_t mapSoundEffectToSpcID(enum eSoundEffect soundEffect) {
+    switch (soundEffect) {
+        case SOUND_EFFECT_JUMP: return 1u;
+        case SOUND_EFFECT_WALL_JUMP: return 2u;
+        case SOUND_EFFECT_DASH_START: return 3u;
+        case SOUND_EFFECT_DASH_END: return 2u;
+        case SOUND_EFFECT_DASH_RESTORED: return 54u;
+        case SOUND_EFFECT_DASH_MISFIRE: return 9u;
+        case SOUND_EFFECT_DEATH: return 0u;
+        case SOUND_EFFECT_BREAKABLE_WALL_HIT: return 16u;
+        case SOUND_EFFECT_STRAWBERRY: return 13u;
+        case SOUND_EFFECT_SPRING: return 8u;
+        case SOUND_EFFECT_BALLOON_POP: return 6u;
+        case SOUND_EFFECT_KEY_COLLECT: return 23u;
+        case SOUND_EFFECT_TEXT_DISPLAY: return 35u;
+        case SOUND_EFFECT_BIG_CHEST: return 37u;
+        case SOUND_EFFECT_FLYING_BERRY: return 14u;
+        case SOUND_EFFECT_TITLE_START: return 38u;
+        case SOUND_EFFECT_FLAG: return 55u;
+        default: return 0u;
     }
-#endif
+}
 
-PORT_FUNC_NES6
 void playSoundEffect(enum eSoundEffect soundEffect){
-#ifdef __NES__
-    (void)soundEffect;
-#else
     port_audioPlaySfx(mapSoundEffectToSpcID(soundEffect));
-#endif
 }
 
 void LoadRoomData(uint16_t roomID);
@@ -119,7 +107,8 @@ uint8_t GLOBAL_InputState = 0;
 OBJ_DATA GLOBAL_OBJList[GLOBAL_OBJ_LIST_SIZE] = {0};
 
 volatile uint16_t GLOBAL_FrameCount = 0;
-static volatile uint16_t s_lastGameplayFrame = 0u;
+static volatile uint8_t s_lastGameplayFrame = 0u;
+static uint16_t s_pendingRoomLoad = 0u;
 
 uint8_t GLOBAL_FreezeFrames = 0;
 
@@ -137,7 +126,6 @@ uint16_t GLOBAL_TimerMinutes = 0;
 #define GLOBAL_FRUIT_BITS_SIZE 4u
 #define GLOBAL_LEVEL_COUNT 32u
 
-#ifdef __SNES__
 // Room-title overlay. Drawn at room load, cleared ~30 gameplay ticks later.
 // Timer at (4, 4) is MM:SS — 5 chars span cells x=0..3, ending before the
 // flag overlay's cell range (x=4..12). HH:MM:SS would push into cells 4..5
@@ -153,9 +141,7 @@ uint16_t GLOBAL_TimerMinutes = 0;
 #define ROOM_TITLE_TIMER_Y        4u
 #define ROOM_TITLE_TIMER_LEN      5u   // "MM:SS"
 #define ROOM_TITLE_ALT_MAX_LEN    8u   // "old site"
-extern bool s_pendingDisplayEnable;
 static uint8_t s_roomTitleClearTimer = 0u;
-#endif
 
 
 
@@ -165,13 +151,8 @@ struct sActiveLevelData GLOBAL_ActiveLevel;
 
 struct sPlayerData GLOBAL_PlayerData;
 
-#ifdef __SNES__
-extern uint8_t GLOBAL_InputLo;
-#endif
-
 void initObject(enum eOBJType eType, int16_t x, int16_t y);
 
-PORT_FUNC_NES6
 static uint8_t currentFruitIndex(void) {
     uint16_t roomID = GLOBAL_ActiveLevel.currentRoomID;
     if (roomID == 0u || roomID > GLOBAL_FRUIT_COUNT) {
@@ -180,7 +161,6 @@ static uint8_t currentFruitIndex(void) {
     return (uint8_t)(roomID - 1u);
 }
 
-PORT_FUNC_NES6
 static bool gotFruitAt(uint8_t fruitIndex) {
     if (fruitIndex >= GLOBAL_FRUIT_COUNT) {
         return false;
@@ -188,18 +168,19 @@ static bool gotFruitAt(uint8_t fruitIndex) {
     return (GLOBAL_GotFruitBits[fruitIndex >> 3] & (uint8_t)(1u << (fruitIndex & 7u))) != 0u;
 }
 
-PORT_FUNC_NES6
 static bool currentRoomFruitCollected(void) {
     return gotFruitAt(currentFruitIndex());
 }
 
-PORT_FUNC_NES6
-static void collectCurrentRoomFruit(void) {
-    uint8_t fruitIndex = currentFruitIndex();
+PORT_FUNC_COLLECT_FRUIT
+void collectCurrentRoomFruit(void) {
+    uint16_t roomID = GLOBAL_ActiveLevel.currentRoomID;
+    uint8_t fruitIndex;
     uint8_t mask;
-    if (fruitIndex >= GLOBAL_FRUIT_COUNT) {
+    if (roomID == 0u || roomID > GLOBAL_FRUIT_COUNT) {
         return;
     }
+    fruitIndex = (uint8_t)(roomID - 1u);
     mask = (uint8_t)(1u << (fruitIndex & 7u));
     if ((GLOBAL_GotFruitBits[fruitIndex >> 3] & mask) == 0u) {
         GLOBAL_GotFruitBits[fruitIndex >> 3] |= mask;
@@ -207,7 +188,6 @@ static void collectCurrentRoomFruit(void) {
     }
 }
 
-PORT_FUNC_NES6
 static bool objectSkipsWhenFruitCollected(enum eOBJType eType) {
     return eType == OBJ_STRAWBERRY || eType == OBJ_FLYING_BERRY ||
            eType == OBJ_BREAKABLE_WALL || eType == OBJ_KEY ||
@@ -229,27 +209,7 @@ static void resetRunState(void) {
     GLOBAL_DoubleDashUnlocked = false;
 }
 
-#ifndef __NES__
-extern uint16_t GLOBAL_ScrollBG2X;
-extern uint16_t GLOBAL_ScrollBG2Y;
-extern uint16_t GLOBAL_ScrollBG3X;
-extern uint16_t GLOBAL_ScrollBG3Y;
-extern uint16_t GLOBAL_ScrollBG4Y;
-
-PORT_FUNC_BANK5
-static void syncCameraFromPlayer(void) {
-    int16_t playerRenderY = (int16_t)(GLOBAL_PlayerData.objData.pos.y << 1);
-    int16_t smoothScrollY = (playerRenderY - GLOBAL_ActiveLevel.scrollPointY) >> 2;
-    int16_t shakeAmount = GLOBAL_ActiveLevel.shakeFrames > 0 ? ((GLOBAL_FrameCount & 1u) ? 2 : -2) : 0;
-
-    GLOBAL_ScrollBG2Y = CLAMP(playerRenderY - 16 - GLOBAL_ActiveLevel.scrollPointY, 0, 31);
-    GLOBAL_ScrollBG2X = 0;
-    GLOBAL_ScrollBG3X = GLOBAL_ScrollBG2X + shakeAmount;
-    GLOBAL_ScrollBG3Y = GLOBAL_ScrollBG2Y + shakeAmount;
-    GLOBAL_ScrollBG4Y =  smoothScrollY + (shakeAmount >> 1) - (GLOBAL_ActiveLevel.currentRoomID << 6);
-}
-#endif
-
+#if PORT_OBJECT_ENABLE_SMOKE
 PORT_FUNC_NES6_SNES2
 void smokeInit(uint8_t index) {
     GLOBAL_OBJList[index].data.smoke.frameCount = 0;
@@ -291,148 +251,7 @@ void smokeUpdate(uint8_t index) {
     smoke->oamTile = smoke->data.smoke.smokeSpriteState;
     smoke->flags |= OBJ_FLAG_DIRTY;
 }
-
-#ifdef __SNES__
-extern union uOAMCopy GLOBAL_OAMCopy;
-// Death particles are managed as a stand-alone subsystem rather than OBJ
-// entries, matching ccleste's separate dead_particles[] array. Lives outside
-// the OBJ list so it survives playerInit's port_resetSprites + slot reinit,
-// and keeps ticking during the post-death PLAYER_SPAWN hop (where the
-// updateAllObjects gate would otherwise freeze it).
-//
-// To avoid spending new near-RAM BSS (the project enforces a 128-byte heap
-// headroom), state is parked in GLOBAL_OBJList[0]'s otherwise-unused fields.
-// Slot 0 is the "player placeholder" — its eType is always OBJ_UNUSED, it's
-// skipped by initObject (loop starts at 1) and by playerInit's clearing loop,
-// and the various processObject paths bail out on UNUSED. So pos.x/pos.y and
-// data.smoke.frameCount are free scratch (5 bytes).
-//
-// Rendering uses fixed OAM slots DEAD_PARTICLE_OAM_BASE..+7 (above the player,
-// hair, and below the dynamic-extras allocator — see PORT_EXTRA_SPRITE_START
-// in snes.c). port_resetSprites clears Y=240 across all OAM; tickDeadParticles
-// re-writes these slots on the same gameplay frame, so death does not flicker
-// the particles.
-// Tile slots placed in the gap between hair (0xC4-C7 / 0xD4-D7) and the
-// score-1000 sprite (0xC0-C3 / 0xD0-D3). Previously these lived at 0xCE-D3
-// which clobbered the score's bottom-row tiles.
-#define DEAD_PARTICLE_BIG_CHARNUM    0xC8u
-#define DEAD_PARTICLE_MED_CHARNUM    0xCAu
-#define DEAD_PARTICLE_SMALL_CHARNUM  0xCCu
-#define DEAD_PARTICLE_PROPS_PINK     0x3Au
-#define DEAD_PARTICLE_PROPS_PEACH    0x3Cu
-#define DEAD_PARTICLE_COUNT          8u
-#define DEAD_PARTICLE_OAM_BASE       35u
-#define DEAD_PARTICLE_LIFETIME       10u
-
-// State aliases (zero BSS — these are slot-0 scratch fields).
-#define DEAD_PARTICLES_T       (GLOBAL_OBJList[0].data.smoke.frameCount)
-#define DEAD_PARTICLES_BASE_X  (GLOBAL_OBJList[0].pos.x)
-#define DEAD_PARTICLES_BASE_Y  (GLOBAL_OBJList[0].pos.y)
-
-// ccleste celeste.c:1582-1604 velocity table: sin/cos of (dir/8) * 3 for
-// dir = 0..7. Precomputed as signed int8 so no runtime trig / __mulhi3.
-static const int8_t s_deadParticleVelX[DEAD_PARTICLE_COUNT] = { 0,  2,  3,  2,  0, -2, -3, -2 };
-static const int8_t s_deadParticleVelY[DEAD_PARTICLE_COUNT] = { 3,  2,  0, -2, -3, -2,  0,  2 };
-
-// Forward decls. Particle logic lives in bank 2 (frees fixed-mirror; bank 2
-// has spare space after the OBJ_DEAD_PARTICLE dispatch was removed).
-static void spawnDeadParticlesViaBank2(int16_t cx, int16_t cy);
-static void tickDeadParticlesViaBank2(void);
-
-PORT_FUNC_NES6_SNES2
-void spawnDeadParticles(int16_t cx, int16_t cy) {
-    // ccleste centres the burst on (cx, cy); our 16x16 tiles anchor top-left,
-    // so back off by 4 pico-px to centre.
-    DEAD_PARTICLES_BASE_X = (int16_t)(cx - 4);
-    DEAD_PARTICLES_BASE_Y = (int16_t)(cy - 4);
-    DEAD_PARTICLES_T      = DEAD_PARTICLE_LIFETIME;
-}
-
-// Multiply an int8 velocity by a uint8 elapsed (0..LIFETIME). Repeated
-// addition stays small with elapsed ≤ 10 and avoids dragging in __mulhi3,
-// which has historically caused codegen issues under LTO (see
-// project_mulhi3_bug.md).
-static int16_t deadParticleDisp(uint8_t elapsed, int8_t vel) {
-    int16_t result = 0;
-    while (elapsed != 0u) {
-        result = (int16_t)(result + (int16_t)vel);
-        elapsed--;
-    }
-    return result;
-}
-
-PORT_FUNC_NES6_SNES2
-void tickDeadParticles(void) {
-    uint8_t t;
-    uint8_t elapsed;
-    uint8_t i;
-    uint8_t tile;
-    int16_t baseX;
-    int16_t baseY;
-    if (DEAD_PARTICLES_T == 0u) {
-        return;  // Inactive — slots already hidden from a prior expire.
-    }
-    DEAD_PARTICLES_T--;
-    t = DEAD_PARTICLES_T;
-    if (t == 0u) {
-        // Final tick: expire all particles, hide their OAM slots.
-        for (i = 0u; i < DEAD_PARTICLE_COUNT; ++i) {
-            GLOBAL_OAMCopy.arr.OAMArray[DEAD_PARTICLE_OAM_BASE + i].OBJY = 240u;
-        }
-        return;
-    }
-    elapsed = (uint8_t)(DEAD_PARTICLE_LIFETIME - t);
-    baseX = DEAD_PARTICLES_BASE_X;
-    baseY = DEAD_PARTICLES_BASE_Y;
-    // ccleste's `dt = ceil(t/5)` collapses to two sizes (big for t≥6, small
-    // for t≤5); our tile set keeps a med step at t∈[5,9] for smoother fade.
-    if (t >= 5u) {
-        tile = DEAD_PARTICLE_MED_CHARNUM;
-    } else {
-        tile = DEAD_PARTICLE_SMALL_CHARNUM;
-    }
-    (void)DEAD_PARTICLE_BIG_CHARNUM;  // tile sizes start at MED — see comment.
-
-    for (i = 0u; i < DEAD_PARTICLE_COUNT; ++i) {
-        uint8_t slot = (uint8_t)(DEAD_PARTICLE_OAM_BASE + i);
-        int16_t physX = (int16_t)(baseX + deadParticleDisp(elapsed, s_deadParticleVelX[i]));
-        int16_t physY = (int16_t)(baseY + deadParticleDisp(elapsed, s_deadParticleVelY[i]));
-
-        uint16_t table2Index = (uint16_t)(slot >> 2);
-        uint8_t shift = (uint8_t)((slot & 3u) << 1);
-        uint8_t currentByte = GLOBAL_OAMCopy.arr.OAMTable2[table2Index];
-        uint8_t value = (uint8_t)(0x02u << shift);  // sizeBit=1, xBit=0
-        GLOBAL_OAMCopy.arr.OAMTable2[table2Index] =
-            (uint8_t)((currentByte & (uint8_t)~(uint8_t)(0x03u << shift)) | value);
-
-        int16_t screenY = (int16_t)((int16_t)(physY << 1) - (int16_t)GLOBAL_ScrollBG2Y - 1);
-        GLOBAL_OAMCopy.arr.OAMArray[slot].OBJX = (uint8_t)(physX << 1);
-        GLOBAL_OAMCopy.arr.OAMArray[slot].OBJY = (uint8_t)screenY;
-        GLOBAL_OAMCopy.arr.OAMArray[slot].CHARNUM = tile;
-        GLOBAL_OAMCopy.arr.OAMArray[slot].PROPERTIES =
-            (uint8_t)((t & 1u) ? DEAD_PARTICLE_PROPS_PEACH : DEAD_PARTICLE_PROPS_PINK);
-    }
-}
-
-// Fixed-mirror trampolines. Bank switches must originate from fixed-mirror
-// code (the JSR return PC after a bank swap only lands correctly when the
-// saved low PC matches the new bank's code). Callers in other banks (e.g.
-// playerUpdate in bank 1) and in fixed mirror both go through these stubs.
-PORT_NOINLINE
-static void spawnDeadParticlesViaBank2(int16_t cx, int16_t cy) {
-    port_prg_bank_enter(2);
-    spawnDeadParticles(cx, cy);
-    port_prg_bank_leave();
-}
-
-PORT_NOINLINE
-static void tickDeadParticlesViaBank2(void) {
-    port_prg_bank_enter(2);
-    tickDeadParticles();
-    port_prg_bank_leave();
-}
 #endif
-
 
 #define COLLISION_FLAG_INDEX_FROM_TILE_XY(x,y) ((x) + (y) * 16)
 PORT_FUNC_NES6_SNES2
@@ -458,7 +277,7 @@ void breakableWallInit(uint8_t index) {
 
 }
 
-PORT_FUNC_NES6_SNES2
+PORT_NOINLINE PORT_FUNC_NES6_SNES2
 void breakableWallUpdate(uint8_t index) {
     //Check if player is touching the wall
     OBJ_DATA *wall = &GLOBAL_OBJList[index];
@@ -481,17 +300,14 @@ void breakableWallUpdate(uint8_t index) {
         GLOBAL_PlayerData.spd.y = FLOAT_TO_FIXED(-1.5f) - FP_GRAVITY;
         GLOBAL_PlayerData.dashCounter = -1;
         playSoundEffect(SOUND_EFFECT_BREAKABLE_WALL_HIT);
-        initObject(OBJ_SMOKE, thisX, thisY);
-        initObject(OBJ_SMOKE, thisX + 8, thisY);
-        initObject(OBJ_SMOKE, thisX, thisY + 8);
-        initObject(OBJ_SMOKE, thisX + 8, thisY + 8);
-        initObject(OBJ_STRAWBERRY, thisX + 4, thisY + 4);
+        PORT_BREAKABLE_WALL_SPAWN_SMOKE(thisX, thisY);
+        PORT_BREAKABLE_WALL_SPAWN_SMOKE(thisX + 8, thisY);
+        PORT_BREAKABLE_WALL_SPAWN_SMOKE(thisX, thisY + 8);
+        PORT_BREAKABLE_WALL_SPAWN_SMOKE(thisX + 8, thisY + 8);
 
         // Update nametable to clear the breakable wall tile (queue before destroying)
+        port_onBreakableWallBroken(index);
         port_updateCollapseTileNametable(index);
-        //Destroy the object
-        wall->eType = OBJ_UNUSED;
-        wall->flags |= OBJ_FLAG_DIRTY;
         // Restore the 4 tiles to their original ROM-loaded collision values.
         // Plain `&= ~0x01` would wipe the solid bit off any static ground tile
         // the wall overlapped (e.g. level 17, where the wall sits on ground).
@@ -500,16 +316,20 @@ void breakableWallUpdate(uint8_t index) {
             uint16_t i1 = COLLISION_FLAG_INDEX_FROM_TILE_XY(tileX + 1, tileY);
             uint16_t i2 = COLLISION_FLAG_INDEX_FROM_TILE_XY(tileX,     tileY + 1);
             uint16_t i3 = COLLISION_FLAG_INDEX_FROM_TILE_XY(tileX + 1, tileY + 1);
-            GLOBAL_ActiveLevel.collisionFlagsArr[i0] = GLOBAL_ActiveLevel.collisionFlagsReset[i0];
-            GLOBAL_ActiveLevel.collisionFlagsArr[i1] = GLOBAL_ActiveLevel.collisionFlagsReset[i1];
-            GLOBAL_ActiveLevel.collisionFlagsArr[i2] = GLOBAL_ActiveLevel.collisionFlagsReset[i2];
-            GLOBAL_ActiveLevel.collisionFlagsArr[i3] = GLOBAL_ActiveLevel.collisionFlagsReset[i3];
+            port_restoreBreakableWallCollision(i0, i1, i2, i3);
         }
+        // Free this slot before spawning the berry. initObject will reuse the
+        // just-processed wall slot, so the new berry is not updated/collected
+        // later in this same object loop pass.
+        wall->eType = OBJ_UNUSED;
+        wall->flags |= OBJ_FLAG_DIRTY;
+        initObject(OBJ_STRAWBERRY, thisX + 4, thisY + 4);
         return;
     }
     wall->flags |= OBJ_FLAG_DIRTY;
 }
 
+#if PORT_OBJECT_ENABLE_DECOR
 PORT_FUNC_NES6_SNES2
 static void initSimpleDecorSprite(uint8_t index, uint8_t tile, uint8_t properties) {
     OBJ_DATA *decor = &GLOBAL_OBJList[index];
@@ -532,11 +352,13 @@ PORT_FUNC_NES6_SNES2
 void flowerUpdate(uint8_t index) {
     updateSimpleDecorSprite(index);
 }
+#endif
 
+#if PORT_OBJECT_ENABLE_COLLAPSE_TILE
 enum eCollapseTileState {
-    COLLAPSE_TILE_STATE_IDLE = 0,
-    COLLAPSE_TILE_STATE_COLLAPSING = 1,
-    COLLAPSE_TILE_STATE_HIDDEN = 2,
+    COLLAPSE_TILE_STATE_IDLE = PORT_COLLAPSE_TILE_STATE_VALUE_IDLE,
+    COLLAPSE_TILE_STATE_COLLAPSING = PORT_COLLAPSE_TILE_STATE_VALUE_COLLAPSING,
+    COLLAPSE_TILE_STATE_HIDDEN = PORT_COLLAPSE_TILE_STATE_VALUE_HIDDEN,
 };
 
 PORT_FUNC_NES6_SNES2
@@ -551,17 +373,15 @@ void collapseTileInit(uint8_t index) {
 
     // Collapse tiles render as background tiles, not sprites, so no OAM slots are needed
 
-    // Link to an adjacent spring if it's already been initialized; otherwise
-    // springInit will close the link from its side when it runs.
+    // Link to an adjacent spring if it has already been initialized. The NES
+    // converter emits springs before collapse tiles so this is deterministic.
     for (i = 1; i < GLOBAL_OBJ_LIST_SIZE; i++) {
         if (GLOBAL_OBJList[i].eType == OBJ_SPRING) {
             uint8_t springTileX = GLOBAL_OBJList[i].pos.x / 8;
             uint8_t springTileY = (GLOBAL_OBJList[i].pos.y + 1) / 8;
-            
-            // Check if spring is adjacent to this collapse tile
+
             if ((springTileX == tileX && (springTileY == tileY - 1 || springTileY == tileY + 1)) ||
                 (springTileY == tileY && (springTileX == tileX - 1 || springTileX == tileX + 1))) {
-                //Link the two objects
                 this->data.collapseTile.linkedSpringIndex = i;
                 GLOBAL_OBJList[i].data.spring.linkedCollapseTileIndex = index;
                 break;
@@ -571,7 +391,7 @@ void collapseTileInit(uint8_t index) {
 
     this->oamTile = COLLAPSE_TILE_SPRITE_1;
     this->oamProps = 0x32; //Set palette to 7
-    port_updateCollapseTileNametable(index);
+    port_initCollapseTileNametable(index);
 }
 
 PORT_FUNC_NES6_SNES2
@@ -589,17 +409,12 @@ void collapseTileUpdate(uint8_t index) {
     // State machine for collapse tile
     switch (this->data.collapseTile.state) {
         case COLLAPSE_TILE_STATE_IDLE:
-            if (this->data.collapseTile.linkedSpringIndex > 0) {
-                OBJ_DATA *linkedSpringTile = &GLOBAL_OBJList[this->data.collapseTile.linkedSpringIndex];
-                linkedSpringTile->data.spring.isDisabled = false;
-            }
             if (isPlayerTouching) {
                 this->data.collapseTile.state = COLLAPSE_TILE_STATE_COLLAPSING;
                 this->data.collapseTile.frameCount = 15;
-                port_updateCollapseTileNametable(index);
             }
             this->oamTile = COLLAPSE_TILE_SPRITE_1;
-            this->flags |= OBJ_FLAG_DIRTY;
+            PORT_COLLAPSE_TILE_MARK_DIRTY(this);
             break;
 
         case COLLAPSE_TILE_STATE_COLLAPSING:
@@ -611,32 +426,28 @@ void collapseTileUpdate(uint8_t index) {
                 this->data.collapseTile.state = COLLAPSE_TILE_STATE_HIDDEN;
                 this->data.collapseTile.frameCount = 60;
                 this->oamTile = COLLAPSE_TILE_SPRITE_1;
+                if (this->data.collapseTile.linkedSpringIndex > 0) {
+                    OBJ_DATA *linkedSpringTile = &GLOBAL_OBJList[this->data.collapseTile.linkedSpringIndex];
+                    linkedSpringTile->data.spring.isDisabled = true;
+                    linkedSpringTile->flags |= OBJ_FLAG_DIRTY;
+                }
                 port_updateCollapseTileNametable(index);
-                this->flags |= OBJ_FLAG_DIRTY;
+                PORT_COLLAPSE_TILE_MARK_DIRTY(this);
                 return;
             }
             // Animation frame: 0->SPRITE_3, 10->SPRITE_2, 20->SPRITE_1
             // On NES: values are consecutive (23, 24, 25), so add 1 per frame
             // On SNES: values are 2 apart (0x48, 0x4A, 0x4C), so add 2 per frame
             uint8_t frame_offset = (uint8_t)(2 - (this->data.collapseTile.frameCount / 5));
-            uint8_t newOamTile;
-#ifdef __NES__
-            newOamTile = (uint8_t)COLLAPSE_TILE_SPRITE_1 + frame_offset;
-#else
-            newOamTile = (uint8_t)COLLAPSE_TILE_SPRITE_1 + (frame_offset * 2);
-#endif
+            uint8_t newOamTile = port_collapseTileFrame((uint8_t)COLLAPSE_TILE_SPRITE_1, frame_offset);
             if (this->oamTile != newOamTile) {
                 this->oamTile = newOamTile;
                 port_updateCollapseTileNametable(index);
             }
-            this->flags |= OBJ_FLAG_DIRTY;
+            PORT_COLLAPSE_TILE_MARK_DIRTY(this);
             break;
             
         case COLLAPSE_TILE_STATE_HIDDEN:
-            if (this->data.collapseTile.linkedSpringIndex > 0) {
-                OBJ_DATA *linkedSpringTile = &GLOBAL_OBJList[this->data.collapseTile.linkedSpringIndex];
-                linkedSpringTile->data.spring.isDisabled = true;
-            }
             if (this->data.collapseTile.frameCount > 0) {
                 this->data.collapseTile.frameCount -= 1;
             }
@@ -646,11 +457,15 @@ void collapseTileUpdate(uint8_t index) {
                 GLOBAL_ActiveLevel.collisionFlagsArr[COLLISION_FLAG_INDEX_FROM_TILE_XY(tileX, tileY)] |= 0x01; //Set the solid flag
                 this->data.collapseTile.state = COLLAPSE_TILE_STATE_IDLE;
                 this->oamTile = COLLAPSE_TILE_SPRITE_1;
+                if (this->data.collapseTile.linkedSpringIndex > 0) {
+                    OBJ_DATA *linkedSpringTile = &GLOBAL_OBJList[this->data.collapseTile.linkedSpringIndex];
+                    linkedSpringTile->data.spring.isDisabled = false;
+                    linkedSpringTile->flags |= OBJ_FLAG_DIRTY;
+                }
                 port_updateCollapseTileNametable(index);
-                this->flags |= OBJ_FLAG_DIRTY;
+                PORT_COLLAPSE_TILE_MARK_DIRTY(this);
             } else {
-                //Don't draw the tile, but still mark dirty so sprite position updates with scroll
-                this->flags |= OBJ_FLAG_DIRTY;
+                PORT_COLLAPSE_TILE_MARK_DIRTY(this);
                 return;
             }
             break;
@@ -658,7 +473,9 @@ void collapseTileUpdate(uint8_t index) {
             break;
     }
 }
+#endif
 
+#if PORT_OBJECT_COMPILE_SPRING_CODE
 PORT_FUNC_NES6_SNES2
 void springInit(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
@@ -666,22 +483,11 @@ void springInit(uint8_t index) {
     this->data.spring.isDisabled = false;
     this->data.spring.linkedCollapseTileIndex = -1;
 
-#ifdef __SNES__
-    // Springs render as a single standard sprite on SNES; leaving the old
-    // fixed extra-sprite reservation here corrupts the dynamic extra-sprite
-    // allocator used by balloons and other multi-sprite objects.
-    this->extraSpriteBase = PORT_EXTRA_SLOT_UNUSED;
-    this->extraSpriteCount = 0;
-#else
-    // Assign fixed OAM slot (4 sprites per 16x16 object)
-    // Player uses slots 0-3, objects start at slot 4
-    // Each object gets 4 consecutive slots based on its index
-    this->extraSpriteBase = 4 + (index * 4);
-    this->extraSpriteCount = 4;
-#endif
+    port_initSpringSpriteSlots(this, index);
 
     this->oamTile = SPRING_SPRITE_1;
     this->oamProps = 0x32; // priority 3, palette 2
+
     this->flags |= OBJ_FLAG_DIRTY;
 }
 
@@ -778,6 +584,9 @@ void springUpdate(uint8_t index) {
     this->flags |= OBJ_FLAG_DIRTY;
 }
 
+#endif
+
+#if PORT_OBJECT_ENABLE_BALLOON
 enum eBalloonState {BALLOON_STATE_IDLE = 0, BALLOON_STATE_POPPED = 1};
 PORT_FUNC_NES6_SNES4
 void balloonInit(uint8_t index) {
@@ -793,19 +602,16 @@ void balloonInit(uint8_t index) {
     this->flags |= OBJ_FLAG_DIRTY;
 }
 
-#ifdef __NES__
-PORT_DATA_BANK6
-#elif defined(__SNES__)
-PORT_DATA_BANK0
-#else
-PORT_DATA_BANK4
-#endif
-static const uint8_t balloonStringFrames[75] = {
+#if PORT_BALLOON_STRING_FRAME_COUNT != 0u
+PORT_DATA_NES6_SNES0
+static const uint8_t balloonStringFrames[PORT_BALLOON_STRING_FRAME_COUNT] = {
     BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2,
     BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1,
     BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_1, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2, BALLOON_STRING_2,
     BALLOON_STRING_2, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_3, BALLOON_STRING_1, BALLOON_STRING_1,
 };
+#endif
+
 #define BALLON_YTABLE_SIZE 304
 PORT_FUNC_NES6_SNES4
 static uint8_t balloonYOffset(uint16_t tableIndex) {
@@ -838,9 +644,11 @@ void balloonUpdate(uint8_t index) {
     bool isPlayerTouching = false;
 
     this->data.balloon.frameCount += 1;
-    if (this->data.balloon.frameCount >= sizeof(balloonStringFrames)) {
+#if PORT_BALLOON_STRING_FRAME_COUNT != 0u
+    if (this->data.balloon.frameCount >= PORT_BALLOON_STRING_FRAME_COUNT) {
         this->data.balloon.frameCount = 0;
     }
+#endif
 
     this->data.balloon.yTableIndex += 1;
     if (this->data.balloon.yTableIndex >= BALLON_YTABLE_SIZE) {
@@ -871,12 +679,15 @@ void balloonUpdate(uint8_t index) {
     }
 
     this->data.balloon.spriteYOffset = yOffset;
-    this->data.balloon.stringTile = balloonStringFrames[this->data.balloon.frameCount];
+    this->data.balloon.stringTile = PORT_BALLOON_STRING_TILE(this->data.balloon.frameCount);
     this->oamTile = BALLOON_SPRITE_1;
     this->oamProps = 0x36; // priority 3, palette 0
     this->flags |= OBJ_FLAG_DIRTY;
 }
 
+#endif
+
+#if PORT_OBJECT_ENABLE_PLATMOV
 PORT_FUNC_NES6_SNES2
 void platMovInit(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
@@ -899,7 +710,7 @@ void platMovInit(uint8_t index) {
     hitboxIndex = GLOBAL_ActiveLevel.movingPlatformCount * 4;
     this->data.platMov.hitboxIndex = hitboxIndex;
     GLOBAL_ActiveLevel.movingPlatformCount++;
-    this->data.platMov.acc = 0;
+    this->data.platMov.acc = PORT_PLATMOV_INITIAL_ACC(this);
     this->data.platMov.lastDelta = 0;
     this->flags |= OBJ_FLAG_DIRTY;
 }
@@ -909,53 +720,30 @@ void platMovUpdate(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
     uint8_t hitboxIndex = this->data.platMov.hitboxIndex;
 
-    //Fixed point math too expensive, trickery ensues, 0.65f speed is cursed
-    // Platform has solids=false in ccleste, so OBJ_move applies amount directly (no <=loop).
-    // Speed 0.65: accumulator triggers ~65% of frames, moving 1px each = 0.65 px/frame.
-    {
     int8_t platDelta = 0;
-    this->data.platMov.acc += 65;
-    if (this->data.platMov.acc >= 100) {
-        this->data.platMov.acc -= 100;
-        if (this->data.platMov.isMovingLeft) {
-            this->pos.x -= 1;
-            platDelta = -1;
-        }
-        else {
-            this->pos.x += 1;
-            platDelta = 1;
-        }
-    }
+    PORT_UPDATE_PLATMOV_POSITION(index, this, platDelta);
     // Store delta for player carry (ccleste carries player by platform delta, not spd.x)
     this->data.platMov.lastDelta = platDelta;
-    }
-
-
 
     // Platform hitbox: {0, 0, 16, 4} in game space
     // ccleste uses {0,0,16,8} at 128px with 8px-tall sprites.
     // NES renders platform via render_16x8_sprite = 8 screen px = 4 game px tall.
     // Hitbox height matches the visual: 4 game pixels.
-    GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex]     = GLOBAL_OBJList[index].pos.x;
-    GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex + 1] = GLOBAL_OBJList[index].pos.y;
-    GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex + 2] = GLOBAL_OBJList[index].pos.x + 16;
-    GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex + 3] = GLOBAL_OBJList[index].pos.y + 4;
+    int16_t platX = this->pos.x;
+    uint8_t platY = (uint8_t)this->pos.y;
+    uint8_t hitboxLeft = PORT_PLATMOV_HITBOX_LEFT(platX);
+    GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex]     = hitboxLeft;
+    GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex + 1] = platY;
+    GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex + 2] = PORT_PLATMOV_HITBOX_RIGHT(platX, hitboxLeft);
+    GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex + 3] = (uint8_t)(platY + 4u);
 
-    // Wrap with a 128-game-pixel period (= 256 screen-px) so the screen X — which
-    // is rendered via natural uint8 wrap of pos.x*2 — stays continuous across the
-    // snap. ccleste's [-16, 128] range has period 144 and would teleport on the
-    // SNES; this modular wrap matches the vbcc-era smooth-wrap behaviour at the
-    // cost of ~16 frames of cloud-step time per cycle on the right edge.
-    if (this->pos.x < -16) {
-        this->pos.x += 128;
-    } else if (this->pos.x > 111) {
-        this->pos.x -= 128;
-    }
-
-
+    PORT_PLATMOV_POST_HITBOX_WRAP(this);
     this->flags |= OBJ_FLAG_DIRTY;
 }
 
+#endif
+
+#if PORT_OBJECT_ENABLE_KEY_CHEST
 enum eKeyState {KEY_STATE_1 = 0, KEY_STATE_2 = 1, KEY_STATE_3 = 2, KEY_STATE_4 = 3};
 
 PORT_FUNC_NES6_SNES3
@@ -993,8 +781,11 @@ void keyUpdate(uint8_t index) {
                        (GLOBAL_PlayerData.objData.pos.y < this->pos.y + 1);
 
     if (isPlayerTouching) {
-        OBJ_DATA *chest = &GLOBAL_OBJList[this->data.key.linkedChestIndex];
-        chest->data.chest.keyIsCollected = true;
+        if (this->data.key.linkedChestIndex < GLOBAL_OBJ_LIST_SIZE &&
+            GLOBAL_OBJList[this->data.key.linkedChestIndex].eType == OBJ_CHEST) {
+            OBJ_DATA *chest = &GLOBAL_OBJList[this->data.key.linkedChestIndex];
+            chest->data.chest.keyIsCollected = true;
+        }
         this->eType = OBJ_UNUSED;
         this->flags |= OBJ_FLAG_DIRTY;
         port_buildKey(index);
@@ -1103,13 +894,14 @@ void chestUpdate(uint8_t index) {
     this->flags |= OBJ_FLAG_DIRTY;
 }
 
-PORT_FUNC_NES6_SNES4
-static bool monumentReserveHelper(void);
-#ifdef __SNES__
-static bool s_monumentTextReserved = false;
 #endif
 
-PORT_FUNC_NES6_SNES4
+#if PORT_OBJECT_ENABLE_MONUMENT
+PORT_FUNC_MONUMENT
+static bool monumentReserveHelper(void);
+static bool s_monumentTextReserved = false;
+
+PORT_FUNC_MONUMENT
 void monumentInit(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
     this->extraSpriteBase = PORT_EXTRA_SLOT_UNUSED;
@@ -1119,16 +911,12 @@ void monumentInit(uint8_t index) {
     this->flags |= OBJ_FLAG_DIRTY;
     // Update nametable to show the monument tile (monuments render as background tiles)
     port_updateCollapseTileNametable(index);
-#ifdef __SNES__
     s_monumentTextReserved = false;
     // Don't pre-reserve the monument's text cells here. The full reserve
     // eats ~45 of the 48 BG1 text slots, starving the room-title banner
     // that draws next in LoadRoomData. monumentUpdate reserves lazily on
     // first player touch, by which time the room-title has cleared and
     // freed its slots.
-#else
-    (void)monumentReserveHelper();
-#endif
 }
 
 PORT_DATA_BANK0
@@ -1137,25 +925,17 @@ static const unsigned char monumentText[][25] = {
     "this memorial to those ",
     " perished on the climb "
 };
-static unsigned char monumentBlankLine[] = "                            ";
-#define MONUMENT_TEXT_LINE_LEN 23u
-#ifdef __NES__
-#define MONUMENT_TEXT_X 20u
-#define MONUMENT_TEXT_Y 92u
-#define MONUMENT_TEXT_LINE_SPACING 4u
-#define MONUMENT_TEXT_CHAR_ADVANCE 5u
-#else
-#define MONUMENT_TEXT_X 8u
-#define MONUMENT_TEXT_Y 80u
-#define MONUMENT_TEXT_LINE_SPACING 8u
-#define MONUMENT_TEXT_CHAR_ADVANCE 5u
-#endif
+#define MONUMENT_TEXT_LINE_LEN PORT_MONUMENT_TEXT_LINE_LEN
+#define MONUMENT_TEXT_X PORT_MONUMENT_TEXT_X
+#define MONUMENT_TEXT_Y PORT_MONUMENT_TEXT_Y
+#define MONUMENT_TEXT_LINE_SPACING PORT_MONUMENT_TEXT_LINE_SPACING
+#define MONUMENT_TEXT_CHAR_ADVANCE PORT_MONUMENT_TEXT_CHAR_ADVANCE
 bool GLOBAL_MonumentTextDisplayed = false;
 uint8_t GLOBAL_MonumentCurLineCharCount = 0;
 uint8_t GLOBAL_MonumentCurLineNum = 0;
 static uint8_t s_monumentTextTick = 0;
 
-PORT_FUNC_NES6_SNES4
+PORT_FUNC_MONUMENT
 static void resetMonumentTextState(void) {
     GLOBAL_MonumentTextDisplayed = false;
     GLOBAL_MonumentCurLineCharCount = 0;
@@ -1163,9 +943,8 @@ static void resetMonumentTextState(void) {
     s_monumentTextTick = 0;
 }
 
-PORT_FUNC_NES6_SNES4
+PORT_FUNC_MONUMENT
 static bool monumentReserveHelper(void) {
-#ifdef __SNES__
     bool ok = true;
     ok = port_reservePico8RunN(MONUMENT_TEXT_X, MONUMENT_TEXT_Y, MONUMENT_TEXT_LINE_LEN, MONUMENT_TEXT_CHAR_ADVANCE) && ok;
     ok = port_reservePico8RunN(MONUMENT_TEXT_X,
@@ -1178,28 +957,18 @@ static bool monumentReserveHelper(void) {
                                MONUMENT_TEXT_CHAR_ADVANCE) && ok;
     s_monumentTextReserved = ok;
     return ok;
-#endif
-    return true;
 }
 
-PORT_FUNC_NES6_SNES4
+PORT_FUNC_MONUMENT
 static void monumentDrawCharHelper(uint8_t lineNum, uint8_t charIndex) {
-#ifdef __SNES__
     port_drawTextPico8N(&monumentText[lineNum][charIndex],
                         1u,
                         (uint8_t)(MONUMENT_TEXT_X + (charIndex * MONUMENT_TEXT_CHAR_ADVANCE)),
                         (uint8_t)(MONUMENT_TEXT_Y + (lineNum * MONUMENT_TEXT_LINE_SPACING)));
-#else
-    port_drawTextN(&monumentText[lineNum][charIndex],
-                   1u,
-                   (uint8_t)(MONUMENT_TEXT_X + (charIndex * MONUMENT_TEXT_CHAR_ADVANCE)),
-                   (uint8_t)(MONUMENT_TEXT_Y + (lineNum * MONUMENT_TEXT_LINE_SPACING)));
-#endif
 }
 
-PORT_FUNC_NES6_SNES4
+PORT_FUNC_MONUMENT
 static void monumentClearHelper(void) {
-#ifdef __SNES__
     (void)port_clearReservedPico8RunN(MONUMENT_TEXT_X, MONUMENT_TEXT_Y, MONUMENT_TEXT_LINE_LEN, MONUMENT_TEXT_CHAR_ADVANCE);
     (void)port_clearReservedPico8RunN(MONUMENT_TEXT_X,
                                       (uint8_t)(MONUMENT_TEXT_Y + MONUMENT_TEXT_LINE_SPACING),
@@ -1209,18 +978,10 @@ static void monumentClearHelper(void) {
                                       (uint8_t)(MONUMENT_TEXT_Y + (MONUMENT_TEXT_LINE_SPACING * 2u)),
                                       MONUMENT_TEXT_LINE_LEN,
                                       MONUMENT_TEXT_CHAR_ADVANCE);
-#else
-    port_drawText(monumentBlankLine, MONUMENT_TEXT_X, MONUMENT_TEXT_Y);
-    port_drawText(monumentBlankLine,
-                  MONUMENT_TEXT_X,
-                  (uint8_t)(MONUMENT_TEXT_Y + MONUMENT_TEXT_LINE_SPACING));
-    port_drawText(monumentBlankLine,
-                  MONUMENT_TEXT_X,
-                  (uint8_t)(MONUMENT_TEXT_Y + (MONUMENT_TEXT_LINE_SPACING * 2u)));
-#endif
+    s_monumentTextReserved = false;
 }
 
-PORT_FUNC_NES6_SNES4
+PORT_FUNC_MONUMENT
 void monumentUpdate(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
     bool isPlayerTouching;
@@ -1232,18 +993,17 @@ void monumentUpdate(uint8_t index) {
                        (GLOBAL_PlayerData.objData.pos.y > this->pos.y) &&
                        (GLOBAL_PlayerData.objData.pos.y < this->pos.y+16);
     if (isPlayerTouching) {
-#ifdef __SNES__
         if (!s_monumentTextReserved && !monumentReserveHelper()) {
             GLOBAL_MonumentTextDisplayed = false;
             s_monumentTextTick = 0u;
             return;
         }
-#endif
         GLOBAL_MonumentTextDisplayed = true;
-        s_monumentTextTick ^= 1u;
-        if (s_monumentTextTick != 0u) {
+        s_monumentTextTick++;
+        if (s_monumentTextTick < PORT_MONUMENT_TEXT_FRAMES_PER_CHAR) {
             return;
         }
+        s_monumentTextTick = 0u;
 
         if (GLOBAL_MonumentCurLineNum < 3u) {
             if (GLOBAL_MonumentCurLineCharCount < MONUMENT_TEXT_LINE_LEN) {
@@ -1261,10 +1021,31 @@ void monumentUpdate(uint8_t index) {
         resetMonumentTextState();
         monumentClearHelper();
     }
-
 }
 
-#ifdef __SNES__
+#ifdef __NES__
+extern uint8_t g_nesMonumentCallIndex;
+
+PORT_FUNC_MONUMENT
+void nes_monumentInitBanked(void) {
+    monumentInit(g_nesMonumentCallIndex);
+}
+
+PORT_FUNC_MONUMENT
+void nes_monumentUpdateBanked(void) {
+    monumentUpdate(g_nesMonumentCallIndex);
+}
+#endif
+#endif
+
+#if !PORT_OBJECT_ENABLE_MONUMENT
+bool GLOBAL_MonumentTextDisplayed = false;
+uint8_t GLOBAL_MonumentCurLineCharCount = 0;
+uint8_t GLOBAL_MonumentCurLineNum = 0;
+static uint8_t s_monumentTextTick = 0;
+static bool s_monumentTextReserved = false;
+#endif
+
 // Strings live in bank 5 alongside the format helpers that build them.
 // "old site" used to live here too but level 12 is now skipped, see
 // roomTitlePrep.
@@ -1402,26 +1183,7 @@ static void roomTitleDrawHelperFromBank5(void) {
     port_prg_bank_leave();
 }
 
-// In SNES mode 0, BG1 high-priority tiles sit BELOW sprite priority 3, so the
-// room-title text gets drawn under the player/hair/etc. While the banner is
-// visible, demote any priority-3 OAM entry to priority 2 — that puts BG1.hi
-// (text) above the sprites. Anything BG2.hi would also draw above the player
-// during this window, but the level layer doesn't use BG2 high-priority tiles
-// so the only visible effect is the intended one.
-extern union uOAMCopy GLOBAL_OAMCopy;
-PORT_FUNC_BANK5
-static void roomTitleDemoteSprites(void) {
-    uint8_t i;
-    for (i = 0u; i < 128u; ++i) {
-        uint8_t props = GLOBAL_OAMCopy.arr.OAMArray[i].PROPERTIES;
-        if ((props & 0x30u) == 0x30u) {
-            GLOBAL_OAMCopy.arr.OAMArray[i].PROPERTIES = (uint8_t)(props & 0xEFu);
-        }
-    }
-}
-
-#endif
-
+#if PORT_OBJECT_COMPILE_BIG_CHEST_CODE
 enum eBigChestState {BIG_CHEST_STATE_IDLE = 0, BIG_CHEST_STATE_OPEN_ANIM = 1, BIG_CHEST_STATE_OPENED = 2};
 
 // eBigChestSprite is defined in sprite_animation_enums.h
@@ -1435,6 +1197,7 @@ void bigChestInit(uint8_t index) {
     this->oamTile = BIG_CHEST_SPRITE_1;
     this->oamProps = 0x38; // priority 3, palette 4
     this->flags |= OBJ_FLAG_DIRTY;
+    PORT_BIG_CHEST_POST_INIT(this, index);
     // Update nametable to show the big chest tile (big chest renders as background tiles)
     port_updateCollapseTileNametable(index);
 }
@@ -1442,11 +1205,25 @@ void bigChestInit(uint8_t index) {
 PORT_FUNC_NES6_SNES4
 void bigChestUpdate(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
-    bool isPlayerTouching = (GLOBAL_PlayerData.objData.pos.x > this->pos.x - 4) &&
-                            (GLOBAL_PlayerData.objData.pos.x < this->pos.x+16) &&
-                            (GLOBAL_PlayerData.objData.pos.y > this->pos.y) &&
-                            (GLOBAL_PlayerData.objData.pos.y < this->pos.y+16);
+    bool isPlayerTouching = PORT_BIG_CHEST_PLAYER_TOUCHING(this);
 
+#if PORT_BIG_CHEST_OPEN_DELAY == 0
+    if (this->data.bigChest.state == BIG_CHEST_STATE_IDLE) {
+        if (isPlayerTouching) {
+            port_onBigChestOpenStart();
+            playSoundEffect(SOUND_EFFECT_BIG_CHEST);
+            PORT_BIG_CHEST_SPAWN_SMOKE(this->pos.x, this->pos.y);
+            PORT_BIG_CHEST_SPAWN_SMOKE(this->pos.x + 8, this->pos.y);
+            this->data.bigChest.state = BIG_CHEST_STATE_OPENED;
+            this->flags |= OBJ_FLAG_DIRTY;
+            port_updateCollapseTileNametable(index);
+            PORT_BIG_CHEST_OPEN_FINISH(this);
+        }
+    } else {
+        this->flags |= OBJ_FLAG_DIRTY;
+    }
+    return;
+#else
     this->oamTile = BIG_CHEST_SPRITE_1;
     this->oamProps = 0x38; // priority 3, palette 4
     this->flags |= OBJ_FLAG_DIRTY;
@@ -1454,12 +1231,10 @@ void bigChestUpdate(uint8_t index) {
     switch (this->data.bigChest.state) {
         case BIG_CHEST_STATE_IDLE:
             if (isPlayerTouching) {
-#ifndef __NES__
-                port_audioStopAll();
-#endif
+                port_onBigChestOpenStart();
                 playSoundEffect(SOUND_EFFECT_BIG_CHEST);
-                initObject(OBJ_SMOKE,this->pos.x,this->pos.y);
-                initObject(OBJ_SMOKE,this->pos.x+8,this->pos.y);
+                PORT_BIG_CHEST_SPAWN_SMOKE(this->pos.x, this->pos.y);
+                PORT_BIG_CHEST_SPAWN_SMOKE(this->pos.x + 8, this->pos.y);
                 this->data.bigChest.state = BIG_CHEST_STATE_OPEN_ANIM;
                 this->data.bigChest.frameCount = 0;
                 GLOBAL_ActiveLevel.shakeFrames = 60;
@@ -1470,13 +1245,12 @@ void bigChestUpdate(uint8_t index) {
             break;
         case BIG_CHEST_STATE_OPEN_ANIM:
             this->data.bigChest.frameCount += 1;
-            if (this->data.bigChest.frameCount > 60) {
+            if (this->data.bigChest.frameCount > PORT_BIG_CHEST_OPEN_DELAY) {
                 this->data.bigChest.state = BIG_CHEST_STATE_OPENED;
                 // Queue nametable update to show open state (top tiles cleared)
                 port_updateCollapseTileNametable(index);
                 // Spawn the double dash orb only once when transitioning to OPENED state
-                GLOBAL_ActiveLevel.swapCloudPal = true;
-                initObject(OBJ_DOUBLE_JUMP_ORB,this->pos.x+4,this->pos.y+4);
+                PORT_BIG_CHEST_OPEN_FINISH(this);
             }
             break;
         case BIG_CHEST_STATE_OPENED:
@@ -1485,16 +1259,10 @@ void bigChestUpdate(uint8_t index) {
             this->flags |= OBJ_FLAG_DIRTY;
             break;
     }
-}
-
-#ifdef __NES__
-PORT_DATA_BANK6
-#elif defined(__SNES__)
-PORT_DATA_BANK0
-#else
-PORT_DATA_BANK4
 #endif
-static const unsigned char flagBlankLine[] = "                ";
+}
+#endif
+
 bool GLOBAL_FlagOverlayShow = false;
 bool GLOBAL_FlagOverlayDirty = false;
 bool GLOBAL_FlagOverlayRevealDirty = false;
@@ -1505,60 +1273,8 @@ unsigned char GLOBAL_FlagOverlayLine0[17] = {0};
 unsigned char GLOBAL_FlagOverlayLine1[17] = {0};
 unsigned char GLOBAL_FlagOverlayLine2[17] = {0};
 
-PORT_FUNC_NES6_SNES4
-static void flagLineReset(char *line) {
-    uint8_t i;
-    for (i = 0; i < 17u; ++i) {
-        line[i] = '\0';
-    }
-}
-
-PORT_FUNC_NES6_SNES4
-static void flagAppendText(char *line, uint8_t *pos, const char *text) {
-    while (*text != '\0' && *pos < 16u) {
-        line[*pos] = *text;
-        (*pos)++;
-        text++;
-    }
-}
-
-PORT_FUNC_NES6_SNES4
-static void flagAppendDecimal(char *line, uint8_t *pos, uint16_t value) {
-    uint16_t divisor = 10000u;
-    bool started = false;
-    while (divisor > 0u && *pos < 16u) {
-        uint8_t digit = (uint8_t)(value / divisor);
-        if (digit != 0u || started || divisor == 1u) {
-            line[*pos] = (char)('0' + digit);
-            (*pos)++;
-            started = true;
-        }
-        value = (uint16_t)(value % divisor);
-        divisor /= 10u;
-    }
-}
-
-PORT_FUNC_NES6_SNES4
-static void flagAppendTwoDigits(char *line, uint8_t *pos, uint16_t value) {
-    if (*pos < 16u) {
-        line[*pos] = (char)('0' + ((value / 10u) % 10u));
-        (*pos)++;
-    }
-    if (*pos < 16u) {
-        line[*pos] = (char)('0' + (value % 10u));
-        (*pos)++;
-    }
-}
-
-PORT_FUNC_NES6_SNES4
-static void flagDrawLineWhiteOnBlack(const char *line, uint8_t length, uint8_t x, uint8_t y) {
-    uint8_t i;
-    for (i = 0u; i < length; ++i) {
-        port_drawCharWhiteOnBlack((uint8_t)line[i], (uint8_t)(x + (i * 5u)), y);
-    }
-}
-
-#ifdef __SNES__
+#if PORT_OBJECT_ENABLE_FLAG
+#ifndef PORT_FLAG_FORMAT_OVERLAY
 // Flag overlay text formatters live in bank 5 to free bank 4 space for the
 // pre-render dispatch. flagUpdate calls them via a fixed-mirror trampoline
 // (flagDrawHelperViaBank5) — bank switching has to originate from fixed
@@ -1650,61 +1366,13 @@ static void flagDrawHelperViaBank5(uint16_t score, uint16_t totalMinutes,
     flagDrawHelper(score, totalMinutes, seconds, deaths);
     port_prg_bank_leave();
 }
-#else
-PORT_FUNC_NES6_SNES4
-static void flagDrawHelper(uint16_t score, uint16_t totalMinutes, uint16_t seconds, uint16_t deaths) {
-    char line[17];
-    uint8_t pos;
-#ifdef __SNES__
-    flagLineReset(line);
-    pos = 0;
-    flagAppendText(line, &pos, "x");
-    flagAppendDecimal(line, &pos, score);
-    memcpy(GLOBAL_FlagOverlayLine0, line, sizeof(GLOBAL_FlagOverlayLine0));
-    GLOBAL_FlagOverlayLine0Len = pos;
-    flagLineReset(line);
-    pos = 0;
-    flagAppendTwoDigits(line, &pos, (uint16_t)(totalMinutes / 60u));
-    flagAppendText(line, &pos, ":");
-    flagAppendTwoDigits(line, &pos, (uint16_t)(totalMinutes % 60u));
-    flagAppendText(line, &pos, ":");
-    flagAppendTwoDigits(line, &pos, seconds);
-    memcpy(GLOBAL_FlagOverlayLine1, line, sizeof(GLOBAL_FlagOverlayLine1));
-    GLOBAL_FlagOverlayLine1Len = pos;
-    flagLineReset(line);
-    pos = 0;
-    flagAppendText(line, &pos, "deaths:");
-    flagAppendDecimal(line, &pos, deaths);
-    memcpy(GLOBAL_FlagOverlayLine2, line, sizeof(GLOBAL_FlagOverlayLine2));
-    GLOBAL_FlagOverlayLine2Len = pos;
-    GLOBAL_FlagOverlayShow = true;
-#else
-    port_drawText(flagBlankLine, 32, 4);
-    port_drawText(flagBlankLine, 32, 12);
-    port_drawText(flagBlankLine, 32, 20);
-    flagLineReset(line);
-    pos = 0;
-    flagAppendText(line, &pos, "BERRIES:");
-    flagAppendDecimal(line, &pos, score);
-    port_drawText((const unsigned char *)line, 32, 4);
-    flagLineReset(line);
-    pos = 0;
-    flagAppendTwoDigits(line, &pos, (uint16_t)(totalMinutes / 60u));
-    flagAppendText(line, &pos, ":");
-    flagAppendTwoDigits(line, &pos, (uint16_t)(totalMinutes % 60u));
-    flagAppendText(line, &pos, ":");
-    flagAppendTwoDigits(line, &pos, seconds);
-    port_drawText((const unsigned char *)line, 32, 12);
-    flagLineReset(line);
-    pos = 0;
-    flagAppendText(line, &pos, "DEATHS:");
-    flagAppendDecimal(line, &pos, deaths);
-    port_drawText((const unsigned char *)line, 32, 20);
+#define PORT_FLAG_FORMAT_OVERLAY(score, totalMinutes, seconds, deaths) \
+    flagDrawHelperViaBank5((score), (totalMinutes), (seconds), (deaths))
 #endif
-}
 #endif
 
-PORT_FUNC_NES6_SNES4
+#if PORT_OBJECT_ENABLE_FLAG
+PORT_NOINLINE PORT_FUNC_FLAG
 void flagInit(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
     this->pos.x += 5;
@@ -1723,12 +1391,13 @@ void flagInit(uint8_t index) {
     GLOBAL_FlagOverlayLine2[0] = '\0';
     GLOBAL_FlagOverlayDirty = false;
     GLOBAL_FlagOverlayRevealDirty = false;
-    this->oamTile = FLAG_SPRITE_1;
-    this->oamProps = 0x32; // priority 3, palette 2
+    this->oamTile = PORT_FLAG_SPRITE_1;
+    this->oamProps = PORT_FLAG_OAM_PROPS;
     this->flags |= OBJ_FLAG_DIRTY;
+    PORT_FLAG_POST_INIT(this, index);
 }
 
-PORT_FUNC_NES6_SNES4
+PORT_NOINLINE PORT_FUNC_FLAG
 void flagUpdate(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
     bool isPlayerTouching = (GLOBAL_PlayerData.objData.pos.x > this->pos.x - 8) &&
@@ -1743,16 +1412,16 @@ void flagUpdate(uint8_t index) {
 
     switch ((GLOBAL_FrameCount / 10u) % 3u) {
         case 0u:
-            this->oamTile = FLAG_SPRITE_1;
+            this->oamTile = PORT_FLAG_SPRITE_1;
             break;
         case 1u:
-            this->oamTile = FLAG_SPRITE_2;
+            this->oamTile = PORT_FLAG_SPRITE_2;
             break;
         default:
-            this->oamTile = FLAG_SPRITE_3;
+            this->oamTile = PORT_FLAG_SPRITE_3;
             break;
     }
-    this->oamProps = 0x32;
+    this->oamProps = PORT_FLAG_OAM_PROPS;
 
     if (statsChanged) {
         this->data.flag.score = GLOBAL_FruitCount;
@@ -1760,11 +1429,7 @@ void flagUpdate(uint8_t index) {
         this->data.flag.lastSeconds = GLOBAL_TimerSeconds;
         this->data.flag.lastMinutes = GLOBAL_TimerMinutes;
         this->data.flag.lastDeaths = GLOBAL_DeathCount;
-#ifdef __SNES__
-        flagDrawHelperViaBank5(this->data.flag.score, GLOBAL_TimerMinutes, GLOBAL_TimerSeconds, GLOBAL_DeathCount);
-#else
-        flagDrawHelper(this->data.flag.score, GLOBAL_TimerMinutes, GLOBAL_TimerSeconds, GLOBAL_DeathCount);
-#endif
+        PORT_FLAG_FORMAT_OVERLAY(this->data.flag.score, GLOBAL_TimerMinutes, GLOBAL_TimerSeconds, GLOBAL_DeathCount);
     }
 
     if (!this->data.flag.show && isPlayerTouching) {
@@ -1781,6 +1446,9 @@ void flagUpdate(uint8_t index) {
     this->flags |= OBJ_FLAG_DIRTY;
 }
 
+#endif
+
+#if PORT_OBJECT_ENABLE_DOUBLE_DASH_ORB
 PORT_FUNC_NES6_SNES3
 void doubleDashOrbInit(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
@@ -1792,12 +1460,25 @@ void doubleDashOrbInit(uint8_t index) {
     this->data.doubleJumpOrb.speedY = -4;  // ccleste ORB_init: spd.y=-4
     this->data.doubleJumpOrb.accelAccumulator = 0;
     this->flags |= OBJ_FLAG_DIRTY;
+    PORT_DOUBLE_DASH_ORB_POST_INIT(this, index);
 }
 
 PORT_FUNC_NES6_SNES3
 void doubleDashOrbUpdate(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
-    // Speed starts at -8 and decelerates by 1 every 2 frames.
+    // Speed starts upward and decelerates by 1 every 2 frames.
+#if PORT_DOUBLE_DASH_ORB_SIMPLE_UPDATE
+    if (PORT_DOUBLE_DASH_ORB_PLAYER_TOUCHING(this)) {
+        GLOBAL_DoubleDashUnlocked = true;
+        GLOBAL_PlayerData.dashesLeft = 2;
+        GLOBAL_PlayerData.doubleDashUnlocked = true;
+        GLOBAL_ActiveLevel.swapActivePalette = true;
+        this->eType = OBJ_UNUSED;
+        this->flags |= OBJ_FLAG_DIRTY;
+        port_buildDoubleDashOrb(index);
+        return;
+    }
+#else
     int16_t *speedY = &this->data.doubleJumpOrb.speedY;
     int16_t *accelAccumulator = &this->data.doubleJumpOrb.accelAccumulator;
 
@@ -1808,23 +1489,17 @@ void doubleDashOrbUpdate(uint8_t index) {
     // Every frame at 30fps: accumulate 2x to match original deceleration curve
     *accelAccumulator += 2;
     if (*accelAccumulator >= 4) {
-        *speedY += *accelAccumulator / 4;
-        *accelAccumulator %= 4;
+        *speedY += 1;
+        *accelAccumulator -= 4;
     }
 
     if (*speedY >= 0) {
-        bool isPlayerTouching = (GLOBAL_PlayerData.objData.pos.x > this->pos.x - 8) &&
-                                (GLOBAL_PlayerData.objData.pos.x < this->pos.x + 8) &&
-                                (GLOBAL_PlayerData.objData.pos.y > this->pos.y - 8) &&
-                                (GLOBAL_PlayerData.objData.pos.y < this->pos.y+8);
-        if (isPlayerTouching) {
+        if (PORT_DOUBLE_DASH_ORB_PLAYER_TOUCHING(this)) {
             GLOBAL_FreezeFrames = 10;
             GLOBAL_DoubleDashUnlocked = true;
             GLOBAL_PlayerData.dashesLeft = 2;
             GLOBAL_PlayerData.doubleDashUnlocked = true;
-#ifndef __NES__
             s_musicTimer = 45u;
-#endif
             GLOBAL_ActiveLevel.swapActivePalette = true;
             this->eType = OBJ_UNUSED;
             this->flags |= OBJ_FLAG_DIRTY;
@@ -1835,22 +1510,15 @@ void doubleDashOrbUpdate(uint8_t index) {
     else {
         this->pos.y += *speedY;
     }
+#endif
 }
+#endif
 
 PORT_FUNC_NES6_SNES3
 void strawberryInit(uint8_t index) {
     OBJ_DATA *strawberry = &GLOBAL_OBJList[index];
 
-#ifdef __NES__
-    // Assign fixed OAM slot (4 sprites per 16x16 object)
-    // Player uses slots 0-3, objects start at slot 4
-    // Each object gets 4 consecutive slots based on its index
-    strawberry->extraSpriteBase = 4 + (index * 4);
-    strawberry->extraSpriteCount = 4;
-#else
-    strawberry->extraSpriteBase = PORT_EXTRA_SLOT_UNUSED;
-    strawberry->extraSpriteCount = 0;
-#endif
+    port_initStrawberrySpriteSlots(strawberry, index);
 
     strawberry->data.strawberry.startY = strawberry->pos.y;
     strawberry->data.strawberry.frameCount = 0;
@@ -1860,6 +1528,7 @@ void strawberryInit(uint8_t index) {
     strawberry->flags |= OBJ_FLAG_DIRTY;
 }
 
+#if PORT_OBJECT_ENABLE_DECOR
 PORT_FUNC_NES6_SNES2
 void decoTreeInit(uint8_t index) {
     initSimpleDecorSprite(index, DECO_TREE_SPRITE_1, 0x32); // priority 3, palette 2
@@ -1868,12 +1537,9 @@ PORT_FUNC_NES6_SNES2
 void decoTreeUpdate(uint8_t index) {
     updateSimpleDecorSprite(index);
 }
-
-#ifdef __NES__
-PORT_DATA_BANK6
-#else
-PORT_DATA_BANK3
 #endif
+
+PORT_DATA_STRAWBERRY_UPDATE
 static const int8_t berry_y_positions[40] = {
     0,   1,   2,   2,   3,   4,   4,   4,   5,   5,
     5,   5,   5,   4,   4,   4,   3,   2,   2,   1,
@@ -1881,7 +1547,7 @@ static const int8_t berry_y_positions[40] = {
     -5,  -5,  -5,  -4,  -4,  -4,  -3,  -2,  -2,  -1
 };
 
-PORT_FUNC_NES6_SNES3
+PORT_NOINLINE PORT_FUNC_STRAWBERRY_UPDATE
 void strawberryUpdate(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
     uint8_t thisX = this->pos.x;
@@ -1895,26 +1561,13 @@ void strawberryUpdate(uint8_t index) {
 
     if (this->data.strawberry.isCollected) {
         if (this->data.strawberry.frameCount == 0) {
-            GLOBAL_ActiveLevel.textFlashActive = true;
-            GLOBAL_ActiveLevel.swapActivePalette = true;
+            PORT_STRAWBERRY_COLLECT_FIRST(this);
         }
         this->data.strawberry.frameCount += 1;
-        if ((this->data.strawberry.frameCount % 4) == 0) {
-            if (GLOBAL_ActiveLevel.textScrollActive && GLOBAL_ActiveLevel.textScrollOffsetY < 0xFFu) {
-                GLOBAL_ActiveLevel.textScrollOffsetY += 1;
-            }
-            if (this->data.strawberry.bgTextY > 0u) {
-                this->data.strawberry.bgTextY--;
-            }
-            this->pos.y = this->data.strawberry.bgTextY;
-        }
+        PORT_STRAWBERRY_COLLECT_STEP(this);
 
         if (this->data.strawberry.frameCount > 30) {
-            GLOBAL_ActiveLevel.textFlashActive = false;
-            GLOBAL_ActiveLevel.swapActivePalette = true;
-            GLOBAL_ActiveLevel.textScrollActive = false;
-            GLOBAL_ActiveLevel.textScrollOffsetX = 0;
-            GLOBAL_ActiveLevel.textScrollOffsetY = 0;
+            PORT_STRAWBERRY_COLLECT_FINISH(this);
             this->eType = OBJ_UNUSED;
             this->flags |= OBJ_FLAG_DIRTY;
             return;
@@ -1928,17 +1581,13 @@ void strawberryUpdate(uint8_t index) {
         uint8_t remainderY = this->pos.y%8;
 
         GLOBAL_PlayerData.dashesLeft = GLOBAL_PlayerData.doubleDashUnlocked ? 2 : 1;
-        collectCurrentRoomFruit();
+        PORT_COLLECT_CURRENT_ROOM_FRUIT();
         playSoundEffect(SOUND_EFFECT_STRAWBERRY);        
         this->data.strawberry.isCollected = true;
         this->data.strawberry.frameCount = 0;
         this->pos.x -= 4;
         this->pos.y -= 4;        
-        this->data.strawberry.bgTextX = this->pos.x;
-        this->data.strawberry.bgTextY = this->pos.y;
-        GLOBAL_ActiveLevel.textScrollActive = true;
-        GLOBAL_ActiveLevel.textScrollOffsetX = (uint8_t)(8u - ((remainderX * 2u) % 8u));
-        GLOBAL_ActiveLevel.textScrollOffsetY = (uint8_t)(8u - ((remainderY * 2u) % 8u));
+        PORT_STRAWBERRY_COLLECT_BEGIN(this, remainderX, remainderY);
         this->flags |= OBJ_FLAG_DIRTY;
         return;
     }
@@ -1951,6 +1600,7 @@ void strawberryUpdate(uint8_t index) {
     this->flags |= OBJ_FLAG_DIRTY;
 }
 
+#if PORT_OBJECT_ENABLE_FLYING_BERRY && !PORT_OBJECT_CUSTOM_FLYING_BERRY
 PORT_FUNC_NES6_SNES3
 void flyingBerryInit(uint8_t index) {
     OBJ_DATA *berry = &GLOBAL_OBJList[index];
@@ -2015,7 +1665,7 @@ void flyingBerryUpdate(uint8_t index) {
         uint8_t remainderY = this->pos.y%8;
 
         GLOBAL_PlayerData.dashesLeft = GLOBAL_PlayerData.doubleDashUnlocked ? 2 : 1;
-        collectCurrentRoomFruit();
+        PORT_COLLECT_CURRENT_ROOM_FRUIT();
         playSoundEffect(SOUND_EFFECT_STRAWBERRY);        
         this->data.flyingBerry.isCollected = true;
         this->data.flyingBerry.frameCount = 0;
@@ -2031,11 +1681,7 @@ void flyingBerryUpdate(uint8_t index) {
     }
 
     if (this->data.flyingBerry.isFlying) {
-        int16_t moveY;
-        this->data.flyingBerry.remY += this->data.flyingBerry.speedY;
-        moveY = (int16_t)((this->data.flyingBerry.remY + 32768) >> 16);
-        this->data.flyingBerry.remY -= INT_TO_FIXED(moveY);
-        this->pos.y += moveY;
+        PORT_FLYING_BERRY_STEP(this);
         if (this->pos.y < -16) {
             this->eType = OBJ_UNUSED;
             this->flags |= OBJ_FLAG_DIRTY;
@@ -2045,12 +1691,6 @@ void flyingBerryUpdate(uint8_t index) {
             this->data.flyingBerry.sfxDelay--;
             if (this->data.flyingBerry.sfxDelay == 0) {
                 playSoundEffect(SOUND_EFFECT_FLYING_BERRY);
-            }
-        }
-        if (this->data.flyingBerry.speedY > -0x00038000) {
-            this->data.flyingBerry.speedY -= 0x00004000;
-            if (this->data.flyingBerry.speedY < -0x00038000) {
-                this->data.flyingBerry.speedY = -0x00038000;
             }
         }
     } else {
@@ -2067,6 +1707,7 @@ void flyingBerryUpdate(uint8_t index) {
 
     this->flags |= OBJ_FLAG_DIRTY;
 }
+#endif
 
 PORT_FUNC_NES6
 void initObject(enum eOBJType eType, int16_t x, int16_t y) {
@@ -2085,133 +1726,64 @@ void initObject(enum eOBJType eType, int16_t x, int16_t y) {
             GLOBAL_OBJList[i].oamProps = 0;
             GLOBAL_OBJList[i].extraSpriteBase = PORT_EXTRA_SLOT_UNUSED;
             GLOBAL_OBJList[i].extraSpriteCount = 0;
-            if (eType == OBJ_SMOKE) {
-#ifndef __NES__
-                port_prg_bank_enter(2);
-#endif
-                smokeInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
+            if (false) {
+#if PORT_OBJECT_ENABLE_SMOKE
+            } else if (eType == OBJ_SMOKE) {
+                PORT_CALL_OBJECT_BANK2(smokeInit(i));
 #endif
             } else if (eType == OBJ_BREAKABLE_WALL) {
-#ifndef __NES__
-                port_prg_bank_enter(2);
-#endif
-                breakableWallInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+                PORT_CALL_OBJECT_BANK2(breakableWallInit(i));
+#if PORT_OBJECT_ENABLE_DECOR
             } else if (eType == OBJ_DECO_FLOWER) {
-#ifndef __NES__
-                port_prg_bank_enter(2);
-#endif
-                flowerInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
+                PORT_CALL_OBJECT_BANK2(flowerInit(i));
 #endif
             } else if (eType == OBJ_STRAWBERRY) {
-#ifndef __NES__
-                port_prg_bank_enter(3);
-#endif
-                strawberryInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+                PORT_CALL_OBJECT_BANK3(strawberryInit(i));
+#if PORT_OBJECT_ENABLE_DECOR
             } else if (eType == OBJ_DECO_TREE) {
-#ifndef __NES__
-                port_prg_bank_enter(2);
+                PORT_CALL_OBJECT_BANK2(decoTreeInit(i));
 #endif
-                decoTreeInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+#if PORT_OBJECT_ENABLE_SPRING
             } else if (eType == OBJ_SPRING) {
-#ifndef __NES__
-                port_prg_bank_enter(2);
+                PORT_INIT_SPRING_OBJECT(i);
 #endif
-                springInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+#if PORT_OBJECT_ENABLE_FLYING_BERRY
             } else if (eType == OBJ_FLYING_BERRY) {
-#ifndef __NES__
-                port_prg_bank_enter(3);
+                PORT_INIT_FLYING_BERRY_OBJECT(i);
 #endif
-                flyingBerryInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+#if PORT_OBJECT_ENABLE_COLLAPSE_TILE
             } else if (eType == OBJ_COLLAPSE_TILE) {
-#ifndef __NES__
-                port_prg_bank_enter(2);
+                PORT_CALL_OBJECT_BANK2(collapseTileInit(i));
 #endif
-                collapseTileInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+#if PORT_OBJECT_ENABLE_BALLOON
             } else if (eType == OBJ_BALLOON) {
-#ifndef __NES__
-                port_prg_bank_enter(4);
+                PORT_CALL_OBJECT_BANK4(balloonInit(i));
 #endif
-                balloonInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
+#if PORT_OBJECT_ENABLE_PLATMOV
+            } else if (PORT_IS_PLATMOV(eType)) {
+                PORT_CALL_OBJECT_BANK2(platMovInit(i));
 #endif
-            } else if (eType == OBJ_PLATMOV_L || eType == OBJ_PLATMOV_R) {
-#ifndef __NES__
-                port_prg_bank_enter(2);
-#endif
-                platMovInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+#if PORT_OBJECT_ENABLE_KEY_CHEST
             } else if (eType == OBJ_KEY) {
-#ifndef __NES__
-                port_prg_bank_enter(3);
-#endif
-                keyInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+                PORT_CALL_OBJECT_BANK3(keyInit(i));
             } else if (eType == OBJ_CHEST) {
-#ifndef __NES__
-                port_prg_bank_enter(3);
+                PORT_CALL_OBJECT_BANK3(chestInit(i));
 #endif
-                chestInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+#if PORT_OBJECT_ENABLE_MONUMENT_INIT
             } else if (eType == OBJ_MONUMENT) {
-#ifndef __NES__
-                port_prg_bank_enter(4);
+                PORT_INIT_MONUMENT_OBJECT(i);
 #endif
-                monumentInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+#if PORT_OBJECT_ENABLE_BIG_CHEST
             } else if (eType == OBJ_BIG_CHEST) {
-#ifndef __NES__
-                port_prg_bank_enter(4);
+                PORT_INIT_BIG_CHEST_OBJECT(i);
 #endif
-                bigChestInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+#if PORT_OBJECT_ENABLE_FLAG
             } else if (eType == OBJ_FLAG) {
-#ifndef __NES__
-                port_prg_bank_enter(4);
+                PORT_INIT_FLAG_OBJECT(i);
 #endif
-                flagInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
-#endif
+#if PORT_OBJECT_ENABLE_DOUBLE_DASH_ORB
             } else if (eType == OBJ_DOUBLE_JUMP_ORB) {
-#ifndef __NES__
-                port_prg_bank_enter(3);
-#endif
-                doubleDashOrbInit(i);
-#ifndef __NES__
-                port_prg_bank_leave();
+                PORT_CALL_OBJECT_BANK3(doubleDashOrbInit(i));
 #endif
             } else {
                 GLOBAL_OBJList[i].eType = OBJ_UNUSED;
@@ -2224,6 +1796,7 @@ void initObject(enum eOBJType eType, int16_t x, int16_t y) {
 }
 
 
+#if PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE || PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH
 PORT_FUNC_NES6
 static void clearObjectDirtyFlag(uint8_t index)
 {
@@ -2234,32 +1807,25 @@ PORT_FUNC_NES6_SNES2
 static void processObjectBank2(uint8_t index)
 {
     OBJ_DATA *obj = &GLOBAL_OBJList[index];
-#ifdef __NES__
-    uint8_t frameSlot = (uint8_t)((GLOBAL_FrameCount >> 1) & 0x01);
-#endif
+    bool shouldUpdate = port_shouldUpdateObject(obj->eType, GLOBAL_FrameCount);
 
     if (obj->eType == OBJ_COLLAPSE_TILE) {
         collapseTileUpdate(index);
     } else if (obj->eType == OBJ_SPRING) {
         springUpdate(index);
-    } else if (obj->eType == OBJ_PLATMOV_R || obj->eType == OBJ_PLATMOV_L) {
+    } else if (PORT_IS_PLATMOV(obj->eType)) {
         platMovUpdate(index);
     } else if (obj->eType == OBJ_BREAKABLE_WALL) {
         breakableWallUpdate(index);
     } else if (obj->eType == OBJ_SMOKE) {
-#ifdef __NES__
-        if (!frameSlot) smokeUpdate(index);
-#else
-        smokeUpdate(index);
-#endif
+        if (shouldUpdate) smokeUpdate(index);
+        else port_onObjectUpdateSkipped(obj);
     } else if (obj->eType == OBJ_DECO_TREE) {
-#ifndef __NES__
-        decoTreeUpdate(index);
-#endif
+        if (shouldUpdate) decoTreeUpdate(index);
+        else port_onObjectUpdateSkipped(obj);
     } else if (obj->eType == OBJ_DECO_FLOWER) {
-#ifndef __NES__
-        flowerUpdate(index);
-#endif
+        if (shouldUpdate) flowerUpdate(index);
+        else port_onObjectUpdateSkipped(obj);
     } else {
         return;
     }
@@ -2269,7 +1835,7 @@ static void processObjectBank2(uint8_t index)
             port_buildCollapseTile(index);
         } else if (obj->eType == OBJ_SPRING) {
             port_buildSpring(index);
-        } else if (obj->eType == OBJ_PLATMOV_R || obj->eType == OBJ_PLATMOV_L) {
+        } else if (PORT_IS_PLATMOV(obj->eType)) {
             port_buildPlatMov(index);
         } else if (obj->eType == OBJ_BREAKABLE_WALL) {
             port_buildBreakableWall(index);
@@ -2285,40 +1851,22 @@ PORT_FUNC_NES6_SNES3
 static void processObjectBank3(uint8_t index)
 {
     OBJ_DATA *obj = &GLOBAL_OBJList[index];
-#ifdef __NES__
-    uint8_t frameSlot = (uint8_t)((GLOBAL_FrameCount >> 1) & 0x01);
-#endif
+    bool shouldUpdate = port_shouldUpdateObject(obj->eType, GLOBAL_FrameCount);
 
     if (obj->eType == OBJ_CHEST) {
         chestUpdate(index);
     } else if (obj->eType == OBJ_KEY) {
-#ifdef __NES__
-        if (!frameSlot) keyUpdate(index);
-        else obj->flags |= OBJ_FLAG_DIRTY;
-#else
-        keyUpdate(index);
-#endif
+        if (shouldUpdate) keyUpdate(index);
+        else port_onObjectUpdateSkipped(obj);
     } else if (obj->eType == OBJ_DOUBLE_JUMP_ORB) {
-#ifdef __NES__
-        if (!frameSlot) doubleDashOrbUpdate(index);
-        else obj->flags |= OBJ_FLAG_DIRTY;
-#else
-        doubleDashOrbUpdate(index);
-#endif
+        if (shouldUpdate) doubleDashOrbUpdate(index);
+        else port_onObjectUpdateSkipped(obj);
     } else if (obj->eType == OBJ_STRAWBERRY) {
-#ifdef __NES__
-        if (!frameSlot) strawberryUpdate(index);
-        else obj->flags |= OBJ_FLAG_DIRTY;
-#else
-        strawberryUpdate(index);
-#endif
+        if (shouldUpdate) strawberryUpdate(index);
+        else port_onObjectUpdateSkipped(obj);
     } else if (obj->eType == OBJ_FLYING_BERRY) {
-#ifdef __NES__
-        if (!frameSlot) flyingBerryUpdate(index);
-        else obj->flags |= OBJ_FLAG_DIRTY;
-#else
-        flyingBerryUpdate(index);
-#endif
+        if (shouldUpdate) flyingBerryUpdate(index);
+        else port_onObjectUpdateSkipped(obj);
     } else {
         return;
     }
@@ -2342,23 +1890,19 @@ PORT_FUNC_NES6_SNES4
 static void processObjectBank4(uint8_t index)
 {
     OBJ_DATA *obj = &GLOBAL_OBJList[index];
-#ifdef __NES__
-    uint8_t frameSlot = (uint8_t)((GLOBAL_FrameCount >> 1) & 0x01);
-#endif
+    bool shouldUpdate = port_shouldUpdateObject(obj->eType, GLOBAL_FrameCount);
 
     if (obj->eType == OBJ_BALLOON) {
-#ifdef __NES__
-        if (!frameSlot) balloonUpdate(index);
-        else obj->flags |= OBJ_FLAG_DIRTY;
-#else
-        balloonUpdate(index);
-#endif
+        if (shouldUpdate) balloonUpdate(index);
+        else port_onObjectUpdateSkipped(obj);
     } else if (obj->eType == OBJ_MONUMENT) {
-        monumentUpdate(index);
+        PORT_UPDATE_MONUMENT_OBJECT_LOCAL(index);
+#if PORT_OBJECT_COMPILE_BIG_CHEST_CODE
     } else if (obj->eType == OBJ_BIG_CHEST) {
         bigChestUpdate(index);
+#endif
     } else if (obj->eType == OBJ_FLAG) {
-        flagUpdate(index);
+        PORT_UPDATE_FLAG_OBJECT(index);
     } else {
         return;
     }
@@ -2367,9 +1911,11 @@ static void processObjectBank4(uint8_t index)
         if (obj->eType == OBJ_BALLOON) {
             port_buildBalloon(index);
         } else if (obj->eType == OBJ_MONUMENT) {
-            port_buildMonument(index);
+            PORT_BUILD_MONUMENT_RUNTIME(index);
+#if PORT_OBJECT_COMPILE_BIG_CHEST_CODE
         } else if (obj->eType == OBJ_BIG_CHEST) {
             port_buildBigChest(index);
+#endif
         } else if (obj->eType == OBJ_FLAG) {
             port_buildFlag(index);
         }
@@ -2389,46 +1935,116 @@ static void processObject(uint8_t index)
             }
         }
     } else if (obj->eType == OBJ_COLLAPSE_TILE || obj->eType == OBJ_SPRING ||
-               obj->eType == OBJ_PLATMOV_R || obj->eType == OBJ_PLATMOV_L ||
+               PORT_IS_PLATMOV(obj->eType) ||
                obj->eType == OBJ_BREAKABLE_WALL || obj->eType == OBJ_SMOKE ||
                obj->eType == OBJ_DECO_TREE || obj->eType == OBJ_DECO_FLOWER) {
-#ifndef __NES__
-        port_prg_bank_enter(2);
-#endif
-        processObjectBank2(index);
-#ifndef __NES__
-        port_prg_bank_leave();
-#endif
+        PORT_CALL_OBJECT_BANK2(processObjectBank2(index));
     } else if (obj->eType == OBJ_CHEST || obj->eType == OBJ_KEY ||
                obj->eType == OBJ_DOUBLE_JUMP_ORB || obj->eType == OBJ_STRAWBERRY ||
                obj->eType == OBJ_FLYING_BERRY) {
-#ifndef __NES__
-        port_prg_bank_enter(3);
-#endif
-        processObjectBank3(index);
-#ifndef __NES__
-        port_prg_bank_leave();
-#endif
+        PORT_CALL_OBJECT_BANK3(processObjectBank3(index));
     } else if (obj->eType == OBJ_BALLOON || obj->eType == OBJ_MONUMENT ||
-               obj->eType == OBJ_BIG_CHEST || obj->eType == OBJ_FLAG) {
-#ifndef __NES__
-        port_prg_bank_enter(4);
+#if PORT_OBJECT_COMPILE_BIG_CHEST_CODE
+               obj->eType == OBJ_BIG_CHEST ||
 #endif
-        processObjectBank4(index);
-#ifndef __NES__
-        port_prg_bank_leave();
-#endif
+               obj->eType == OBJ_FLAG) {
+        PORT_CALL_OBJECT_BANK4(processObjectBank4(index));
     } else if (obj->flags & OBJ_FLAG_DIRTY) {
         clearObjectDirtyFlag(index);
     }
 }
+#endif
 
+PORT_NOINLINE PORT_FUNC_NES6
+static void updateRuntimeObjects(void) {
+#if PORT_GAMEPLAY_ENABLE_RUNTIME_OBJECT_UPDATE
+    uint8_t i;
+    for (i = 1; i < GLOBAL_OBJ_LIST_SIZE; i++) {
+        OBJ_DATA *obj = &GLOBAL_OBJList[i];
+        if (obj->eType == OBJ_UNUSED) {
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildUnused(i);
+            }
+        } else if (PORT_IS_PLATMOV(obj->eType)) {
+            PORT_CALL_OBJECT_BANK2(platMovUpdate(i));
+        } else if (obj->eType == OBJ_BREAKABLE_WALL && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_BREAKABLE_WALL)) {
+            PORT_CALL_OBJECT_BANK2(breakableWallUpdate(i));
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildBreakableWall(i);
+            }
+        } else if (obj->eType == OBJ_STRAWBERRY && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_STRAWBERRY)) {
+            PORT_CALL_STRAWBERRY_UPDATE(strawberryUpdate(i));
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildStrawberry(i);
+            }
+#if PORT_OBJECT_ENABLE_FLYING_BERRY
+        } else if (obj->eType == OBJ_FLYING_BERRY && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_FLYING_BERRY)) {
+            PORT_UPDATE_FLYING_BERRY_OBJECT(i);
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildFlyingBerry(i);
+            }
+#endif
+        } else if (obj->eType == OBJ_KEY && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_KEY)) {
+            PORT_CALL_OBJECT_BANK3(keyUpdate(i));
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildKey(i);
+            }
+        } else if (obj->eType == OBJ_CHEST && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_CHEST)) {
+            PORT_CALL_OBJECT_BANK3(chestUpdate(i));
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildChest(i);
+            }
+        } else if (obj->eType == OBJ_BALLOON && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_BALLOON)) {
+            PORT_CALL_OBJECT_BANK4(balloonUpdate(i));
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildBalloon(i);
+            }
+#if PORT_OBJECT_ENABLE_MONUMENT
+        } else if (obj->eType == OBJ_MONUMENT && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_MONUMENT)) {
+            PORT_UPDATE_MONUMENT_OBJECT(i);
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                PORT_BUILD_MONUMENT_RUNTIME(i);
+            }
+#endif
+#if PORT_OBJECT_ENABLE_BIG_CHEST
+        } else if (obj->eType == OBJ_BIG_CHEST && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_BIG_CHEST)) {
+            PORT_UPDATE_BIG_CHEST_OBJECT(i);
+#if PORT_OBJECT_COMPILE_BIG_CHEST_CODE
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildBigChest(i);
+            }
+#endif
+#endif
+        } else if (obj->eType == OBJ_COLLAPSE_TILE && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_COLLAPSE_TILE)) {
+            PORT_CALL_OBJECT_BANK2(collapseTileUpdate(i));
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildCollapseTile(i);
+            }
+        } else if (obj->eType == OBJ_SPRING && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_SPRING)) {
+            PORT_UPDATE_SPRING_OBJECT(i);
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildSpring(i);
+            }
+#if PORT_OBJECT_ENABLE_SMOKE
+        } else if (obj->eType == OBJ_SMOKE && PORT_SHOULD_UPDATE_RUNTIME_OBJECT(OBJ_SMOKE)) {
+            PORT_CALL_OBJECT_BANK2(
+                if (port_shouldUpdateObject(obj->eType, GLOBAL_FrameCount)) smokeUpdate(i);
+                else port_onObjectUpdateSkipped(obj);
+            );
+            if ((obj->flags & OBJ_FLAG_DIRTY) != 0u) {
+                port_buildSmoke(i);
+            }
+#endif
+        }
+    }
+#endif
+}
+
+#if PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE || PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH
 void updateAllObjects(void) {
     uint8_t i;
     port_beginSpriteBuild(&GLOBAL_PlayerData);
-#ifdef __NES__
-    port_prg_bank_enter(6);
-#endif
+    PORT_ENTER_OBJECT_BANKS();
     for (i = 0; i < GLOBAL_OBJ_LIST_SIZE; i++) {
         OBJ_DATA *obj = &GLOBAL_OBJList[i];
         if (obj->eType == OBJ_UNUSED && (obj->flags & OBJ_FLAG_DIRTY)) {
@@ -2439,36 +2055,22 @@ void updateAllObjects(void) {
             }
         }
     }
-#ifndef __NES__
-    port_prg_bank_enter(2);
-#endif
+    PORT_CALL_OBJECT_BANK2(
     for (i = 0; i < GLOBAL_OBJ_LIST_SIZE; i++) {
         processObjectBank2(i);
     }
-#ifndef __NES__
-    port_prg_bank_leave();
-#endif
-#ifndef __NES__
-    port_prg_bank_enter(3);
-#endif
+    );
+    PORT_CALL_OBJECT_BANK3(
     for (i = 0; i < GLOBAL_OBJ_LIST_SIZE; i++) {
         processObjectBank3(i);
     }
-#ifndef __NES__
-    port_prg_bank_leave();
-#endif
-#ifndef __NES__
-    port_prg_bank_enter(4);
-#endif
+    );
+    PORT_CALL_OBJECT_BANK4(
     for (i = 0; i < GLOBAL_OBJ_LIST_SIZE; i++) {
         processObjectBank4(i);
     }
-#ifndef __NES__
-    port_prg_bank_leave();
-#endif
-#ifdef __NES__
-    port_prg_bank_leave();
-#endif
+    );
+    PORT_LEAVE_OBJECT_BANKS();
     port_finishSpriteBuild();
 }
 
@@ -2477,6 +2079,7 @@ void updateAllObjects(void) {
 void rebuildAllSprites(void) {
     uint8_t i;
     port_beginSpriteBuild(&GLOBAL_PlayerData);
+    PORT_ENTER_OBJECT_BANKS();
     for (i = 0; i < GLOBAL_OBJ_LIST_SIZE; i++) {
         OBJ_DATA *obj = &GLOBAL_OBJList[i];
         if (obj->eType == OBJ_UNUSED) {
@@ -2489,8 +2092,10 @@ void rebuildAllSprites(void) {
             port_buildSpriteIfDirty(i, obj->eType);
         }
     }
+    PORT_LEAVE_OBJECT_BANKS();
     port_finishSpriteBuild();
 }
+#endif
 
 
 PORT_FUNC_NES6_SNES1
@@ -2502,34 +2107,31 @@ static void runGameplayFrame(void);
 static void refreshGameplaySprites(void);
 static PORT_NOINLINE bool shouldRunGameplayFrame(void);
 
-#ifndef __NES__
-    PORT_FUNC_BANK7
-    static void updateRoomMusic(uint16_t roomID) {
-        switch (roomID) {
-            case 1:
-                port_audioPlayMusic(MUSIC_PATTERN_LEVEL_START);
-                break;
-            case 12: // entered room (3,1), after leaving (2,1)
-                port_audioPlayMusic(MUSIC_PATTERN_WIDE_OPEN);
-                break;
-            case 13: // entered room (4,1), after leaving (3,1)
-                port_audioPlayMusic(MUSIC_PATTERN_WIND);
-                break;
-            case 22: // entered room (5,2), after leaving (4,2)
-                port_audioPlayMusic(MUSIC_PATTERN_WIDE_OPEN);
-                break;
-            case 31: // entered room (6,3), after leaving (5,3)
-                port_audioPlayMusic(MUSIC_PATTERN_WIDE_OPEN);
-                break;
-            default:
-                break;
-        }
+PORT_FUNC_BANK7
+static void updateRoomMusic(uint16_t roomID) {
+    switch (roomID) {
+        case 1:
+            port_audioPlayMusic(MUSIC_PATTERN_LEVEL_START);
+            break;
+        case 12: // entered room (3,1), after leaving (2,1)
+            port_audioPlayMusic(MUSIC_PATTERN_WIDE_OPEN);
+            break;
+        case 13: // entered room (4,1), after leaving (3,1)
+            port_audioPlayMusic(MUSIC_PATTERN_WIND);
+            break;
+        case 22: // entered room (5,2), after leaving (4,2)
+            port_audioPlayMusic(MUSIC_PATTERN_WIDE_OPEN);
+            break;
+        case 31: // entered room (6,3), after leaving (5,3)
+            port_audioPlayMusic(MUSIC_PATTERN_WIDE_OPEN);
+            break;
+        default:
+            break;
     }
-#endif
+}
 
 void LoadRoomData(uint16_t roomID) {
-    uint8_t i = 0;
-
+    s_pendingRoomLoad = 0u;
     GLOBAL_ActiveLevel.currentRoomID = roomID;
     GLOBAL_ActiveLevel.roomSizeX = 16;
     GLOBAL_ActiveLevel.roomSizeY = 16;
@@ -2537,40 +2139,45 @@ void LoadRoomData(uint16_t roomID) {
     GLOBAL_ActiveLevel.swapCloudPal = false;
     GLOBAL_ActiveLevel.swapActivePalette = true;
     GLOBAL_ActiveLevel.textFlashActive = false;
+    GLOBAL_ActiveLevel.textScrollActive = false;
+    GLOBAL_ActiveLevel.textScrollOffsetX = 0;
+    GLOBAL_ActiveLevel.textScrollOffsetY = 0;
+    GLOBAL_ActiveLevel.shakeFrames = 0;
     GLOBAL_MonumentTextDisplayed = false;
     GLOBAL_MonumentCurLineCharCount = 0;
     GLOBAL_MonumentCurLineNum = 0;
     s_monumentTextTick = 0;
-#ifdef __SNES__
     s_monumentTextReserved = false;
-#endif
 
     port_LoadRoomData(roomID);
 
-#ifdef __NES__
-    port_prg_bank_enter(6);
-#else
-    port_prg_bank_enter(1);
-#endif
-    playerInit(&GLOBAL_PlayerData);
-    port_prg_bank_leave();
+#if PORT_GAMEPLAY_ENABLE_PLAYER_INIT
+    PORT_CALL_PLAYER_BANK(playerInit(&GLOBAL_PlayerData));
+#if PORT_GAMEPLAY_ENABLE_INITIAL_PLAYER_SPRITE
     port_updatePlayerSprite(&GLOBAL_PlayerData);
-#ifdef __SNES__
-    port_prg_bank_enter(1);
-    port_updatePlayerHair(&GLOBAL_PlayerData);
-    port_prg_bank_leave();
+    PORT_UPDATE_PLAYER_HAIR_ON_LOAD(&GLOBAL_PlayerData);
+#endif
 #endif
 
+#if PORT_GAMEPLAY_ENABLE_OBJECT_INIT
+#if PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE
+    uint8_t i;
     port_beginSpriteBuild(&GLOBAL_PlayerData);
+    PORT_ENTER_OBJECT_BANKS();
     for (i = 0; i < GLOBAL_OBJ_LIST_SIZE; ++i) {
         processObject(i);
     }
+    PORT_LEAVE_OBJECT_BANKS();
     port_finishSpriteBuild();
-#ifndef __NES__
-    port_prg_bank_enter(7);
-    updateRoomMusic(roomID);
-    port_prg_bank_leave();
+#else
+    PORT_CALL_BANK1(updateRuntimeObjects());
+#endif
+#endif
+#if PORT_GAMEPLAY_ENABLE_ROOM_MUSIC
+    PORT_CALL_BANK7(updateRoomMusic(roomID));
+#endif
 
+#if PORT_GAMEPLAY_ENABLE_ROOM_TITLE
     // If the room has a flag, drain its overlay pre-render in one shot
     // here while the level transition still owns the frame, instead of
     // bleeding 80+ state-machine steps into early gameplay frames.
@@ -2590,9 +2197,7 @@ void LoadRoomData(uint16_t roomID) {
 
     // Draw the room-title overlay. roomTitleArm internally filters out
     // roomID 0 (title) and out-of-range rooms.
-    port_prg_bank_enter(5);
-    roomTitleArm();
-    port_prg_bank_leave();
+    PORT_CALL_BANK5(roomTitleArm());
 
     // Drain all BG1 text DMA synchronously while force-blank is still
     // engaged. Without this, the normal 2-slots-per-vblank throttle would
@@ -2603,15 +2208,16 @@ void LoadRoomData(uint16_t roomID) {
 }
 
 void LoadNextRoom(void) {
-    GLOBAL_ActiveLevel.currentRoomID++;
-    LoadRoomData(GLOBAL_ActiveLevel.currentRoomID);
+    s_pendingRoomLoad = (uint16_t)(GLOBAL_ActiveLevel.currentRoomID + 1u);
 }
 
-#if !defined(NDEBUG) && defined(__SNES__)
+#define CELESTE_ENABLE_DEBUG_LEVEL_SKIP 0
+
+#if CELESTE_ENABLE_DEBUG_LEVEL_SKIP && !defined(NDEBUG)
 static bool debugHandleLevelSkip(uint8_t inputState)
 {
     static uint8_t s_prevDebugSkipInput = 0u;
-    uint8_t pressed = (uint8_t)(GLOBAL_InputLo & (PORT_INPUT_L_MASK | PORT_INPUT_R_MASK));
+    uint8_t pressed = (uint8_t)(port_getInputLo() & (PORT_INPUT_L_MASK | PORT_INPUT_R_MASK));
     uint8_t newlyPressed = (uint8_t)(pressed & (uint8_t)~s_prevDebugSkipInput);
     uint16_t roomID = GLOBAL_ActiveLevel.currentRoomID;
 
@@ -2641,23 +2247,24 @@ void snesXC_nmi(void) { }
 
 int main(void){
     port_init();
+    if (!port_gameplayEnabled()) {
+        for (;;) {
+            port_idle();
+        }
+    }
+
     resetRunState();
-#ifndef __NES__
     s_inTitleScreen = true;
     port_setTitleMode(true);
     port_showTitleScreen();
     port_audioPlayMusic(MUSIC_PATTERN_TITLE);
-#else
-    GLOBAL_ActiveLevel.currentRoomID = 1;
-    LoadRoomData(GLOBAL_ActiveLevel.currentRoomID);
-#endif
 
-    s_lastGameplayFrame = (uint16_t)(GLOBAL_FrameCount - 1u);
+    s_lastGameplayFrame = (uint8_t)(GLOBAL_FrameCount - 1u);
     for (;;) {
         bool gameplayReady = onVblank();
 
         if (!gameplayReady) {
-            s_lastGameplayFrame = (uint16_t)(GLOBAL_FrameCount - 1u);
+            s_lastGameplayFrame = (uint8_t)(GLOBAL_FrameCount - 1u);
             continue;
         }
         if (shouldRunGameplayFrame()) {
@@ -2693,9 +2300,10 @@ void playerInit(struct sPlayerData* this){
     this->objData.pos.y = 128;
     this->spawnState = 0;
     this->spawnDelay = 0;
+    this->isFliped = false;
     this->objData.flags = OBJ_FLAG_DIRTY;
     this->objData.oamTile = PLAYER_SPRITE_IDLE;
-    this->objData.oamProps = 0x38;
+    this->objData.oamProps = PORT_PLAYER_OAM_PROPS(this, 0u);
     this->objData.extraSpriteBase = PORT_EXTRA_SLOT_UNUSED;
     this->objData.extraSpriteCount = 0;
     this->objData.flags |= OBJ_FLAG_DIRTY;
@@ -2709,7 +2317,6 @@ void playerInit(struct sPlayerData* this){
     this->spd.y = -INT_TO_FIXED(4);  // ccleste PLAYER_SPAWN_init: spd.y=-4
 
     this->eSriteState = PLAYER_SPRITE_IDLE;
-    this->isFliped = false;
 
     this->graceTimer = 0;
 
@@ -2718,13 +2325,8 @@ void playerInit(struct sPlayerData* this){
     this->dashCounter = 0;
     this->hasDashed = false;
     
-    //Reset collision flags
-#ifdef __NES__
-    port_restoreCollisionFlags(); // Re-derive from ROM
-#else
-    for (i = 0; i < 256; i++) {
-        GLOBAL_ActiveLevel.collisionFlagsArr[i] = GLOBAL_ActiveLevel.collisionFlagsReset[i];
-    }
+#if PORT_GAMEPLAY_ENABLE_PLAYER_COLLISION_RESTORE
+    port_restorePlayerCollisionFlags();
 #endif
     GLOBAL_ActiveLevel.movingPlatformCount = 0;
 
@@ -2737,20 +2339,24 @@ void playerInit(struct sPlayerData* this){
     }
 
     port_resetSprites();
-#ifdef __SNES__
     // Snap hair particles to the new player position before the per-frame
     // OAM update — otherwise the trail lerps in from the previous room.
-    port_resetPlayerHair(this);
-#endif
+    PORT_RESET_PLAYER_HAIR_ON_INIT(this);
+#if PORT_GAMEPLAY_ENABLE_OBJECT_INIT
     for (i = 0; i < (GLOBAL_ActiveLevel.objectCount*3); i+=3) {
         if (GLOBAL_ActiveLevel.objectData[i] != 0) {
             //Player spawn, remove from generated code in future
             if (GLOBAL_ActiveLevel.objectData[i] == 1) {
                 continue;
             }
+            if (!PORT_SHOULD_INIT_ROOM_OBJECT((enum eOBJType)GLOBAL_ActiveLevel.objectData[i])) {
+                continue;
+            }
             initObject(GLOBAL_ActiveLevel.objectData[i], GLOBAL_ActiveLevel.objectData[i+1]*8, GLOBAL_ActiveLevel.objectData[i+2]*8);
         }
     }
+#endif
+    port_initRoomRuntimeObjects();
     // Don't switch banks here - let the caller handle it. Switching banks while executing from bank 6 causes a crash.
 
 }
@@ -2844,12 +2450,12 @@ static bool OBJ_isSolidAt(struct sPlayerData* this, int16_t xOffset, int16_t yOf
         int16_t cBot   = y + 8;
         for (pi = 0; pi < GLOBAL_ActiveLevel.movingPlatformCount; pi++) {
             uint8_t base = pi * 4;
-            int16_t platL = GLOBAL_ActiveLevel.movingPlatformHitboxes[base];
-            int16_t platT = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+1];
-            int16_t platR = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+2];
-            int16_t platB = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+3];
+            uint8_t platL = GLOBAL_ActiveLevel.movingPlatformHitboxes[base];
+            uint8_t platT = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+1];
+            uint8_t platR = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+2];
+            uint8_t platB = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+3];
             // AABB overlap at offset: player hitbox overlaps platform?
-            if (pRight > platL && pLeft < platR && pBot > platT && pTop < platB) {
+            if (pBot > platT && pTop < platB && PORT_PLATMOV_HITBOX_OVERLAPS_X(pLeft, pRight, platL, platR)) {
                 // One-way: NOT already overlapping at current Y (can jump through from below)
                 if (!(cBot > platT && cTop < platB)) {
                     return true;
@@ -2927,6 +2533,7 @@ static void playerSpawnUpdate(struct sPlayerData* this) {
 
 #define FPS60_SCALE_FACTOR 1.0f
 PORT_FUNC_NES6_SNES1
+PORT_NOINLINE
 void playerUpdate(struct sPlayerData* this) {
     int16_t spdXstepInt;
     int16_t spdYStepInt;
@@ -2953,7 +2560,6 @@ void playerUpdate(struct sPlayerData* this) {
     bool  onWall = false;
     bool  btnJump = false;
     bool  btnDash = false;
-    int8_t i;
 
     if (!GLOBAL_ActiveLevel.isLevelLoadedVRAM) {
         //Prevents double room transitions
@@ -2964,6 +2570,7 @@ void playerUpdate(struct sPlayerData* this) {
     // state machine reaches the "done" sentinel (0xFF). Set in playerInit.
     if (this->spawnState != 0xFFu) {
         playerSpawnUpdate(this);
+        PORT_CALL_ROOM_RUNTIME_OBJECTS();
         return;
     }
 
@@ -3060,9 +2667,11 @@ void playerUpdate(struct sPlayerData* this) {
         if (inputX!=0 && OBJ_isSolidAt(this, inputX,0)) {
             maxfall=FP_MAXFALL_WALL;
             onWall = true;
+#if PORT_OBJECT_ENABLE_SMOKE
             if (randint16(0,10)<2) {
                 initObject(OBJ_SMOKE,this->objData.pos.x+inputX*6,this->objData.pos.y);
             }
+#endif
         }
 
         //Gravity
@@ -3216,14 +2825,13 @@ void playerUpdate(struct sPlayerData* this) {
         int16_t gBot   = cBot + 1;
         for (pi = 0; pi < GLOBAL_ActiveLevel.movingPlatformCount; pi++) {
             uint8_t base = pi * 4;
-            int16_t platL = GLOBAL_ActiveLevel.movingPlatformHitboxes[base];
-            int16_t platT = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+1];
-            int16_t platR = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+2];
-            int16_t platB = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+3];
+            uint8_t platL = GLOBAL_ActiveLevel.movingPlatformHitboxes[base];
+            uint8_t platT = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+1];
+            uint8_t platR = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+2];
+            uint8_t platB = GLOBAL_ActiveLevel.movingPlatformHitboxes[base+3];
             // One-way: overlaps at ground probe but NOT at current position
-            bool overlapsNow   = (cRight > platL && cLeft < platR && cBot > platT && cTop < platB);
-            bool overlapsBelow = (cRight > platL && cLeft < platR && gBot > platT && gTop < platB);
-            if (!overlapsNow && overlapsBelow) {
+            if (gBot > platT && gTop < platB && !(cBot > platT && cTop < platB) &&
+                PORT_PLATMOV_HITBOX_OVERLAPS_X(cLeft, cRight, platL, platR)) {
                 playerOnMovingPlatform = true;
                 this->movingPlatformIndex = pi;
                 // Don't zero spdYStepInt here — let the per-pixel Y loop
@@ -3273,7 +2881,7 @@ void playerUpdate(struct sPlayerData* this) {
         int8_t platDelta = 0;
         // Find the platform object to get its lastDelta
         for (pi = 1; pi < GLOBAL_OBJ_LIST_SIZE; pi++) {
-            if ((GLOBAL_OBJList[pi].eType == OBJ_PLATMOV_L || GLOBAL_OBJList[pi].eType == OBJ_PLATMOV_R) &&
+            if (PORT_IS_PLATMOV(GLOBAL_OBJList[pi].eType) &&
                 GLOBAL_OBJList[pi].data.platMov.hitboxIndex == (uint8_t)(this->movingPlatformIndex * 4)) {
                 platDelta = GLOBAL_OBJList[pi].data.platMov.lastDelta;
                 break;
@@ -3292,7 +2900,6 @@ void playerUpdate(struct sPlayerData* this) {
         playSoundEffect(SOUND_EFFECT_DEATH);
         GLOBAL_DeathCount++;
         GLOBAL_ActiveLevel.shakeFrames = 10;
-#ifdef __SNES__
         // Snapshot death position before playerInit overwrites it. Particles
         // are now a separate flat array (not OBJ entries) so spawn order vs
         // playerInit no longer matters for slot churn — ccleste celeste.c:1582.
@@ -3301,18 +2908,17 @@ void playerUpdate(struct sPlayerData* this) {
             int16_t deathY = this->objData.pos.y + 4;
             this->objData.pos.y = 128;
             playerInit(this);
-            spawnDeadParticlesViaBank2(deathX, deathY);
+            port_spawnDeadParticles(deathX, deathY);
+            port_restoreRoomRuntimeObjectsForSpriteRebuild();
             // playerInit's port_resetSprites cleared OAM for every slot; the
             // spawn-hop freeze gate around updateAllObjects will skip the
             // normal OBJ-OAM rebuild for ~25 frames, so other room sprites
             // (springs, invisible walls, etc.) would briefly disappear.
             // Force an OAM rebuild here so they reappear on the next vblank.
+#if PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH
             rebuildAllSprites();
-        }
-#else
-        this->objData.pos.y = 128;
-        playerInit(this);
 #endif
+        }
         return;
     }
 
@@ -3347,11 +2953,14 @@ void playerUpdate(struct sPlayerData* this) {
     }
 
     this->objData.oamTile = (uint8_t)this->eSriteState;
-    this->objData.oamProps = this->isFliped ? (uint8_t)(0x38u | 0x40u) : 0x38u;
+    this->objData.oamProps = PORT_PLAYER_OAM_PROPS(this, dashEffectTime);
     this->objData.flags |= OBJ_FLAG_DIRTY;
+    updateRuntimeObjects();
+    PORT_CALL_ROOM_RUNTIME_OBJECTS();
 }
 
 
+#if PORT_OBJECT_ENABLE_SMOKE
 // 16-bit LCG.
 static uint16_t global_randSeed = 0xBEEFu;
 PORT_FUNC_NES6
@@ -3370,119 +2979,14 @@ int16_t randint16(int16_t min, int16_t max) {
     randomValue = my_rand();
     return (int16_t)((randomValue % range) + min);
 }
-
-#ifndef __NES__
-// Pico-8 → SNES BGR15 conversions used by applyTitleFlash. ccleste's start-
-// game flash remaps the title's bright colors (pico-8 7/12/13) to one of
-// {10 yellow, 7 white, 2 dk purple, 1 dk blue, 0 black} depending on how
-// far into the 80-frame countdown we are.
-//   pico-8 0  (0,0,0)        = 0x0000
-//   pico-8 1  (29,43,83)     = 0x28A4
-//   pico-8 2  (126,37,83)    = 0x288F
-//   pico-8 7  (255,241,232)  = 0x73BF  (the original title palette[1])
-//   pico-8 10 (255,236,39)   = 0x17BF
-// Title palette[2]=0x4DD0 (pico-8 13 lavender) and palette[3]=0x7EA5
-// (pico-8 12 blue) — restored verbatim from python/title_screen_snes.h.
-#define TITLE_FLASH_BGR15_BLACK   0x0000u
-#define TITLE_FLASH_BGR15_DK_BLUE 0x28A4u
-#define TITLE_FLASH_BGR15_DK_PURP 0x288Fu
-#define TITLE_FLASH_BGR15_WHITE   0x73BFu
-#define TITLE_FLASH_BGR15_LAV     0x4DD0u
-#define TITLE_FLASH_BGR15_BLUE    0x7EA5u
-
-// Title-flash CGRAM staging. ApplyTitleFlash fills the byte buffer from bank
-// 7 during handleTitleScreenFrame; the actual CGRAM register writes are
-// deferred to port_vblank's early section (right after the HVBJOY sync), so
-// they happen at the *start* of vblank instead of partway through. Mid-
-// vblank CGRAM writes — especially after OAM DMA — were landing close
-// enough to active display that the backdrop visibly bled the flash colour.
-//
-// The 8-byte buffer aliases onto GLOBAL_FlagOverlayLine0 (declared at file
-// scope, 17 bytes, gameplay-only — dormant on the title screen). The
-// 1-byte dirty flag is its own BSS — kept tiny because we're at the
-// 128-byte heap-headroom floor.
-//
-// Buffer holds CGRAM[0x40..0x43] = BG3 palette 0 in mode 0:
-// {transparent, pico-8 7 white, pico-8 13 lavender, pico-8 12 blue}. The
-// transparent slot (0x40) is unused for display (mode 0 routes pixel-
-// value-0 to the master backdrop CGRAM[0]) but we rewrite it as 0 each
-// frame so it can't leak.
-#define GLOBAL_TitleFlashCgramBytes (GLOBAL_FlagOverlayLine0)
-uint8_t GLOBAL_TitleFlashCgramDirty = 0u;
-
-PORT_FUNC_BANK7
-static void applyTitleFlash(int8_t flash) {
-    uint16_t c = 0u;
-    bool doSwap = false;
-    if (flash > 10) {
-        // ccleste: default c=10 (no remap because c<10 gate is false),
-        // flipped to c=7 (remap) every 5 game-frames → strobe effect.
-        // ccleste runs at 30Hz, GLOBAL_FrameCount is per-vblank (60Hz),
-        // so divide by 2 to get a game-frame clock.
-        if (((GLOBAL_FrameCount >> 1) % 10u) < 5u) {
-            c = TITLE_FLASH_BGR15_WHITE;
-            doSwap = true;
-        }
-    } else if (flash > 5) {
-        c = TITLE_FLASH_BGR15_DK_PURP;
-        doSwap = true;
-    } else if (flash > 0) {
-        c = TITLE_FLASH_BGR15_DK_BLUE;
-        doSwap = true;
-    } else {
-        c = TITLE_FLASH_BGR15_BLACK;
-        doSwap = true;
-    }
-
-    GLOBAL_TitleFlashCgramBytes[0] = 0x00u;  // CGRAM[0x40] = 0 (transparent)
-    GLOBAL_TitleFlashCgramBytes[1] = 0x00u;
-    if (doSwap) {
-        uint8_t lo = (uint8_t)(c & 0xFFu);
-        uint8_t hi = (uint8_t)((c >> 8) & 0xFFu);
-        GLOBAL_TitleFlashCgramBytes[2] = lo; GLOBAL_TitleFlashCgramBytes[3] = hi;
-        GLOBAL_TitleFlashCgramBytes[4] = lo; GLOBAL_TitleFlashCgramBytes[5] = hi;
-        GLOBAL_TitleFlashCgramBytes[6] = lo; GLOBAL_TitleFlashCgramBytes[7] = hi;
-    } else {
-        // Restore originals for the c==10 strobe-back phase.
-        GLOBAL_TitleFlashCgramBytes[2] = (uint8_t)(TITLE_FLASH_BGR15_WHITE & 0xFFu);
-        GLOBAL_TitleFlashCgramBytes[3] = (uint8_t)(TITLE_FLASH_BGR15_WHITE >> 8);
-        GLOBAL_TitleFlashCgramBytes[4] = (uint8_t)(TITLE_FLASH_BGR15_LAV   & 0xFFu);
-        GLOBAL_TitleFlashCgramBytes[5] = (uint8_t)(TITLE_FLASH_BGR15_LAV   >> 8);
-        GLOBAL_TitleFlashCgramBytes[6] = (uint8_t)(TITLE_FLASH_BGR15_BLUE  & 0xFFu);
-        GLOBAL_TitleFlashCgramBytes[7] = (uint8_t)(TITLE_FLASH_BGR15_BLUE  >> 8);
-    }
-    GLOBAL_TitleFlashCgramDirty = 1u;
-}
-
-// Flush the staged title-flash CGRAM update. Called from port_vblank right
-// after the HVBJOY sync (well before OAM DMA) so the colour swap lands at
-// the start of vblank and can't bleed into active display. Lives in bank 7
-// to keep the fixed-mirror code small; the caller wraps with bank_enter(7)
-// / bank_leave().
-PORT_FUNC_BANK7
-void port_titleFlashFlush(void) {
-    REG_CGADD = 0x40u;
-    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[0];
-    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[1];
-    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[2];
-    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[3];
-    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[4];
-    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[5];
-    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[6];
-    REG_CGDATA = GLOBAL_TitleFlashCgramBytes[7];
-    // Force master backdrop CGRAM[0] back to black — the entry whose stray
-    // pulse the user originally reported. Keeps the title backdrop locked
-    // through the flash even if something else managed to write CGRAM[0].
-    REG_CGADD = 0x00u;
-    REG_CGDATA = 0x00u;
-    REG_CGDATA = 0x00u;
-}
+#endif
 
 // Whole title-screen tick lives in rom_bank_7 (otherwise the fixed mirror
-// overflows with the cheat-code state machine + dedication wiring).
-// Returns nothing; caller in onVblank just `return false` after it runs.
+// overflows with the cheat-code state machine + dedication wiring). It only
+// reports that gameplay should start; the fixed-bank caller performs the
+// room load so a banked return never depends on LoadRoomData's final bank.
 PORT_FUNC_BANK7
-static void handleTitleScreenFrame(void) {
+static bool handleTitleScreenFrame(void) {
     GLOBAL_InputState = port_getInputs();
     port_resetSprites();
     bool startGame = false;
@@ -3503,7 +3007,7 @@ static void handleTitleScreenFrame(void) {
         // write on the off frames, giving a 30Hz-paced flash.
         if ((GLOBAL_FrameCount & 1u) == 0u) {
             s_titleStartTimer--;
-            applyTitleFlash(s_titleStartTimer);
+            port_applyTitleFlash(s_titleStartTimer);
             if (s_titleStartTimer <= -30) {
                 startGame = true;
                 s_titleStartTimer = 0;
@@ -3547,7 +3051,7 @@ static void handleTitleScreenFrame(void) {
         }
         if (!cheatConsumed) {
             if ((GLOBAL_InputState & (PORT_INPUT_B_MASK | PORT_INPUT_Y_MASK | PORT_INPUT_START_MASK)) != 0u ||
-                (GLOBAL_InputLo & (PORT_INPUT_A_MASK | PORT_INPUT_X_MASK)) != 0u) {
+                (port_getInputLo() & (PORT_INPUT_A_MASK | PORT_INPUT_X_MASK)) != 0u) {
                 port_audioStopAll();
                 playSoundEffect(SOUND_EFFECT_TITLE_START);
                 // Match ccleste: set start_game_flash=50 then decrement once
@@ -3555,42 +3059,45 @@ static void handleTitleScreenFrame(void) {
                 s_titleStartTimer = 50;
                 s_titleStartActive = true;
                 s_titleStartTimer--;
-                applyTitleFlash(s_titleStartTimer);
+                port_applyTitleFlash(s_titleStartTimer);
             }
         }
     }
-    if (startGame) {
+    return startGame;
+}
+
+static void startGameplayFromTitle(void) {
+    {
         s_inTitleScreen = false;
         port_setTitleMode(false);
         port_showGameplayScreen();
-        GLOBAL_ActiveLevel.currentRoomID = 1;
+        GLOBAL_ActiveLevel.currentRoomID = PORT_START_ROOM_ID;
         GLOBAL_TimerFrames = 0;
         GLOBAL_TimerSeconds = 0;
         GLOBAL_TimerMinutes = 0;
-        LoadRoomData(1);
+        LoadRoomData(PORT_START_ROOM_ID);
     }
 }
-#endif
 
 static bool onVblank(void) {
     port_vblank();
     port_audioUpdate();
-#ifndef __NES__
     if (s_inTitleScreen) {
-        port_prg_bank_enter(7);
-        handleTitleScreenFrame();
-        port_prg_bank_leave();
+        bool startGame = false;
+        PORT_CALL_BANK7(startGame = handleTitleScreenFrame());
+        if (startGame) {
+            startGameplayFromTitle();
+        }
         return false;
     }
-#endif
 
     return true;
 }
 
 static PORT_NOINLINE bool shouldRunGameplayFrame(void)
 {
-    uint16_t currentFrame = GLOBAL_FrameCount;
-    if ((uint16_t)(currentFrame - s_lastGameplayFrame) < 2u) {
+    uint8_t currentFrame = (uint8_t)GLOBAL_FrameCount;
+    if ((uint8_t)(currentFrame - s_lastGameplayFrame) < 2u) {
         return false;
     }
     s_lastGameplayFrame = currentFrame;
@@ -3609,7 +3116,6 @@ static void runGameplayFrame(void) {
             }
         }
     }
-#ifndef __NES__
     if (s_musicTimer > 0u) {
         s_musicTimer--;
         if (s_musicTimer == 0u) {
@@ -3619,15 +3125,12 @@ static void runGameplayFrame(void) {
     // Banner clear countdown. Held at full value while force-blank is
     // pending so the visible 30-tick window starts the frame INIDISP
     // un-blanks (not the LoadRoomData frame).
-    if (s_roomTitleClearTimer != 0u && !s_pendingDisplayEnable) {
+    if (s_roomTitleClearTimer != 0u && !port_isDisplayEnablePending()) {
         --s_roomTitleClearTimer;
         if (s_roomTitleClearTimer == 0u) {
-            port_prg_bank_enter(4);
-            roomTitleClearHelper();
-            port_prg_bank_leave();
+            PORT_CALL_BANK4(roomTitleClearHelper());
         }
     }
-#endif
     if (GLOBAL_FreezeFrames > 0) {
         GLOBAL_FreezeFrames--;
         return;
@@ -3640,31 +3143,21 @@ static void runGameplayFrame(void) {
     if (debugHandleLevelSkip(GLOBAL_InputState)) {
         return;
     }
-#ifdef __NES__
-    port_prg_bank_enter(6);
-#else
-    port_prg_bank_enter(1);
-#endif
-    playerUpdate(&GLOBAL_PlayerData);
-    port_prg_bank_leave();
-#ifndef __NES__
+#if PORT_GAMEPLAY_ENABLE_PLAYER_UPDATE
+    PORT_CALL_PLAYER_BANK(playerUpdate(&GLOBAL_PlayerData));
+    if (s_pendingRoomLoad != 0u) {
+        uint16_t roomID = s_pendingRoomLoad;
+        LoadRoomData(roomID);
+        return;
+    }
     // Keep sprite transforms aligned with the same camera state used for next vblank.
-    port_prg_bank_enter(5);
-    syncCameraFromPlayer();
-    port_prg_bank_leave();
-#endif
+    PORT_CALL_BANK5(port_syncCameraFromPlayer(&GLOBAL_PlayerData));
     port_updatePlayerSprite(&GLOBAL_PlayerData);
-#ifdef __SNES__
-    port_prg_bank_enter(1);
-    port_updatePlayerHair(&GLOBAL_PlayerData);
-    port_prg_bank_leave();
+    PORT_CALL_PLAYER_HAIR(port_updatePlayerHair(&GLOBAL_PlayerData));
+    // Death particles tick every frame regardless of player spawnState.
+    port_tickDeadParticles();
 #endif
-#ifdef __SNES__
-    // Death particles tick every frame regardless of player spawnState — they
-    // live outside the OBJ system (separate flat array) so the freeze gate
-    // below doesn't apply, matching ccleste's dead_particles[] behaviour.
-    tickDeadParticlesViaBank2();
-#endif
+#if PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE
     // Pause all non-player object ticks during the level-intro hop, matching
     // ccleste's room-frozen feel while PLAYER_SPAWN animates. Player + hair
     // still update above; room sprites stay frozen at their LoadRoomData
@@ -3672,33 +3165,32 @@ static void runGameplayFrame(void) {
     if (GLOBAL_PlayerData.spawnState == 0xFFu) {
         updateAllObjects();
     }
-    port_renderTextOverlays();
+#endif
+#if PORT_GAMEPLAY_ENABLE_TEXT_OVERLAYS
+    PORT_CALL_TEXT_OVERLAYS(port_renderTextOverlays());
+#endif
     port_levelAnimAdvance();
-#ifdef __SNES__
+#if PORT_GAMEPLAY_ENABLE_ROOM_TITLE
     if (s_roomTitleClearTimer != 0u) {
-        port_prg_bank_enter(5);
-        roomTitleDemoteSprites();
-        port_prg_bank_leave();
+        PORT_CALL_BANK5(port_roomTitleDemoteSprites());
     }
 #endif
 }
 
 static void refreshGameplaySprites(void) {
+#if PORT_GAMEPLAY_ENABLE_PLAYER_SPRITE_REFRESH || PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH
     if (GLOBAL_FreezeFrames > 0) {
         return;
     }
-    port_updatePlayerSprite(&GLOBAL_PlayerData);
-#ifdef __SNES__
-    port_prg_bank_enter(1);
-    port_updatePlayerHair(&GLOBAL_PlayerData);
-    port_prg_bank_leave();
 #endif
+#if PORT_GAMEPLAY_ENABLE_PLAYER_SPRITE_REFRESH
+    port_updatePlayerSprite(&GLOBAL_PlayerData);
+    PORT_CALL_PLAYER_HAIR(port_updatePlayerHair(&GLOBAL_PlayerData));
+#endif
+#if PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH
     rebuildAllSprites();
-#ifdef __SNES__
     if (s_roomTitleClearTimer != 0u) {
-        port_prg_bank_enter(5);
-        roomTitleDemoteSprites();
-        port_prg_bank_leave();
+        PORT_CALL_BANK5(port_roomTitleDemoteSprites());
     }
 #endif
 }

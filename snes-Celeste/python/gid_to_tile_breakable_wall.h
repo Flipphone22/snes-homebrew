@@ -13,8 +13,8 @@ __attribute__((section(".prg_rom_5")))
 #endif
 const unsigned char gid_to_tile_breakable_wall[1][18] = {
     // GID 27 - BREAKABLE_WALL_SPRITE_1
-    // 4x4 grid: Row 1: 111, 184, 186, 118 | Row 2: 185, 114, 119, 187 | Row 3: 208, 146, 151, 210 | Row 4: 147, 209, 211, 152
-    { 111, 184, 186, 118, 185, 114, 119, 187, 208, 146, 151, 210, 147, 209, 211, 152, 0, 0 }
+    // 4x4 grid: Row 1: 122, 187, 189, 129 | Row 2: 188, 125, 130, 190 | Row 3: 211, 149, 154, 213 | Row 4: 150, 212, 214, 155
+    { 122, 187, 189, 129, 188, 125, 130, 190, 211, 149, 154, 213, 150, 212, 214, 155, 0, 0 }
 };
 
 #define GID_TO_TILE_BREAKABLE_WALL_COUNT 1

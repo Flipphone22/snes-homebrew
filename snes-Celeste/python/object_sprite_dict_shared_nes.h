@@ -7,6 +7,7 @@
 #define OBJECT_SPRITE_DICT_SHARED_NES_H
 
 // Lookup table: maps tile_idx -> compact_index (0xFF = not found)
+PORT_DATA_BANK5
 const unsigned char object_sprite_lookup_table[121] = {
     /* tile 0 */  255,
     /* tile 1 */  0,
@@ -127,55 +128,57 @@ const unsigned char object_sprite_lookup_table[121] = {
     /* tile 116 */  255,
     /* tile 117 */  255,
     /* tile 118 */  38,
-    /* tile 119 */  255,
+    /* tile 119 */  39,
     /* tile 120 */  255
 };
 
 // Compact sprite data array (only used entries)
 // Format: [pal_idx, tl, tr, bl, br]
-const unsigned char object_sprite_dict_compact[39][5] = {
+PORT_DATA_BANK5
+const unsigned char object_sprite_dict_compact[40][5] = {
     /* compact_idx 0: tile 1 */  { 3, 1, 2, 3, 4 },
     /* compact_idx 1: tile 2 */  { 3, 5, 6, 7, 8 },
     /* compact_idx 2: tile 3 */  { 3, 9, 10, 11, 12 },
-    /* compact_idx 3: tile 4 */  { 3, 1, 2, 13, 14 },
-    /* compact_idx 4: tile 5 */  { 3, 15, 16, 17, 18 },
-    /* compact_idx 5: tile 6 */  { 3, 19, 20, 21, 22 },
-    /* compact_idx 6: tile 7 */  { 3, 23, 24, 25, 26 },
-    /* compact_idx 7: tile 8 */  { 1, 27, 28, 29, 30 },
-    /* compact_idx 8: tile 9 */  { 1, 31, 32, 33, 30 },
-    /* compact_idx 9: tile 10 */  { 1, 0, 30, 0, 30 },
-    /* compact_idx 10: tile 11 */  { 2, 34, 35, 0, 0 },
-    /* compact_idx 11: tile 12 */  { 2, 36, 37, 0, 0 },
-    /* compact_idx 12: tile 13 */  { 2, 38, 39, 40, 41 },
-    /* compact_idx 13: tile 14 */  { 2, 42, 43, 44, 45 },
+    /* compact_idx 3: tile 4 */  { 3, 13, 14, 15, 16 },
+    /* compact_idx 4: tile 5 */  { 3, 17, 18, 19, 20 },
+    /* compact_idx 5: tile 6 */  { 3, 21, 22, 23, 24 },
+    /* compact_idx 6: tile 7 */  { 3, 25, 26, 27, 28 },
+    /* compact_idx 7: tile 8 */  { 2, 29, 30, 31, 32 },
+    /* compact_idx 8: tile 9 */  { 2, 33, 34, 31, 35 },
+    /* compact_idx 9: tile 10 */  { 2, 31, 36, 31, 36 },
+    /* compact_idx 10: tile 11 */  { 2, 37, 38, 0, 0 },
+    /* compact_idx 11: tile 12 */  { 2, 37, 38, 0, 0 },
+    /* compact_idx 12: tile 13 */  { 2, 39, 40, 41, 42 },
+    /* compact_idx 13: tile 14 */  { 2, 43, 44, 41, 45 },
     /* compact_idx 14: tile 15 */  { 2, 46, 47, 48, 49 },
-    /* compact_idx 15: tile 18 */  { 2, 56, 57, 58, 59 },
-    /* compact_idx 16: tile 19 */  { 2, 0, 0, 60, 61 },
-    /* compact_idx 17: tile 20 */  { 1, 62, 63, 64, 65 },
-    /* compact_idx 18: tile 22 */  { 0, 69, 70, 71, 72 },
-    /* compact_idx 19: tile 23 */  { 1, 73, 74, 75, 76 },
-    /* compact_idx 20: tile 24 */  { 1, 77, 78, 79, 80 },
-    /* compact_idx 21: tile 25 */  { 1, 81, 82, 83, 84 },
-    /* compact_idx 22: tile 26 */  { 0, 85, 86, 87, 88 },
-    /* compact_idx 23: tile 28 */  { 0, 91, 92, 93, 94 },
-    /* compact_idx 24: tile 29 */  { 0, 95, 96, 97, 98 },
-    /* compact_idx 25: tile 30 */  { 0, 99, 100, 101, 102 },
-    /* compact_idx 26: tile 31 */  { 0, 103, 104, 105, 106 },
-    /* compact_idx 27: tile 45 */  { 2, 135, 136, 137, 138 },
-    /* compact_idx 28: tile 46 */  { 2, 0, 0, 139, 140 },
-    /* compact_idx 29: tile 47 */  { 2, 0, 0, 141, 142 },
-    /* compact_idx 30: tile 64 */  { 1, 111, 184, 185, 114 },
-    /* compact_idx 31: tile 70 */  { 1, 0, 0, 201, 202 },
-    /* compact_idx 32: tile 71 */  { 1, 0, 0, 203, 204 },
-    /* compact_idx 33: tile 86 */  { 1, 220, 221, 222, 117 },
-    /* compact_idx 34: tile 87 */  { 1, 223, 224, 117, 225 },
-    /* compact_idx 35: tile 96 */  { 1, 226, 227, 228, 228 },
-    /* compact_idx 36: tile 97 */  { 1, 227, 229, 228, 228 },
-    /* compact_idx 37: tile 102 */  { 0, 240, 241, 242, 243 },
-    /* compact_idx 38: tile 118 */  { 0, 255, 256, 0, 0 }
+    /* compact_idx 15: tile 18 */  { 2, 50, 51, 52, 53 },
+    /* compact_idx 16: tile 19 */  { 2, 0, 0, 54, 55 },
+    /* compact_idx 17: tile 20 */  { 1, 56, 57, 58, 59 },
+    /* compact_idx 18: tile 22 */  { 0, 60, 61, 62, 63 },
+    /* compact_idx 19: tile 23 */  { 1, 104, 105, 106, 107 },
+    /* compact_idx 20: tile 24 */  { 1, 108, 109, 110, 111 },
+    /* compact_idx 21: tile 25 */  { 1, 112, 113, 114, 115 },
+    /* compact_idx 22: tile 26 */  { 0, 64, 65, 66, 67 },
+    /* compact_idx 23: tile 28 */  { 0, 64, 65, 66, 67 },
+    /* compact_idx 24: tile 29 */  { 0, 68, 69, 70, 71 },
+    /* compact_idx 25: tile 30 */  { 0, 72, 73, 74, 75 },
+    /* compact_idx 26: tile 31 */  { 0, 76, 77, 78, 79 },
+    /* compact_idx 27: tile 45 */  { 2, 80, 81, 82, 83 },
+    /* compact_idx 28: tile 46 */  { 2, 84, 85, 86, 87 },
+    /* compact_idx 29: tile 47 */  { 2, 88, 0, 89, 90 },
+    /* compact_idx 30: tile 64 */  { 1, 122, 187, 188, 125 },
+    /* compact_idx 31: tile 70 */  { 1, 0, 0, 204, 205 },
+    /* compact_idx 32: tile 71 */  { 1, 0, 0, 206, 207 },
+    /* compact_idx 33: tile 86 */  { 1, 224, 225, 226, 128 },
+    /* compact_idx 34: tile 87 */  { 1, 227, 228, 128, 229 },
+    /* compact_idx 35: tile 96 */  { 1, 230, 231, 232, 232 },
+    /* compact_idx 36: tile 97 */  { 1, 231, 233, 232, 232 },
+    /* compact_idx 37: tile 102 */  { 0, 91, 92, 93, 94 },
+    /* compact_idx 38: tile 118 */  { 2, 255, 256, 257, 0 },
+    /* compact_idx 39: tile 119 */  { 2, 244, 245, 246, 247 }
 };
 
 #define OBJECT_SPRITE_DICT_LOOKUP_TABLE_SIZE 121
-#define OBJECT_SPRITE_DICT_COMPACT_COUNT 39
+#define OBJECT_SPRITE_DICT_COMPACT_COUNT 40
 
 #endif // OBJECT_SPRITE_DICT_SHARED_NES_H

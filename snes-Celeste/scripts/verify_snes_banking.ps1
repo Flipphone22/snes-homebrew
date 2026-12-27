@@ -249,7 +249,7 @@ if ($mustRequireBank6) {
     Assert-SymbolInSection "processObjectBank2" "rom_bank_2"
     Assert-SymbolInSection "processObjectBank3" "rom_bank_3"
     Assert-SymbolInSection "processObjectBank4" "rom_bank_4"
-    Assert-SymbolInSection "syncCameraFromPlayer" "rom_bank_5"
+    Assert-SymbolInSection "port_syncCameraFromPlayer" "rom_bank_5"
     Assert-SymbolInSection "updateRoomMusic" "rom_bank_7"
     Assert-SymbolInSection "initObject" ".text"
     Assert-SymbolInSection "main" ".text"

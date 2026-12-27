@@ -12,11 +12,11 @@ __attribute__((section(".prg_rom_5")))
 #endif
 const unsigned char gid_to_tile_collapse[3][6] = {
     // GID 24 - COLLAPSE_TILE_SPRITE_1 (idle)
-    { 73, 74, 75, 76, 0, 0 },
+    { 104, 105, 106, 107, 0, 0 },
     // GID 25 - COLLAPSE_TILE_SPRITE_2 (collapsing)
-    { 77, 78, 79, 80, 0, 0 },
+    { 108, 109, 110, 111, 0, 0 },
     // GID 26 - COLLAPSE_TILE_SPRITE_3 (collapsing)
-    { 81, 82, 83, 84, 0, 0 }
+    { 112, 113, 114, 115, 0, 0 }
 };
 
 #define GID_TO_TILE_COLLAPSE_COUNT 3

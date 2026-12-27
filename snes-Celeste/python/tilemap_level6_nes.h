@@ -56,12 +56,25 @@ __attribute__((section(".prg_rom_1"))) const unsigned char palette_sprite_level6
     // Sprite Palette 1
     { 0x0d, 0x28, 0x15, 0x0c },
     // Sprite Palette 2
-    { 0x0d, 0x28, 0x31, 0x00 },
+    { 0x0d, 0x27, 0x31, 0x00 },
     // Sprite Palette 3 (Player)
     { 0x0d, 0x15, 0x36, 0x1b }
 };
 
 #define PALETTE_SPRITE_LEVEL6_COUNT 4
+
+// Collision data for layer 'level6' (RLE count,value pairs)
+__attribute__((section(".prg_rom_29"))) const unsigned char collision_level6_nes_rle[] = {
+    0x03, 0x01, 0x01, 0x00, 0x08, 0x01, 0x02, 0x00, 0x07, 0x01, 0x01, 0x00, 0x06, 0x01, 0x02, 0x00,
+    0x0e, 0x01, 0x02, 0x00, 0x0e, 0x01, 0x02, 0x00, 0x07, 0x01, 0x01, 0x00, 0x03, 0x01, 0x05, 0x00,
+    0x02, 0x01, 0x02, 0x00, 0x03, 0x01, 0x09, 0x00, 0x02, 0x01, 0x02, 0x00, 0x03, 0x08, 0x08, 0x00,
+    0x02, 0x01, 0x0e, 0x00, 0x03, 0x01, 0x40, 0x00, 0x03, 0x01, 0x0d, 0x00, 0x07, 0x01, 0x07, 0x00,
+    0x03, 0x01, 0x01, 0x00, 0x05, 0x01, 0x03, 0x00, 0x0a, 0x01, 0x01, 0x00, 0x02, 0x01, 0x03, 0x00,
+    0x04, 0x01, 0x01, 0x00, 0x01, 0x01
+};
+
+#define COLLISION_LEVEL6_NES_RLE_SIZE 86
+#define COLLISION_LEVEL6_NES_BANK 29
 
 // Object data for layer 'level6'
 __attribute__((section(".prg_rom_1"))) const unsigned char object_level6[] = {
@@ -78,26 +91,26 @@ __attribute__((section(".prg_rom_1"))) const unsigned char object_sprite_level6[
     1, 3, 1, 2, 3, 4,
     2, 3, 5, 6, 7, 8,
     3, 3, 9, 10, 11, 12,
-    4, 3, 1, 2, 13, 14,
-    5, 3, 15, 16, 17, 18,
-    6, 3, 19, 20, 21, 22,
-    7, 3, 23, 24, 25, 26,
-    9, 1, 31, 32, 33, 30,
-    10, 1, 0, 30, 0, 30,
-    11, 2, 34, 35, 0, 0,
-    12, 2, 36, 37, 0, 0,
-    13, 2, 38, 39, 40, 41,
-    14, 2, 42, 43, 44, 45,
+    4, 3, 13, 14, 15, 16,
+    5, 3, 17, 18, 19, 20,
+    6, 3, 21, 22, 23, 24,
+    7, 3, 25, 26, 27, 28,
+    9, 2, 33, 34, 31, 35,
+    10, 2, 31, 36, 31, 36,
+    11, 2, 37, 38, 0, 0,
+    12, 2, 37, 38, 0, 0,
+    13, 2, 39, 40, 41, 42,
+    14, 2, 43, 44, 41, 45,
     15, 2, 46, 47, 48, 49,
-    22, 0, 69, 70, 71, 72,
-    23, 1, 73, 74, 75, 76,
-    29, 0, 95, 96, 97, 98,
-    30, 0, 99, 100, 101, 102,
-    31, 0, 103, 104, 105, 106,
-    45, 2, 135, 136, 137, 138,
-    46, 2, 0, 0, 139, 140,
-    47, 2, 0, 0, 141, 142,
-    64, 1, 111, 184, 185, 114,
+    22, 0, 60, 61, 62, 63,
+    23, 1, 104, 105, 106, 107,
+    29, 0, 68, 69, 70, 71,
+    30, 0, 72, 73, 74, 75,
+    31, 0, 76, 77, 78, 79,
+    45, 2, 80, 81, 82, 83,
+    46, 2, 84, 85, 86, 87,
+    47, 2, 88, 0, 89, 90,
+    64, 1, 122, 187, 188, 125,
 };
 
 #define OBJECT_SPRITE_LEVEL6_COUNT 23
@@ -111,7 +124,7 @@ __attribute__((section(".prg_rom_1"))) const unsigned char palette_object_level6
     // Object Palette 1
     { 0x0d, 0x28, 0x15, 0x0c },
     // Object Palette 2
-    { 0x0d, 0x28, 0x31, 0x00 }
+    { 0x0d, 0x27, 0x31, 0x00 }
 };
 
 #define PALETTE_OBJECT_LEVEL6_COUNT 3
