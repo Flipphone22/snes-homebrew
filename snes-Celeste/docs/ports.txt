@@ -1,0 +1,25 @@
+Console                 ROM (docs/roms)              Toolchain             CPU
+----------------------  ---------------------------  --------------------  ----------
+NES                     05_nes.nes                   llvm-mos              6502
+SNES                    12_snes.smc                  llvm-mos              65816
+Atari 5200              17_atari5200.a52             llvm-mos              6502
+Atari 400/800/XL/XE     18_atari8bit.car             llvm-mos              6502
+Atari 7800              16_atari7800.a78             llvm-mos              6502
+Atari Lynx              15_lynx.lnx                  llvm-mos              65C02
+PC Engine               11_pcengine.pce              llvm-mos              HuC6280
+Supervision             19_supervision.sv            llvm-mos              65C02
+Commodore 64            20_c64.crt                   llvm-mos              6510
+Master System           04_sms.sms                   GBDK 4.6 (SDCC)       Z80
+Game Gear               07_gamegear.gg               GBDK 4.6 (SDCC)       Z80
+Game Boy + Color        10_gameboy_and_color.gbc     GBDK 4.6 (SDCC)       Sharp SM83
+SG-1000                 06_sg1000.sg                 GBDK 4.6 (SDCC)       Z80
+ColecoVision            21_colecovision.col          GBDK 4.6 (SDCC)       Z80
+MSX                     23_msx.rom                   GBDK 4.6 (SDCC)       Z80
+Genesis                 09_genesis.md                m68k gcc (SGDK)       68000
+Neo Geo                 02_neogeo.neo                m68k gcc (ngdevkit)   68000
+WonderSwan + Color      14_wonderswan_and_color.wsc  Wonderful             V30MZ
+Neo Geo Pocket + Color  13_ngp_and_color.ngc         NgpCraft              TLCS-900/H
+Arduboy                 24_arduboy.hex               avr-gcc 16            ATmega32U4
+Pokemon mini            25_pokemini.min              SDCC f8 + translator  S1C88
+
+NES, SNES, Atari 5200, Atari 400/800/XL/XE, Atari 7800, Atari Lynx, PC Engine, Supervision, Commodore 64, Master System, Game Gear, Game Boy + Color, SG-1000, ColecoVision, MSX, Genesis, Neo Geo, WonderSwan + Color, Neo Geo Pocket + Color, Arduboy, Pokemon mini

@@ -1,17 +1,5 @@
 //LoROM mememory map
 #include "fixedPointSNES.h"
-
-#include <inttypes.h>
-//#include <STDINT.H> // STDINT is cursed on wdc816cc
-
-#include <STDIO.H>
-#include <STRING.H>
-#include <STDARG.h>
-#include <stdbool.h>
-#include <limits.h>
-
-#include "../shared/src/snes_regs_xc.h"
-#include "../shared/src/initsnes.h"
 #include "port/port.h"
 
 // 60fps vs 30fps physics scaling factor
@@ -104,7 +92,7 @@ extern uint8_t GLOBAL_InputState;
 
 uint8_t GLOBAL_InputState = 0;
 
-OBJ_DATA GLOBAL_OBJList[GLOBAL_OBJ_LIST_SIZE] = {0};
+OBJ_DATA GLOBAL_OBJList[GLOBAL_OBJ_LIST_SIZE];
 
 volatile uint16_t GLOBAL_FrameCount = 0;
 static volatile uint8_t s_lastGameplayFrame = 0u;
@@ -1059,8 +1047,14 @@ static const unsigned char roomTitle_Summit[]  = "summit";
 // Saves 18 bytes of near-RAM BSS.
 extern unsigned char GLOBAL_FlagOverlayLine0[17];
 extern unsigned char GLOBAL_FlagOverlayLine1[17];
+#if PORT_ROOM_TITLE_OWN_BUFFERS
+// These consoles draw the flag overlay later, so the title must leave it alone.
+static unsigned char s_roomTitleAltBuf[ROOM_TITLE_ALT_MAX_LEN + 1u];
+static unsigned char s_roomTitleTimerBuf[ROOM_TITLE_TIMER_LEN + 1u];
+#else
 #define s_roomTitleAltBuf   GLOBAL_FlagOverlayLine0
 #define s_roomTitleTimerBuf GLOBAL_FlagOverlayLine1
+#endif
 static uint8_t s_roomTitleAltLen = 0u;
 static uint8_t s_roomTitleAltX = 0u;
 
@@ -1796,7 +1790,68 @@ void initObject(enum eOBJType eType, int16_t x, int16_t y) {
 }
 
 
-#if PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE || PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH
+#if PORT_OBJECTS_DRAWN_BY_PORT
+// An untouched tile has nothing to do. Rooms have many, so check that cheaply.
+static bool isIdleTileOutOfReach(const OBJ_DATA *tile)
+{
+    return tile->data.collapseTile.state == COLLAPSE_TILE_STATE_IDLE && tile->oamTile == COLLAPSE_TILE_SPRITE_1 &&
+           ((uint8_t)((uint8_t)tile->pos.x - (uint8_t)GLOBAL_PlayerData.objData.pos.x + 10u) > 20u ||
+            (uint8_t)((uint8_t)tile->pos.y - (uint8_t)GLOBAL_PlayerData.objData.pos.y + 10u) > 20u);
+}
+
+// These consoles draw from the object list, so an object only needs its update.
+static void processObject(uint8_t index)
+{
+    switch (GLOBAL_OBJList[index].eType) {
+        case OBJ_COLLAPSE_TILE:
+            if (!isIdleTileOutOfReach(&GLOBAL_OBJList[index])) collapseTileUpdate(index);
+            break;
+        case OBJ_SPRING: springUpdate(index); break;
+        case OBJ_PLATMOV_L:
+        case OBJ_PLATMOV_R: platMovUpdate(index); break;
+        case OBJ_BREAKABLE_WALL: breakableWallUpdate(index); break;
+        case OBJ_SMOKE: smokeUpdate(index); break;
+        case OBJ_CHEST: chestUpdate(index); break;
+        case OBJ_KEY: keyUpdate(index); break;
+        case OBJ_DOUBLE_JUMP_ORB: doubleDashOrbUpdate(index); break;
+        case OBJ_STRAWBERRY: strawberryUpdate(index); break;
+        case OBJ_FLYING_BERRY: flyingBerryUpdate(index); break;
+        case OBJ_BALLOON: balloonUpdate(index); break;
+        case OBJ_MONUMENT: monumentUpdate(index); break;
+        case OBJ_BIG_CHEST: bigChestUpdate(index); break;
+        case OBJ_FLAG: flagUpdate(index); break;
+        default: break;
+    }
+}
+
+// Which pass updates each type. The passes keep the order of the banked consoles.
+static const uint8_t updatePass[OBJ_FLAG + 1] = {
+    [OBJ_COLLAPSE_TILE] = 1, [OBJ_SPRING] = 1, [OBJ_PLATMOV_L] = 1, [OBJ_PLATMOV_R] = 1,
+    [OBJ_BREAKABLE_WALL] = 1, [OBJ_SMOKE] = 1,
+    [OBJ_CHEST] = 2, [OBJ_KEY] = 2, [OBJ_DOUBLE_JUMP_ORB] = 2, [OBJ_STRAWBERRY] = 2, [OBJ_FLYING_BERRY] = 2,
+    [OBJ_BALLOON] = 3, [OBJ_MONUMENT] = 3, [OBJ_BIG_CHEST] = 3, [OBJ_FLAG] = 3
+};
+
+static void updateObjectsOfPass(uint8_t pass)
+{
+    const OBJ_DATA *obj = &GLOBAL_OBJList[1];
+    uint8_t i;
+    for (i = 1; i < GLOBAL_OBJ_LIST_SIZE; i++) {
+        if (obj->eType != OBJ_UNUSED && updatePass[obj->eType] == pass) {
+            processObject(i);
+        }
+        obj++;
+    }
+}
+
+void updateAllObjects(void)
+{
+    updateObjectsOfPass(1);
+    updateObjectsOfPass(2);
+    updateObjectsOfPass(3);
+}
+
+#elif PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE || PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH
 PORT_FUNC_NES6
 static void clearObjectDirtyFlag(uint8_t index)
 {
@@ -1820,12 +1875,14 @@ static void processObjectBank2(uint8_t index)
     } else if (obj->eType == OBJ_SMOKE) {
         if (shouldUpdate) smokeUpdate(index);
         else port_onObjectUpdateSkipped(obj);
+#if PORT_OBJECT_ENABLE_DECOR
     } else if (obj->eType == OBJ_DECO_TREE) {
         if (shouldUpdate) decoTreeUpdate(index);
         else port_onObjectUpdateSkipped(obj);
     } else if (obj->eType == OBJ_DECO_FLOWER) {
         if (shouldUpdate) flowerUpdate(index);
         else port_onObjectUpdateSkipped(obj);
+#endif
     } else {
         return;
     }
@@ -2040,7 +2097,7 @@ static void updateRuntimeObjects(void) {
 #endif
 }
 
-#if PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE || PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH
+#if !PORT_OBJECTS_DRAWN_BY_PORT && (PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE || PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH)
 void updateAllObjects(void) {
     uint8_t i;
     port_beginSpriteBuild(&GLOBAL_PlayerData);
@@ -2074,6 +2131,7 @@ void updateAllObjects(void) {
     port_finishSpriteBuild();
 }
 
+#if PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH
 // Sprite-only rebuild: no game logic, just push existing positions to OAM
 // with fresh flicker rotation. Keeps OAM rotation at 60Hz.
 void rebuildAllSprites(void) {
@@ -2096,10 +2154,11 @@ void rebuildAllSprites(void) {
     port_finishSpriteBuild();
 }
 #endif
+#endif
 
 
 PORT_FUNC_NES6_SNES1
-void playerInit(struct sPlayerData* this);
+void playerInit(struct sPlayerData* PORT_PLAYER_THIS);
 
 // onVblank is in fixed bank (bank 0), not bank 6
 static bool onVblank(void);
@@ -2288,8 +2347,12 @@ fixed_t approachFixed(fixed_t current, fixed_t target, fixed_t amount){
     return target;
 }
 
+#ifdef PORT_PLAYER_AT_FIXED_ADDRESS
+#define this (&GLOBAL_PlayerData)
+#endif
+
 PORT_FUNC_NES6_SNES1
-void playerInit(struct sPlayerData* this){
+void playerInit(struct sPlayerData* PORT_PLAYER_THIS){
     uint16_t i;
     this->objData.eType = OBJ_PLAYER;
     this->objData.pos.x = GLOBAL_ActiveLevel.playerSpawnX * 8;
@@ -2399,7 +2462,7 @@ bool isDeathAtPoint(int16_t x, int16_t y, int16_t w, int16_t h, fixed_t xspd, fi
 }
 
 PORT_FUNC_NES6_SNES1
-static bool OBJ_isDeathAt(struct sPlayerData* this, int16_t xOffset, int16_t yOffset) {
+static bool OBJ_isDeathAt(struct sPlayerData* PORT_PLAYER_THIS, int16_t xOffset, int16_t yOffset) {
     int16_t x = this->objData.pos.x + xOffset;
     int16_t y = this->objData.pos.y + yOffset;
 
@@ -2422,8 +2485,28 @@ static bool isTileSolidAtPoint(int16_t x, int16_t y) {
     return GLOBAL_ActiveLevel.collisionFlagsArr[(tileY << 4) + tileX] & 0x01;
 }
 
+#if PORT_FAST_PLATFORM_CHECK
+// The one-way platform check of OBJ_isSolidAt, in bytes to be quick on 8-bit consoles.
+// Platforms are 16 x 4. The player lands on one it would touch and is not touching yet.
+static bool wouldLandOnPlatform(uint8_t x, uint8_t y, uint8_t currentY)
+{
+    const uint8_t *hitbox = GLOBAL_ActiveLevel.movingPlatformHitboxes;
+    uint8_t i;
+    for (i = GLOBAL_ActiveLevel.movingPlatformCount; i != 0u; i--) {
+        uint8_t top = hitbox[1];
+        if ((uint8_t)(y + 8u) > top && (uint8_t)(y + 3u) < (uint8_t)(top + 4u) &&
+            (uint8_t)(x + 7u) > hitbox[0] && (uint8_t)(x + 1u) < hitbox[2] &&
+            !((uint8_t)(currentY + 8u) > top && (uint8_t)(currentY + 3u) < (uint8_t)(top + 4u))) {
+            return true;
+        }
+        hitbox += 4;
+    }
+    return false;
+}
+#endif
+
 PORT_FUNC_NES6_SNES1
-static bool OBJ_isSolidAt(struct sPlayerData* this, int16_t xOffset, int16_t yOffset) {
+static bool OBJ_isSolidAt(struct sPlayerData* PORT_PLAYER_THIS, int16_t xOffset, int16_t yOffset) {
     int16_t x = this->objData.pos.x;
     int16_t y = this->objData.pos.y;
     int16_t checkX;
@@ -2438,6 +2521,11 @@ static bool OBJ_isSolidAt(struct sPlayerData* this, int16_t xOffset, int16_t yOf
     // ccleste: platform only solid when oy>0, player hitbox overlaps at (ox,oy) but NOT at (ox,0)
     // Player hitbox: {1, 3, 6, 5} → left=x+1, right=x+7, top=y+3, bottom=y+8
     // Platform hitbox stored as: [left, top, right, bottom]
+#if PORT_FAST_PLATFORM_CHECK
+    if (yOffset > 0 && wouldLandOnPlatform((uint8_t)checkX, (uint8_t)checkY, (uint8_t)y)) {
+        return true;
+    }
+#else
     if (GLOBAL_ActiveLevel.movingPlatformCount > 0 && yOffset > 0) {
         uint8_t pi;
         // Player hitbox at offset position
@@ -2464,6 +2552,8 @@ static bool OBJ_isSolidAt(struct sPlayerData* this, int16_t xOffset, int16_t yOf
         }
     }
 
+#endif
+
     // Check tile collision (original hitbox {1,3,6,5} corners)
     if (isTileSolidAtPoint(checkX + 1, checkY + 3) ||
         isTileSolidAtPoint(checkX + 6, checkY + 3) ||
@@ -2481,7 +2571,7 @@ static bool OBJ_isSolidAt(struct sPlayerData* this, int16_t xOffset, int16_t yOf
 // collision, dash, jump — just animates the hop with simple gravity and
 // snaps to the spawn position on landing.
 PORT_FUNC_NES6_SNES1
-static void playerSpawnUpdate(struct sPlayerData* this) {
+static void playerSpawnUpdate(struct sPlayerData* PORT_PLAYER_THIS) {
     int16_t step;
 
     if (this->spawnState == 0u) {
@@ -2534,7 +2624,7 @@ static void playerSpawnUpdate(struct sPlayerData* this) {
 #define FPS60_SCALE_FACTOR 1.0f
 PORT_FUNC_NES6_SNES1
 PORT_NOINLINE
-void playerUpdate(struct sPlayerData* this) {
+void playerUpdate(struct sPlayerData* PORT_PLAYER_THIS) {
     int16_t spdXstepInt;
     int16_t spdYStepInt;
 
@@ -2959,6 +3049,9 @@ void playerUpdate(struct sPlayerData* this) {
     PORT_CALL_ROOM_RUNTIME_OBJECTS();
 }
 
+#ifdef PORT_PLAYER_AT_FIXED_ADDRESS
+#undef this
+#endif
 
 #if PORT_OBJECT_ENABLE_SMOKE
 // 16-bit LCG.
@@ -3094,6 +3187,26 @@ static bool onVblank(void) {
     return true;
 }
 
+#if PORT_GAMEPLAY_CATCH_UP
+// Game ticks are two frames apart. After a slow one the next may come early,
+// so that a console that is too slow for a moment does not slow the game down.
+#define MAX_FRAMES_BEHIND 4u
+
+uint8_t framesSinceGameplayTick(void)
+{
+    return (uint8_t)((uint8_t)GLOBAL_FrameCount - s_lastGameplayFrame);
+}
+
+static bool shouldRunGameplayFrame(void)
+{
+    uint8_t frames = framesSinceGameplayTick();
+    if (frames < 2u) {
+        return false;
+    }
+    s_lastGameplayFrame += (frames > MAX_FRAMES_BEHIND) ? (uint8_t)(frames - 2u) : 2u;
+    return true;
+}
+#else
 static PORT_NOINLINE bool shouldRunGameplayFrame(void)
 {
     uint8_t currentFrame = (uint8_t)GLOBAL_FrameCount;
@@ -3103,6 +3216,7 @@ static PORT_NOINLINE bool shouldRunGameplayFrame(void)
     s_lastGameplayFrame = currentFrame;
     return true;
 }
+#endif
 
 static void runGameplayFrame(void) {
     if (GLOBAL_ActiveLevel.currentRoomID <= GLOBAL_FRUIT_COUNT) {

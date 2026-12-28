@@ -1,0 +1,48 @@
+# Atari 400, 800, XL and XE with 48K of RAM, on a 128K MegaCart.
+# Needs llvm-mos-sdk: make -f Makefile.atari8 LLVM_MOS=/path/to/llvm-mos
+
+LLVM_MOS ?= C:/llvm-mos
+PYTHON ?= python
+CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502
+BUILD := build-atari8
+ROM := $(BUILD)/celeste.car
+
+SRC := src/mainBankZero.c src/port/atari.c src/port/clouds.c src/port/pokey.c src/port/common.c src/port/pico8_sound.c \
+       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/atari/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o))) $(BUILD)/atari8_start.o $(BUILD)/atari_draw.o
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+# What runs before main: the soft stack, zeroed and copied variables.
+START_UP := -Wl,-u,__do_init_stack -Wl,-u,__do_zero_bss -Wl,-u,__do_zero_zp_bss -Wl,-u,__do_copy_data \
+            -linit-stack -lzero-bss -lcopy-data
+
+CFLAGS := -D__ATARI8__ -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON
+
+all: $(ROM)
+
+$(ROM): $(BUILD)/celeste.bin python/atari8Cart.py
+	$(PYTHON) python/atari8Cart.py $(BUILD)/celeste.bin $@
+
+$(BUILD)/celeste.bin: $(OBJ) src/port/atari8.ld
+	$(CC) $(CFLAGS) -mlto-zp=96 $(OBJ) -o $@ -Wl,-T,src/port/atari8.ld -Wl,-Map=$(BUILD)/celeste.map $(START_UP)
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.atari8
+	$(CC) $(CFLAGS) -Isrc -Isrc/port -c -o $@ $<
+
+$(BUILD)/atari8_start.o: src/port/atari8_start.s
+	$(CC) -c -o $@ $<
+
+$(BUILD)/atari_draw.o: src/port/atari_draw.s
+	$(CC) -c -o $@ $<
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

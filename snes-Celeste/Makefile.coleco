@@ -1,0 +1,52 @@
+# ColecoVision with the Super Game Module, on a 64 KB MegaCart.
+# Needs the SDCC of GBDK-2020 4.6 or later: make -f Makefile.coleco GBDK_HOME=/path/to/gbdk
+
+GBDK_HOME ?= C:/gbdk
+PYTHON ?= python
+CC := $(GBDK_HOME)/bin/sdcc
+AS := $(GBDK_HOME)/bin/sdasz80
+LD := $(GBDK_HOME)/bin/sdldz80
+BUILD := build-coleco
+ROM := $(BUILD)/celeste.col
+
+# The start-up file first: it puts the linker's parts in order.
+SRC := src/port/coleco.c src/port/tms9918.c src/port/sn76489.c src/port/pico8_sound.c src/port/common.c \
+       src/mainBankZero.c src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/tms9918/graphics.c
+OBJ := $(BUILD)/coleco_start.rel $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.rel))) $(BUILD)/tms9918_draw.rel
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+CFLAGS := -mz80 --max-allocs-per-node 3000 --opt-code-speed --disable-warning 110 \
+          -D__PORT_z80 -D__COLECO__ -DPORT_USES_COMMON -I$(GBDK_HOME)/include -Isrc -Isrc/port
+# Program from 0x8040, after the header; rooms in bank 1 copied to 0x2000, graphics and sound
+# in bank 2 copied to 0x4600, variables at 0x6600, all in the module's RAM.
+LDFLAGS := -n -m -w -i -j -b _CODE=0x8040 -b _ROOMS=0x12000 -b _GRAPHICS=0x24600 -b _DATA=0x6600 \
+           -k $(GBDK_HOME)/lib/z80 -l z80.lib
+
+all: $(ROM)
+
+$(ROM): $(BUILD)/celeste.ihx python/tmsRom.py
+	$(PYTHON) python/tmsRom.py coleco $(BUILD)/celeste.ihx $@
+
+$(BUILD)/celeste.ihx: $(OBJ)
+	$(LD) $(LDFLAGS) $@ $(OBJ)
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.rel: %.c $(HEADERS) Makefile.coleco
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(BUILD)/coleco_start.rel: src/port/coleco_start.s
+	$(AS) -plosgff $@ $<
+
+$(BUILD)/tms9918_draw.rel: src/port/tms9918_draw.s
+	$(AS) -plosgff $@ $<
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

@@ -1,6 +1,25 @@
 # Build output
 /build/
 /build-nes/
+/build-gb/
+/build-sms/
+/build-gg/
+/build-pce/
+/build-neogeo/
+/build-ws/
+/build-ngp/
+/build-lynx/
+/build-5200/
+/build-atari8/
+/build-supervision/
+/build-c64/
+/build-sg1000/
+/build-coleco/
+/build-msx/
+/build-7800/
+/build-genesis/
+/build-arduboy/
+/build-pokemini/
 *.o
 *.obj
 *.elf

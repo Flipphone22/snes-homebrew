@@ -1,0 +1,35 @@
+# PC Engine / TurboGrafx-16.
+# Needs llvm-mos-sdk: make -f Makefile.pce LLVM_MOS=/path/to/llvm-mos
+
+LLVM_MOS ?= C:/llvm-mos
+CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-pce.cfg
+BUILD := build-pce
+ROM := $(BUILD)/celeste.pce
+
+SRC := src/mainBankZero.c src/port/pce.c src/port/common.c src/port/pico8_sound.c \
+       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/pce/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+# No variables in zero page: the compiler loses the upper half of their addresses, as it is at 0x2000 here.
+CFLAGS := -mlto-zp=0 -Os -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON
+
+all: $(ROM)
+
+$(ROM): $(OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ -Wl,-Map=$(BUILD)/celeste.map
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.pce
+	$(CC) $(CFLAGS) -Isrc -Isrc/port -c -o $@ $<
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

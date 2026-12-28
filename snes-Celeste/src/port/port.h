@@ -5,10 +5,15 @@
 #include <stdbool.h>
 
 #include "../fixedPointSNES.h"
+#ifdef PORT_USES_COMMON
+#include "console_settings.h"
+#endif
 
 // Include platform-specific sprite animation enums
 #ifdef __NES__
     #include "sprite_animation_enums_nes.h"
+#elif defined(PORT_USES_COMMON)
+    #include "sprite_animation_enums_pico8.h"
 #else
     #include "sprite_animation_enums_snes.h"
 #endif
@@ -159,6 +164,15 @@ typedef struct sOBJ_DATA {
     
 } OBJ_DATA;
 
+// The player functions are only ever given GLOBAL_PlayerData. SDCC makes much
+// smaller and faster code when it can see that, so there "this" is that address.
+#ifdef __SDCC
+#define PORT_PLAYER_AT_FIXED_ADDRESS
+#define PORT_PLAYER_THIS unusedPlayer
+#else
+#define PORT_PLAYER_THIS this
+#endif
+
 #define PORT_IS_PLATMOV(eType) ((uint8_t)((uint8_t)(eType) - (uint8_t)OBJ_PLATMOV_R) <= 1u)
 
 struct sPlayerData
@@ -189,7 +203,7 @@ struct sPlayerData
     uint8_t spawnDelay;
     int16_t spawnTargetY;
 
-#ifdef __SNES__
+#ifndef __NES__
     // Hair particles trailing the player's head. 5 entries with soft-follow
     // lerp, drawn behind the player sprite each frame. Stored as 8.8 fixed
     // point so the / 1.5 lerp doesn't quantize to 0 on small deltas.
@@ -211,8 +225,8 @@ struct sActiveLevelData
     bool textFlashActive;
     bool textScrollActive;
 
-#ifdef __NES__
-    uint8_t _collisionResetPad; // NES: collision restored from ROM via port_restoreCollisionFlags
+#if defined(__NES__) || defined(PORT_COLLISION_FROM_ROM)
+    uint8_t _collisionResetPad; // collision restored from ROM by port_restoreCollisionFlags
 #else
     uint8_t collisionFlagsReset[256];
 #endif
@@ -241,16 +255,21 @@ struct sActiveLevelData
 #define PORT_COLLAPSE_TILE_STATE_VALUE_HIDDEN 2u
 
 // Object list size - must be defined once and used consistently across all files.
-// SNES keeps the 29-entry OAM layout; NES has tighter internal RAM and the
-// generated NES rooms currently top out at 13 placed objects.
-#ifdef __NES__
+// The rooms place at most 13 objects; consoles short of RAM keep fewer spare
+// entries for the objects made while playing.
+#if defined(__NES__)
 #define GLOBAL_OBJ_LIST_SIZE 16
-#else
+#elif !defined(GLOBAL_OBJ_LIST_SIZE) // set in console_settings.h
 #define GLOBAL_OBJ_LIST_SIZE 29
 #endif
 
 extern struct sActiveLevelData GLOBAL_ActiveLevel;
 extern volatile uint16_t GLOBAL_FrameCount;
+
+// From the game, where PORT_GAMEPLAY_CATCH_UP is on: two or more when the next game tick is due.
+uint8_t framesSinceGameplayTick(void);
+extern OBJ_DATA GLOBAL_OBJList[GLOBAL_OBJ_LIST_SIZE];
+extern struct sPlayerData GLOBAL_PlayerData;
 
 void port_init(void);
 void port_beginSpriteBuild(const struct sPlayerData *playerObj);
@@ -316,11 +335,11 @@ void port_setTitleMode(bool enabled);
 void port_showTitleScreen(void);
 void port_showGameplayScreen(void);
 void port_LoadRoomData(uint16_t roomID);
-void port_restoreCollisionFlags(void); // Re-derive collision from ROM (for future collisionFlagsReset removal)
+void port_restoreCollisionFlags(void); // Re-derive collision from ROM
 void port_restorePlayerCollisionFlags(void);
 void port_restoreBreakableWallCollision(uint16_t i0, uint16_t i1, uint16_t i2, uint16_t i3);
 void port_onBreakableWallBroken(uint8_t index);
-void port_levelAnimAdvance(void); // Advance level animation on display frame (level 4)
+void port_levelAnimAdvance(void); // called at the end of every game tick
 void port_syncCameraFromPlayer(const struct sPlayerData *player);
 void port_initRoomRuntimeObjects(void);
 void port_restoreRoomRuntimeObjectsForSpriteRebuild(void);
@@ -351,288 +370,11 @@ void doubleDashOrbUpdate(uint8_t index);
 #define BANK_MUSIC 7 // Reserved for FamiStudio driver + song data
 
 #ifdef __NES__
-#define PORT_START_ROOM_ID 1u
-#define PORT_GAMEPLAY_ENABLE_PLAYER_INIT 1
-#define PORT_GAMEPLAY_ENABLE_OBJECT_INIT 1
-#define PORT_GAMEPLAY_ENABLE_ROOM_MUSIC 1
-#define PORT_GAMEPLAY_ENABLE_ROOM_TITLE 0
-#define PORT_GAMEPLAY_ENABLE_PLAYER_UPDATE 1
-#define PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE 0
-#define PORT_GAMEPLAY_ENABLE_RUNTIME_OBJECT_UPDATE 1
-#define PORT_GAMEPLAY_ENABLE_TEXT_OVERLAYS 1
-#define PORT_GAMEPLAY_ENABLE_PLAYER_SPRITE_REFRESH 1
-#define PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH 0
-#define PORT_GAMEPLAY_ENABLE_PLAYER_COLLISION_RESTORE 1
-#define PORT_GAMEPLAY_ENABLE_INITIAL_PLAYER_SPRITE 1
-#define PORT_MONUMENT_TEXT_LINE_LEN 23u
-#define PORT_MONUMENT_TEXT_X 40u
-#define PORT_MONUMENT_TEXT_Y 160u
-#define PORT_MONUMENT_TEXT_LINE_SPACING 16u
-#define PORT_MONUMENT_TEXT_CHAR_ADVANCE 8u
-#define PORT_MONUMENT_TEXT_FRAMES_PER_CHAR 4u
-#define PORT_SHOULD_INIT_ROOM_OBJECT(eType) \
-    ((eType) == OBJ_BREAKABLE_WALL || (eType) == OBJ_STRAWBERRY || \
-     (eType) == OBJ_SPRING || (eType) == OBJ_COLLAPSE_TILE || \
-     (eType) == OBJ_KEY || (eType) == OBJ_CHEST || \
-     (eType) == OBJ_BALLOON || (eType) == OBJ_BIG_CHEST || \
-     (eType) == OBJ_MONUMENT || \
-     (eType) == OBJ_FLAG || \
-     (eType) == OBJ_DOUBLE_JUMP_ORB || (eType) == OBJ_FLYING_BERRY || \
-     PORT_IS_PLATMOV(eType))
-#define PORT_SHOULD_UPDATE_RUNTIME_OBJECT(eType) \
-    ((eType) == OBJ_BREAKABLE_WALL || (eType) == OBJ_STRAWBERRY || \
-     (eType) == OBJ_SPRING || (eType) == OBJ_COLLAPSE_TILE || \
-     (eType) == OBJ_KEY || (eType) == OBJ_CHEST || \
-     (eType) == OBJ_BALLOON || (eType) == OBJ_MONUMENT || \
-     (eType) == OBJ_FLAG || \
-     (eType) == OBJ_FLYING_BERRY)
-#define PORT_OBJECT_ENABLE_SMOKE 0
-#define PORT_OBJECT_ENABLE_BREAKABLE_WALL 1
-#define PORT_OBJECT_ENABLE_STRAWBERRY 1
-#define PORT_OBJECT_ENABLE_DECOR 0
-#define PORT_OBJECT_ENABLE_COLLAPSE_TILE 1
-#define PORT_OBJECT_ENABLE_SPRING 1
-#define PORT_OBJECT_COMPILE_SPRING_CODE 0
-#define PORT_OBJECT_ENABLE_BALLOON 1
-#define PORT_OBJECT_ENABLE_PLATMOV 1
-#define PORT_OBJECT_ENABLE_KEY_CHEST 1
-#define PORT_OBJECT_ENABLE_MONUMENT 1
-#define PORT_OBJECT_ENABLE_MONUMENT_INIT 1
-#define PORT_OBJECT_ENABLE_BIG_CHEST 1
-#define PORT_OBJECT_COMPILE_BIG_CHEST_CODE 1
-#define PORT_OBJECT_ENABLE_FLAG 1
-#define PORT_OBJECT_ENABLE_DOUBLE_DASH_ORB 1
-#define PORT_OBJECT_ENABLE_FLYING_BERRY 1
-#define PORT_OBJECT_CUSTOM_FLYING_BERRY 1
-#define PORT_DOUBLE_DASH_ORB_SIMPLE_UPDATE 1
-#define PORT_BALLOON_STRING_FRAME_COUNT 0u
-#define PORT_BALLOON_STRING_TILE(frameCount) BALLOON_STRING_1
-#define PORT_INIT_FLYING_BERRY_OBJECT(index) port_initFlyingBerryObject(index)
-#define PORT_UPDATE_FLYING_BERRY_OBJECT(index) port_updateFlyingBerryObject(index)
-#define PORT_PLATMOV_INITIAL_ACC(obj) \
-    ((uint8_t)((obj)->pos.x + ((GLOBAL_ActiveLevel.currentRoomID == 7u) ? 4 : 0)))
-#define PORT_UPDATE_PLATMOV_POSITION(index, obj, platDelta) \
-    port_updatePlatMovPosition((index), (obj), &(platDelta))
-#define PORT_PLATMOV_HITBOX_LEFT(x) \
-    ((uint8_t)((GLOBAL_ActiveLevel.currentRoomID == 7u) ? (((x) < 0) ? 0 : (x)) : ((x) & 0x7F)))
-#define PORT_PLATMOV_HITBOX_RIGHT(x, left) \
-    ((uint8_t)((GLOBAL_ActiveLevel.currentRoomID == 7u) ? (((x) > 112) ? 128 : ((x) + 16)) : ((left) + 16u)))
-#define PORT_PLATMOV_HITBOX_OVERLAPS_X(pLeft, pRight, platL, platR) \
-    ((((uint8_t)(pLeft) < (platR)) && ((uint8_t)(pRight) > (platL))) || \
-        (((platR) > 128u) && ((uint8_t)(pLeft) < ((platR) - 128u))))
-#define PORT_PLATMOV_POST_HITBOX_WRAP(obj) do { (void)(obj); } while (0)
-#define PORT_PLAYER_OAM_PROPS(player, dashEffectTime) \
-    ((uint8_t)(0x03u | ((player)->isFliped ? 0x40u : 0u)))
-#define PORT_BIG_CHEST_OPEN_DELAY 0
-#define PORT_BIG_CHEST_PLAYER_TOUCHING(obj) \
-    ((uint8_t)((uint8_t)GLOBAL_PlayerData.objData.pos.x - (uint8_t)(obj)->pos.x + 3u) < 19u && \
-     (uint8_t)((uint8_t)GLOBAL_PlayerData.objData.pos.y - (uint8_t)(obj)->pos.y - 1u) < 15u)
-#define PORT_DOUBLE_DASH_ORB_PLAYER_TOUCHING(obj) \
-    ((uint8_t)((uint8_t)GLOBAL_PlayerData.objData.pos.x - (uint8_t)(obj)->pos.x + 7u) < 16u && \
-     (uint8_t)((uint8_t)GLOBAL_PlayerData.objData.pos.y - (uint8_t)(obj)->pos.y + 7u) < 16u)
-#define PORT_INIT_SPRING_OBJECT(index) port_initSpringObject(index)
-#define PORT_UPDATE_SPRING_OBJECT(index) port_updateSpringObject(index)
-#define PORT_INIT_BIG_CHEST_OBJECT(index) PORT_CALL_OBJECT_BANK4(bigChestInit(index))
-#define PORT_UPDATE_BIG_CHEST_OBJECT(index) PORT_CALL_OBJECT_BANK4(bigChestUpdate(index))
-#define PORT_FLAG_SPRITE_1 118u
-#define PORT_FLAG_SPRITE_2 119u
-#define PORT_FLAG_SPRITE_3 120u
-#define PORT_FLAG_OAM_PROPS 0x02u
-extern uint8_t g_nesFlagIndex;
-#define PORT_FLAG_POST_INIT(obj, index) do { \
-    (void)(obj); \
-    g_nesFlagIndex = (index); \
-} while (0)
-#define PORT_FLAG_FORMAT_OVERLAY(score, totalMinutes, seconds, deaths) do { \
-    (void)(score); \
-    (void)(totalMinutes); \
-    (void)(seconds); \
-    (void)(deaths); \
-    GLOBAL_FlagOverlayDirty = true; \
-} while (0)
-#define PORT_INIT_MONUMENT_OBJECT(index) port_initMonumentObject(index)
-#define PORT_UPDATE_MONUMENT_OBJECT(index) port_updateMonumentObject(index)
-#define PORT_UPDATE_MONUMENT_OBJECT_LOCAL(index) port_updateMonumentObject(index)
-#define PORT_BUILD_MONUMENT_RUNTIME(index) do { (void)(index); } while (0)
-#define PORT_BIG_CHEST_POST_INIT(obj, index) do { (void)(obj); port_trackBigChestObject(index); } while (0)
-#define PORT_DOUBLE_DASH_ORB_POST_INIT(obj, index) do { (void)(obj); port_trackDoubleDashOrbObject(index); } while (0)
-#define PORT_COLLAPSE_TILE_MARK_DIRTY(obj) do { (void)(obj); } while (0)
-#define PORT_STRAWBERRY_COLLECT_FIRST(obj) do { (void)(obj); } while (0)
-#define PORT_STRAWBERRY_COLLECT_BEGIN(obj, remainderX, remainderY) do { \
-    (void)(obj); \
-    (void)(remainderX); \
-    (void)(remainderY); \
-} while (0)
-#define PORT_STRAWBERRY_COLLECT_STEP(obj) do { \
-    if (((obj)->data.strawberry.frameCount & 3u) == 0u && (obj)->pos.y > 0) { \
-        (obj)->pos.y--; \
-    } \
-} while (0)
-#define PORT_STRAWBERRY_COLLECT_FINISH(obj) do { (void)(obj); } while (0)
-#define PORT_BREAKABLE_WALL_SPAWN_SMOKE(x, y) do { (void)(x); (void)(y); } while (0)
-#define PORT_BIG_CHEST_SPAWN_SMOKE(x, y) do { (void)(x); (void)(y); } while (0)
-#define PORT_BIG_CHEST_OPEN_FINISH(obj) do { \
-    GLOBAL_ActiveLevel.swapActivePalette = true; \
-    initObject(OBJ_DOUBLE_JUMP_ORB, (obj)->pos.x + 4, (obj)->pos.y - 8); \
-} while (0)
-#define PORT_FLYING_BERRY_STEP(obj) do { \
-    (obj)->data.flyingBerry.remY++; \
-    if (((uint16_t)(obj)->data.flyingBerry.remY & 1u) == 0u) { \
-        (obj)->pos.y += (int16_t)(obj)->data.flyingBerry.speedY; \
-        if ((obj)->data.flyingBerry.speedY > -4) { \
-            (obj)->data.flyingBerry.speedY--; \
-        } \
-    } \
-} while (0)
+#include "config_nes.h"
+#elif defined(PORT_USES_COMMON)
+#include "config_common.h"
 #else
-#define PORT_START_ROOM_ID 1u
-#define PORT_GAMEPLAY_ENABLE_PLAYER_INIT 1
-#define PORT_GAMEPLAY_ENABLE_OBJECT_INIT 1
-#define PORT_GAMEPLAY_ENABLE_ROOM_MUSIC 1
-#define PORT_GAMEPLAY_ENABLE_ROOM_TITLE 1
-#define PORT_GAMEPLAY_ENABLE_PLAYER_UPDATE 1
-#define PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE 1
-#define PORT_GAMEPLAY_ENABLE_RUNTIME_OBJECT_UPDATE 0
-#define PORT_GAMEPLAY_ENABLE_TEXT_OVERLAYS 1
-#define PORT_GAMEPLAY_ENABLE_PLAYER_SPRITE_REFRESH 0
-#define PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH 1
-#define PORT_GAMEPLAY_ENABLE_PLAYER_COLLISION_RESTORE 1
-#define PORT_GAMEPLAY_ENABLE_INITIAL_PLAYER_SPRITE 1
-#define PORT_MONUMENT_TEXT_LINE_LEN 23u
-#define PORT_MONUMENT_TEXT_X 8u
-#define PORT_MONUMENT_TEXT_Y 80u
-#define PORT_MONUMENT_TEXT_LINE_SPACING 8u
-#define PORT_MONUMENT_TEXT_CHAR_ADVANCE 5u
-#define PORT_MONUMENT_TEXT_FRAMES_PER_CHAR 2u
-#define PORT_SHOULD_INIT_ROOM_OBJECT(eType) (true)
-#define PORT_SHOULD_UPDATE_RUNTIME_OBJECT(eType) (false)
-#define PORT_OBJECT_ENABLE_SMOKE 1
-#define PORT_OBJECT_ENABLE_BREAKABLE_WALL 1
-#define PORT_OBJECT_ENABLE_STRAWBERRY 1
-#define PORT_OBJECT_ENABLE_DECOR 1
-#define PORT_OBJECT_ENABLE_COLLAPSE_TILE 1
-#define PORT_OBJECT_ENABLE_SPRING 1
-#define PORT_OBJECT_COMPILE_SPRING_CODE 1
-#define PORT_OBJECT_ENABLE_BALLOON 1
-#define PORT_OBJECT_ENABLE_PLATMOV 1
-#define PORT_OBJECT_ENABLE_KEY_CHEST 1
-#define PORT_OBJECT_ENABLE_MONUMENT 1
-#define PORT_OBJECT_ENABLE_MONUMENT_INIT PORT_OBJECT_ENABLE_MONUMENT
-#define PORT_OBJECT_ENABLE_BIG_CHEST 1
-#define PORT_OBJECT_COMPILE_BIG_CHEST_CODE 1
-#define PORT_OBJECT_ENABLE_FLAG 1
-#define PORT_OBJECT_ENABLE_DOUBLE_DASH_ORB 1
-#define PORT_OBJECT_ENABLE_FLYING_BERRY 1
-#define PORT_OBJECT_CUSTOM_FLYING_BERRY 0
-#define PORT_DOUBLE_DASH_ORB_SIMPLE_UPDATE 0
-#define PORT_BALLOON_STRING_FRAME_COUNT 75u
-#define PORT_BALLOON_STRING_TILE(frameCount) balloonStringFrames[(frameCount)]
-#define PORT_INIT_FLYING_BERRY_OBJECT(index) PORT_CALL_OBJECT_BANK3(flyingBerryInit(index))
-#define PORT_UPDATE_FLYING_BERRY_OBJECT(index) PORT_CALL_OBJECT_BANK3(flyingBerryUpdate(index))
-#define PORT_PLATMOV_INITIAL_ACC(obj) 0u
-#define PORT_UPDATE_PLATMOV_POSITION(index, obj, platDelta) do { \
-    (void)(index); \
-    (obj)->data.platMov.acc += 65; \
-    if ((obj)->data.platMov.acc >= 100) { \
-        (obj)->data.platMov.acc -= 100; \
-        if ((obj)->data.platMov.isMovingLeft) { \
-            (obj)->pos.x -= 1; \
-            (platDelta) = -1; \
-        } else { \
-            (obj)->pos.x += 1; \
-            (platDelta) = 1; \
-        } \
-    } \
-} while (0)
-#define PORT_PLATMOV_HITBOX_LEFT(x) ((uint8_t)(x))
-#define PORT_PLATMOV_HITBOX_RIGHT(x, left) ((uint8_t)((left) + 16u))
-#define PORT_PLATMOV_HITBOX_OVERLAPS_X(pLeft, pRight, platL, platR) \
-    ((pRight) > (platL) && (pLeft) < (platR))
-#define PORT_PLATMOV_POST_HITBOX_WRAP(obj) do { \
-    if ((obj)->pos.x < -16) { \
-        (obj)->pos.x += 128; \
-    } else if ((obj)->pos.x > 111) { \
-        (obj)->pos.x -= 128; \
-    } \
-} while (0)
-#define PORT_PLAYER_OAM_PROPS(player, dashEffectTime) \
-    ((uint8_t)((((dashEffectTime) > 0) ? 0x3Au : 0x38u) | ((player)->isFliped ? 0x40u : 0u)))
-#define PORT_BIG_CHEST_OPEN_DELAY 60
-#define PORT_BIG_CHEST_PLAYER_TOUCHING(obj) \
-    ((GLOBAL_PlayerData.objData.pos.x > (obj)->pos.x - 4) && \
-     (GLOBAL_PlayerData.objData.pos.x < (obj)->pos.x + 16) && \
-     (GLOBAL_PlayerData.objData.pos.y > (obj)->pos.y) && \
-     (GLOBAL_PlayerData.objData.pos.y < (obj)->pos.y + 16))
-#define PORT_DOUBLE_DASH_ORB_PLAYER_TOUCHING(obj) \
-    ((GLOBAL_PlayerData.objData.pos.x > (obj)->pos.x - 8) && \
-     (GLOBAL_PlayerData.objData.pos.x < (obj)->pos.x + 8) && \
-     (GLOBAL_PlayerData.objData.pos.y > (obj)->pos.y - 8) && \
-     (GLOBAL_PlayerData.objData.pos.y < (obj)->pos.y + 8))
-#define PORT_INIT_SPRING_OBJECT(index) PORT_CALL_OBJECT_BANK2(springInit(index))
-#define PORT_UPDATE_SPRING_OBJECT(index) PORT_CALL_OBJECT_BANK2(springUpdate(index))
-#define PORT_INIT_BIG_CHEST_OBJECT(index) PORT_CALL_OBJECT_BANK4(bigChestInit(index))
-#define PORT_UPDATE_BIG_CHEST_OBJECT(index) PORT_CALL_OBJECT_BANK4(bigChestUpdate(index))
-#define PORT_FLAG_SPRITE_1 FLAG_SPRITE_1
-#define PORT_FLAG_SPRITE_2 FLAG_SPRITE_2
-#define PORT_FLAG_SPRITE_3 FLAG_SPRITE_3
-#define PORT_FLAG_OAM_PROPS 0x32u
-#define PORT_FLAG_POST_INIT(obj, index) do { (void)(obj); (void)(index); } while (0)
-#define PORT_INIT_MONUMENT_OBJECT(index) PORT_CALL_OBJECT_BANK4(monumentInit(index))
-#define PORT_UPDATE_MONUMENT_OBJECT(index) PORT_CALL_OBJECT_BANK4(monumentUpdate(index))
-#define PORT_UPDATE_MONUMENT_OBJECT_LOCAL(index) monumentUpdate(index)
-#define PORT_BUILD_MONUMENT_RUNTIME(index) port_buildMonument(index)
-#define PORT_BIG_CHEST_POST_INIT(obj, index) do { (void)(obj); (void)(index); } while (0)
-#define PORT_DOUBLE_DASH_ORB_POST_INIT(obj, index) do { (void)(obj); (void)(index); } while (0)
-#define PORT_COLLAPSE_TILE_MARK_DIRTY(obj) do { (obj)->flags |= OBJ_FLAG_DIRTY; } while (0)
-#define PORT_STRAWBERRY_COLLECT_FIRST(obj) do { \
-    GLOBAL_ActiveLevel.textFlashActive = true; \
-    GLOBAL_ActiveLevel.swapActivePalette = true; \
-} while (0)
-#define PORT_STRAWBERRY_COLLECT_BEGIN(obj, remainderX, remainderY) do { \
-    (obj)->data.strawberry.bgTextX = (uint8_t)(obj)->pos.x; \
-    (obj)->data.strawberry.bgTextY = (uint8_t)(obj)->pos.y; \
-    GLOBAL_ActiveLevel.textScrollActive = true; \
-    GLOBAL_ActiveLevel.textScrollOffsetX = (uint8_t)(8u - (((uint8_t)(remainderX) * 2u) % 8u)); \
-    GLOBAL_ActiveLevel.textScrollOffsetY = (uint8_t)(8u - (((uint8_t)(remainderY) * 2u) % 8u)); \
-} while (0)
-#define PORT_STRAWBERRY_COLLECT_STEP(obj) do { \
-    if (((obj)->data.strawberry.frameCount % 4u) == 0u) { \
-        if (GLOBAL_ActiveLevel.textScrollActive && GLOBAL_ActiveLevel.textScrollOffsetY < 0xFFu) { \
-            GLOBAL_ActiveLevel.textScrollOffsetY += 1; \
-        } \
-        if ((obj)->data.strawberry.bgTextY > 0u) { \
-            (obj)->data.strawberry.bgTextY--; \
-        } \
-        (obj)->pos.y = (obj)->data.strawberry.bgTextY; \
-    } \
-} while (0)
-#define PORT_STRAWBERRY_COLLECT_FINISH(obj) do { \
-    (void)(obj); \
-    GLOBAL_ActiveLevel.textFlashActive = false; \
-    GLOBAL_ActiveLevel.swapActivePalette = true; \
-    GLOBAL_ActiveLevel.textScrollActive = false; \
-    GLOBAL_ActiveLevel.textScrollOffsetX = 0; \
-    GLOBAL_ActiveLevel.textScrollOffsetY = 0; \
-} while (0)
-#define PORT_BREAKABLE_WALL_SPAWN_SMOKE(x, y) do { initObject(OBJ_SMOKE, (x), (y)); } while (0)
-#define PORT_BIG_CHEST_SPAWN_SMOKE(x, y) do { initObject(OBJ_SMOKE, (x), (y)); } while (0)
-#define PORT_BIG_CHEST_OPEN_FINISH(obj) do { \
-    GLOBAL_ActiveLevel.swapCloudPal = true; \
-    initObject(OBJ_DOUBLE_JUMP_ORB, (obj)->pos.x + 4, (obj)->pos.y + 4); \
-} while (0)
-#define PORT_FLYING_BERRY_STEP(obj) do { \
-    int16_t moveY; \
-    (obj)->data.flyingBerry.remY += (obj)->data.flyingBerry.speedY; \
-    moveY = (int16_t)(((obj)->data.flyingBerry.remY + 32768) >> 16); \
-    (obj)->data.flyingBerry.remY -= INT_TO_FIXED(moveY); \
-    (obj)->pos.y += moveY; \
-    if ((obj)->data.flyingBerry.speedY > -0x00038000) { \
-        (obj)->data.flyingBerry.speedY -= 0x00004000; \
-        if ((obj)->data.flyingBerry.speedY < -0x00038000) { \
-            (obj)->data.flyingBerry.speedY = -0x00038000; \
-        } \
-    } \
-} while (0)
+#include "config_snes.h"
 #endif
 
 #ifdef __NES_UNROM_512__
@@ -672,90 +414,6 @@ extern uint8_t g_nesFlagIndex;
 #define PORT_FUNC_BANK0
 #endif
 
-// Dual-target function placement macros. NES side always pins to bank 6;
-// the SNES side mirrors mainBankZero.c's logical-bank layout for objects.
-// Use these to collapse the per-function `#ifdef __NES__ ... #else ...`
-// boilerplate at each declaration.
-#ifdef __NES__
-#define PORT_FUNC_NES6_SNES1 PORT_FUNC_BANK6
-#define PORT_FUNC_NES6_SNES2 PORT_FUNC_BANK6
-#define PORT_FUNC_NES6_SNES3 PORT_FUNC_BANK6
-#define PORT_FUNC_NES6_SNES4 PORT_FUNC_BANK6
-#define PORT_FUNC_STRAWBERRY_UPDATE PORT_FUNC_BANK6
-#define PORT_FUNC_COLLECT_FRUIT
-#define PORT_FUNC_HAIR __attribute__((section(".prg_rom_1.text")))
-#define PORT_FUNC_MONUMENT __attribute__((section(".prg_rom_0")))
-#define PORT_FUNC_FLAG PORT_FUNC_BANK7
-/* NES-only annotation; SNES falls through to the fixed mirror. */
-#define PORT_FUNC_NES6       PORT_FUNC_BANK6
-#else
-#define PORT_FUNC_NES6_SNES1 PORT_FUNC_BANK1
-#define PORT_FUNC_NES6_SNES2 PORT_FUNC_BANK2
-#define PORT_FUNC_NES6_SNES3 PORT_FUNC_BANK3
-#define PORT_FUNC_NES6_SNES4 PORT_FUNC_BANK4
-#define PORT_FUNC_STRAWBERRY_UPDATE PORT_FUNC_BANK3
-#define PORT_FUNC_COLLECT_FRUIT
-#define PORT_FUNC_HAIR PORT_FUNC_BANK1
-#define PORT_FUNC_MONUMENT PORT_FUNC_BANK4
-#define PORT_FUNC_FLAG PORT_FUNC_BANK4
-#define PORT_FUNC_NES6
-#endif
-
-#ifdef __NES__
-#define PORT_DATA_NES6_SNES0 PORT_DATA_BANK6
-#define PORT_DATA_NES6_SNES3 PORT_DATA_BANK6
-#define PORT_DATA_STRAWBERRY_UPDATE PORT_DATA_BANK6
-#define PORT_CALL_PLAYER_BANK(call) do { port_prg_bank_enter(6); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_OBJECT_BANK2(call) do { call; } while (0)
-#define PORT_CALL_OBJECT_BANK3(call) do { call; } while (0)
-#define PORT_CALL_OBJECT_BANK4(call) do { call; } while (0)
-#define PORT_CALL_FLAG_OBJECT(call) PORT_CALL_BANK7(call)
-#define PORT_INIT_FLAG_OBJECT(index) port_initFlagObject(index)
-#define PORT_UPDATE_FLAG_OBJECT(index) PORT_CALL_FLAG_OBJECT(flagUpdate(index))
-#define PORT_CALL_STRAWBERRY_UPDATE(call) do { call; } while (0)
-#define PORT_COLLECT_CURRENT_ROOM_FRUIT() collectCurrentRoomFruit()
-#define PORT_CALL_PLAYER_HAIR(call) do { port_prg_bank_enter(1); call; port_prg_bank_leave(); } while (0)
-#define PORT_UPDATE_PLAYER_HAIR_ON_LOAD(player) do { (void)(player); } while (0)
-#define PORT_RESET_PLAYER_HAIR_ON_INIT(player) do { (void)(player); } while (0)
-#define PORT_ENTER_OBJECT_BANKS() port_prg_bank_enter(6)
-#define PORT_LEAVE_OBJECT_BANKS() port_prg_bank_leave()
-#define PORT_CALL_BANK1(call) do { port_prg_bank_enter(6); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_BANK2(call) do { port_prg_bank_enter(6); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_BANK3(call) do { port_prg_bank_enter(6); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_BANK4(call) do { port_prg_bank_enter(6); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_BANK5(call) do { port_prg_bank_enter(5); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_BANK7(call) do { port_prg_bank_enter(7); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_TEXT_OVERLAYS(call) banked_call(7, port_renderTextOverlays)
-#define PORT_CALL_ROOM_RUNTIME_OBJECTS() port_updateRoomRuntimeObjects()
-#define PORT_UPDATE_FLAG_RUNTIME_OBJECTS() do { } while (0)
-#else
-#define PORT_DATA_NES6_SNES0 PORT_DATA_BANK0
-#define PORT_DATA_NES6_SNES3 PORT_DATA_BANK3
-#define PORT_DATA_STRAWBERRY_UPDATE PORT_DATA_BANK3
-#define PORT_CALL_PLAYER_BANK(call) do { port_prg_bank_enter(1); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_OBJECT_BANK2(call) do { port_prg_bank_enter(2); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_OBJECT_BANK3(call) do { port_prg_bank_enter(3); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_OBJECT_BANK4(call) do { port_prg_bank_enter(4); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_FLAG_OBJECT(call) PORT_CALL_OBJECT_BANK4(call)
-#define PORT_INIT_FLAG_OBJECT(index) PORT_CALL_FLAG_OBJECT(flagInit(index))
-#define PORT_UPDATE_FLAG_OBJECT(index) flagUpdate(index)
-#define PORT_CALL_STRAWBERRY_UPDATE(call) PORT_CALL_OBJECT_BANK3(call)
-#define PORT_COLLECT_CURRENT_ROOM_FRUIT() collectCurrentRoomFruit()
-#define PORT_CALL_PLAYER_HAIR(call) PORT_CALL_BANK1(call)
-#define PORT_UPDATE_PLAYER_HAIR_ON_LOAD(player) PORT_CALL_PLAYER_HAIR(port_updatePlayerHair(player))
-#define PORT_RESET_PLAYER_HAIR_ON_INIT(player) PORT_CALL_PLAYER_HAIR(port_resetPlayerHair(player))
-#define PORT_ENTER_OBJECT_BANKS() do { } while (0)
-#define PORT_LEAVE_OBJECT_BANKS() do { } while (0)
-#define PORT_CALL_BANK1(call) do { port_prg_bank_enter(1); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_BANK2(call) do { port_prg_bank_enter(2); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_BANK3(call) do { port_prg_bank_enter(3); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_BANK4(call) do { port_prg_bank_enter(4); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_BANK5(call) do { port_prg_bank_enter(5); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_BANK7(call) do { port_prg_bank_enter(7); call; port_prg_bank_leave(); } while (0)
-#define PORT_CALL_TEXT_OVERLAYS(call) do { call; } while (0)
-#define PORT_CALL_ROOM_RUNTIME_OBJECTS() port_updateRoomRuntimeObjects()
-#define PORT_UPDATE_FLAG_RUNTIME_OBJECTS() do { } while (0)
-#endif
 
 // Macros for data/rodata section attributes (bank placement)
 // For const/rodata, we need to use .rodata.prg_rom_X to avoid conflicts with code sections
@@ -793,7 +451,7 @@ extern uint8_t g_nesFlagIndex;
 // llvm-style attributes can confuse or break their codegen — so they get
 // the empty fallback. Use these instead of bare __attribute__((...)) so
 // the source still parses through those toolchains.
-#if defined(__VBCC__) || defined(__WDC816CC__) || defined(__CALYPSI__)
+#if defined(__VBCC__) || defined(__WDC816CC__) || defined(__CALYPSI__) || defined(__SDCC)
 #define PORT_NOINLINE
 #define PORT_OPTNONE
 #define PORT_DATA_HIGH_BANK1

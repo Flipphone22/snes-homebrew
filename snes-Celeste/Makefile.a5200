@@ -1,0 +1,44 @@
+# Atari 5200, on a 128K SuperCart.
+# Needs llvm-mos-sdk: make -f Makefile.a5200 LLVM_MOS=/path/to/llvm-mos
+
+LLVM_MOS ?= C:/llvm-mos
+CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502
+BUILD := build-5200
+ROM := $(BUILD)/celeste.a52
+
+SRC := src/mainBankZero.c src/port/atari.c src/port/clouds.c src/port/pokey.c src/port/common.c src/port/pico8_sound.c \
+       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/atari/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o))) $(BUILD)/a5200_start.o $(BUILD)/atari_draw.o
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+# What runs before main: the soft stack, zeroed and copied variables.
+START_UP := -Wl,-u,__do_init_stack -Wl,-u,__do_zero_bss -Wl,-u,__do_zero_zp_bss -Wl,-u,__do_copy_data \
+            -linit-stack -lzero-bss -lcopy-data
+
+CFLAGS := -D__ATARI5200__ -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON
+
+all: $(ROM)
+
+$(ROM): $(OBJ) src/port/a5200.ld
+	$(CC) $(CFLAGS) -mlto-zp=120 $(OBJ) -o $@ -Wl,-T,src/port/a5200.ld -Wl,-Map=$(BUILD)/celeste.map $(START_UP)
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.a5200
+	$(CC) $(CFLAGS) -Isrc -Isrc/port -c -o $@ $<
+
+$(BUILD)/a5200_start.o: src/port/a5200_start.s
+	$(CC) -c -o $@ $<
+
+$(BUILD)/atari_draw.o: src/port/atari_draw.s
+	$(CC) -c -o $@ $<
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

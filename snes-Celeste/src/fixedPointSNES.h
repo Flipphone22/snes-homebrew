@@ -1,6 +1,10 @@
 #ifndef FIXEDPOINT_H
 #define FIXEDPOINT_H
 
+#ifdef PORT_USES_COMMON
+#include "fixedPointPlain.h"
+#else
+
 #include <inttypes.h>
 
 #ifndef __WDC816CC__
@@ -191,5 +195,7 @@ typedef float fixed_t;
 //WDC816cc implementation, just use their float, it's good enough
 
 #endif  // __WDC816CC__
+
+#endif // PORT_USES_COMMON
 
 #endif /* FIXEDPOINT_H */

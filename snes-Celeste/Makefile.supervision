@@ -1,0 +1,40 @@
+# Watara Supervision, on a 128K cartridge.
+# Needs llvm-mos-sdk: make -f Makefile.supervision LLVM_MOS=/path/to/llvm-mos
+
+LLVM_MOS ?= C:/llvm-mos
+CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-supervision.cfg
+BUILD := build-supervision
+ROM := $(BUILD)/celeste.sv
+
+SRC := src/mainBankZero.c src/port/supervision.c src/port/common.c src/port/pico8_sound.c \
+       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/supervision/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o))) $(BUILD)/supervision_start.o
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+# The console's processor is a 65C02, but the Potator emulator gets its
+# JMP (abs,x) wrong, which the compiler uses for switch statements; so only
+# the 6502's instructions are used.
+CFLAGS := -mcpu=mos6502 -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON
+
+all: $(ROM)
+
+$(ROM): $(OBJ) src/port/supervision.ld
+	$(CC) $(CFLAGS) $(OBJ) -o $@ -T src/port/supervision.ld -Wl,-Map=$(BUILD)/celeste.map
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.supervision
+	$(CC) $(CFLAGS) -Isrc -Isrc/port -c -o $@ $<
+
+$(BUILD)/supervision_start.o: src/port/supervision_start.s
+	$(CC) -c -o $@ $<
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

@@ -1,0 +1,49 @@
+# Atari Lynx.
+# Needs llvm-mos-sdk: make -f Makefile.lynx LLVM_MOS=/path/to/llvm-mos
+
+LLVM_MOS ?= C:/llvm-mos
+PYTHON ?= python
+CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-lynx.cfg
+BUILD := build-lynx
+ROM := $(BUILD)/celeste.lnx
+
+SRC := src/mainBankZero.c src/port/lynx.c src/port/clouds.c src/port/common.c src/port/pico8_sound.c \
+       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/lynx/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o))) $(BUILD)/lynx_start.o $(BUILD)/lynx_signed.o
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+CFLAGS := -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON
+
+all: $(ROM)
+
+# The rooms are placed on the cartridge at address 0, where the zero page is too.
+$(ROM): $(OBJ) src/port/lynx.ld
+	$(CC) $(CFLAGS) $(OBJ) -o $@ -Wl,-T,src/port/lynx.ld -Wl,--no-check-sections -Wl,-Map=$(BUILD)/celeste.map
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.lynx
+	$(CC) $(CFLAGS) -Isrc -Isrc/port -c -o $@ $<
+
+$(BUILD)/lynx_start.o: src/port/lynx_start.s
+	$(CC) -c -o $@ $<
+
+$(BUILD)/lynx_signed.o: src/port/lynx_signed.s
+	$(CC) -c -o $@ $<
+
+# Only when lynx_boot.s changes. KEYS is keys.h from lynx-encryption-tools,
+# which has the console's keys; it is not part of this project.
+sign: $(BUILD)/made.txt
+	$(CC) -c -o $(BUILD)/lynx_boot.o src/port/lynx_boot.s
+	$(LLVM_MOS)/bin/ld.lld -o $(BUILD)/lynx_boot.bin $(BUILD)/lynx_boot.o --oformat=binary --image-base=0 -Ttext=0x200
+	$(PYTHON) python/lynxSign.py $(BUILD)/lynx_boot.bin $(KEYS) src/port/lynx_signed.s
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean sign

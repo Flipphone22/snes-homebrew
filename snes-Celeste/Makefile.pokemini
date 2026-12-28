@@ -1,0 +1,48 @@
+# Pokemon mini. SDCC compiles the C for the f8, whose code python/f8ToS1c88.py
+# translates for the S1C88; python/s1c88asm.py assembles and places it all.
+#   make -f Makefile.pokemini SDCC=/path/to/sdcc-4.5 PYTHON=python3
+
+SDCC ?= C:/sdcc
+CC := "$(SDCC)/bin/sdcc"
+PYTHON ?= python
+BUILD := build-pokemini
+ROM := $(BUILD)/celeste.min
+
+SRC := src/mainBankZero.c src/port/pokemini.c src/port/common.c src/port/narrow_text.c src/port/pico8_sound.c \
+       src/assets/common/rooms.c src/assets/common/audio_data.c \
+       src/assets/pokemini/graphics.c src/assets/pokemini/sprites.c
+ASM := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.s)))
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h \
+           src/assets/pokemini/graphics.h
+
+CFLAGS := -mf8 --opt-code-speed --disable-warning 110 \
+          -D__POKEMINI__ -DPORT_USES_COMMON
+
+# The cartridge starts at 0x2100. The map's tiles are in the RAM below 0x1900
+# (see pokemini.c), and the variables from there, where N points, up to the stack.
+LAYOUT := HEADER@0x2100,CODE,GSINIT,GSFINAL,CONST,INITIALIZER,SPRITES%64,(ZEROPAGE)@0x1900,(DATA),(INITIALIZED)
+STACK_SPACE := 0x100
+
+all: $(ROM)
+
+$(ROM): src/port/pokemini_start.s $(ASM)
+	$(PYTHON) python/s1c88asm.py -o $@ -m $(BUILD)/celeste.map --layout "$(LAYOUT)" --npage 0x19 $^
+	$(PYTHON) -c "import sys; m = {l.split()[1]: int(l.split()[0], 16) for l in open('$(BUILD)/celeste.map')}; \
+		end = m['s_INITIALIZED'] + m['l_INITIALIZED']; print('RAM used up to', hex(end), 'code up to', hex(m['s_SPRITES'] + m['l_SPRITES'])); \
+		sys.exit(end > 0x2000 - $(STACK_SPACE))"
+
+$(ASM): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.s: %.c $(HEADERS) Makefile.pokemini
+	$(CC) $(CFLAGS) -Isrc -Isrc/port -S -o $(BUILD)/$*.asm $<
+	$(PYTHON) python/f8ToS1c88.py $(BUILD)/$*.asm $@
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

@@ -1,0 +1,55 @@
+# Atari 7800, on a SuperGame cartridge with RAM and a POKEY.
+# Needs llvm-mos-sdk: make -f Makefile.a7800 LLVM_MOS=/path/to/llvm-mos
+
+LLVM_MOS ?= C:/llvm-mos
+PYTHON ?= python
+CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502
+BUILD := build-7800
+ROM := $(BUILD)/celeste.a78
+
+SRC := src/mainBankZero.c src/port/a7800.c src/port/clouds.c src/port/pokey.c src/port/common.c src/port/pico8_sound.c \
+       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/a7800/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o))) $(BUILD)/a7800_start.o $(BUILD)/a7800_signature.o
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+# What runs before main: the soft stack, zeroed and copied variables.
+START_UP := -Wl,-u,__do_init_stack -Wl,-u,__do_zero_bss -Wl,-u,__do_zero_zp_bss -Wl,-u,__do_copy_data \
+            -linit-stack -lzero-bss -lcopy-data
+
+CFLAGS := -D__ATARI7800__ -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON
+
+all: $(ROM)
+
+# Some addresses are used twice: the rooms' bank and the program's take turns at 0x8000.
+$(ROM): $(OBJ) src/port/a7800.ld
+	$(CC) $(CFLAGS) -mlto-zp=150 $(OBJ) -o $@ -Wl,-T,src/port/a7800.ld -Wl,--no-check-sections \
+		-Wl,--enable-non-contiguous-regions -Wl,-Map=$(BUILD)/celeste.map $(START_UP)
+	$(PYTHON) python/a7800Sign.py check $@
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.a7800
+	$(CC) $(CFLAGS) -Isrc -Isrc/port -c -o $@ $<
+
+$(BUILD)/a7800_start.o: src/port/a7800_start.s
+	$(CC) -c -o $@ $<
+
+$(BUILD)/a7800_signature.o: src/port/a7800_signature.s
+	$(CC) -c -o $@ $<
+
+# An NTSC console starts only signed cartridges. The signature covers the tiles and
+# the start-up jumps, so only a change to them needs a new one. KEYS is 7800sign.c
+# from the 7800basic project, which has Atari's private numbers.
+sign: $(ROM)
+	$(PYTHON) python/a7800Sign.py sign $(ROM) $(KEYS) src/port/a7800_signature.s
+	$(MAKE) -f Makefile.a7800 PYTHON=$(PYTHON)
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean sign

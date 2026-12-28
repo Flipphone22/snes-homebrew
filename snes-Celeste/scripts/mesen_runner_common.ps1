@@ -40,10 +40,8 @@ function Resolve-MesenExecutable {
         $candidates = @(
             "C:\Program Files\Mesen2\Mesen.exe",
             "C:\Program Files\Mesen\Mesen.exe",
-            "C:\Users\Admin\Downloads\Mesen_2.1.0_Windows\Mesen.exe",
-            "C:\Users\Admin\Downloads\Mesen_2.1.0_Windows(1)\Mesen.exe",
-            "C:\Users\Admin\Documents\Mesen2\Backups\Mesen.2.1.1.exe",
-            "C:\Users\Admin\Documents\Mesen2\Backups\Mesen.2.1.0.b21e273.exe"
+            "$env:USERPROFILE\Downloads\Mesen_2.1.0_Windows\Mesen.exe",
+            "$env:USERPROFILE\Documents\Mesen2\Mesen.exe"
         )
         foreach ($candidate in $candidates) {
             if (Test-Path $candidate) {

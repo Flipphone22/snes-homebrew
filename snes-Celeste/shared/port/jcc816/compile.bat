@@ -3,7 +3,7 @@ REM JCC816 compilation wrapper
 REM Usage: compile.bat [JCC816 arguments]
 
 REM Set up JCC816 environment
-call C:\Users\Admin\Documents\JCC816\devEnvWin.bat
+call "%JCC816_HOME%\devEnvWin.bat"
 
 REM Get the current working directory (where make was called from)
 set "WORK_DIR=%CD%"

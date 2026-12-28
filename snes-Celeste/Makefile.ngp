@@ -1,0 +1,38 @@
+# Neo Geo Pocket and Neo Geo Pocket Color, one ROM for both.
+# Needs the NgpCraft toolchain, clang (for its preprocessor) and Python with pycparser:
+#   make -f Makefile.ngp NGPCRAFT=C:/ngpcraft CLANG=C:/llvm-mos/bin/clang
+
+NGPCRAFT ?= C:/ngpcraft
+CLANG ?= C:/llvm-mos/bin/clang
+PYTHON ?= python
+BUILD := build-ngp
+ROM := $(BUILD)/celeste.ngc
+
+# The compiler wants plain C, so python/plainC.py rewrites the sources into $(BUILD)/src.
+PLAIN := mainBankZero ngp common narrow_text pico8_sound rooms audio_data tiles
+PLAIN_SRC := $(patsubst %,$(BUILD)/src/%.c,$(PLAIN))
+FLAGS := -DPORT_USES_COMMON -D__NGP__ -Isrc/port/basic_include -Isrc -Isrc/port
+HEADERS := $(wildcard src/port/*.h) $(wildcard src/port/basic_include/*.h) src/fixedPointSNES.h src/fixedPointPlain.h \
+           src/assets/data_banks.h python/plainC.py
+VPATH := src src/port src/assets/common src/assets/ngp
+
+all: $(ROM)
+
+# The kit reads the list of files, in linking order, from a makefile of its own.
+$(ROM): $(BUILD)/src/ngp_start.c $(PLAIN_SRC)
+	@echo "NAME = celeste" > $(BUILD)/makefile
+	@echo "OBJS = $(patsubst %,src/%.rel,ngp_start $(PLAIN))" >> $(BUILD)/makefile
+	$(NGPCRAFT)/ngpcraft build $(BUILD) -o $@
+
+$(BUILD)/src/ngp_start.c: ngp_start.c
+	-@mkdir -p $(BUILD)/src
+	cp $< $@
+
+$(BUILD)/src/%.c: %.c $(HEADERS)
+	-@mkdir -p $(BUILD)/src
+	$(PYTHON) python/plainC.py $(CLANG) $< $@ $(FLAGS)
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

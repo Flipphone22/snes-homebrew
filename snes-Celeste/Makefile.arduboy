@@ -1,0 +1,49 @@
+# Arduboy, from the flash beside its 4K boot loader.
+# Needs avr-gcc 16 (older ones make code too big to fit): make -f Makefile.arduboy AVR=/path/to/avr-gcc
+
+AVR ?= C:/avr-gcc
+CC := "$(AVR)/bin/avr-gcc"
+OBJCOPY := "$(AVR)/bin/avr-objcopy"
+SIZE := "$(AVR)/bin/avr-size"
+PYTHON ?= python
+BUILD := build-arduboy
+ROM := $(BUILD)/celeste.hex
+FLASH_SIZE := 28672
+
+SRC := src/mainBankZero.c src/port/arduboy.c src/port/common.c src/port/pico8_sound.c \
+       src/assets/arduboy/audio.c src/assets/arduboy/graphics.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+CFLAGS := -mmcu=atmega32u4 -DF_CPU=16000000UL -Os -flto -mcall-prologues -mrelax -fno-jump-tables -fshort-enums -std=gnu11 \
+          -Wall -Wextra -Wno-unused-parameter -ffunction-sections -fdata-sections \
+          -DPORT_USES_COMMON
+# The game reads the rooms through console_copyRoomData, which unpacks them:
+# these places are past the end of the flash, so that it can tell.
+LDFLAGS := -Wl,--gc-sections -Wl,--defsym=roomTiles=0x8000 -Wl,--defsym=roomInfo=0xA000
+
+all: $(ROM)
+
+$(ROM): $(BUILD)/celeste.elf
+	$(OBJCOPY) -O ihex -R .eeprom $< $@
+	$(SIZE) $<
+	$(PYTHON) -c "import sys; t = sum(int(l.split()[i]) for l in sys.stdin.readlines()[1:] for i in (0, 1)); print(t, 'of', $(FLASH_SIZE), 'bytes'); sys.exit(t > $(FLASH_SIZE))" < $(BUILD)/size.txt
+
+$(BUILD)/celeste.elf: $(OBJ)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJ) -Wl,-Map=$(BUILD)/celeste.map
+	$(SIZE) $@ > $(BUILD)/size.txt
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.arduboy
+	$(CC) $(CFLAGS) -Isrc -Isrc/port -c -o $@ $<
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

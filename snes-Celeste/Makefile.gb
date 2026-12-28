@@ -1,0 +1,41 @@
+# Game Boy and Game Boy Color: one ROM for both.
+# Needs GBDK-2020 4.6 or later: make -f Makefile.gb GBDK_HOME=/path/to/gbdk
+
+GBDK_HOME ?= C:/gbdk
+LCC := $(GBDK_HOME)/bin/lcc
+BUILD := build-gb
+ROM := $(BUILD)/celeste.gbc
+
+# gb.c, common.c and pico8_sound.c must stay below 0x4000, so they link first.
+SRC := src/port/gb.c src/port/narrow_text.c src/port/pico8_sound.c src/port/common.c src/assets/gb/tables.c \
+       src/mainBankZero.c \
+       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/gb/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h
+
+MAX_ALLOCS ?= 3000
+CFLAGS := -Wf--max-allocs-per-node$(MAX_ALLOCS) -Wf--opt-code-speed -Wf--disable-warning -Wf110
+# MBC5, 64 KB, runs on both consoles
+LDFLAGS := -Wm-yt0x19 -Wm-yo4 -Wm-yc -Wm-ynCELESTE -Wl-m -Wl-j
+# The compiler's helper functions go first, so they too work while a data bank is switched in.
+LDFLAGS += -Wl-b_HOME=0x200 -Wl-b_CODE=0x5C0
+
+all: $(ROM)
+
+$(ROM): $(OBJ)
+	$(LCC) -msm83:gb $(LDFLAGS) -o $@ $(OBJ)
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.gb
+	$(LCC) -msm83:gb -DPORT_USES_COMMON -D__GAMEBOY__ $(CFLAGS) -c -o $@ $<
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

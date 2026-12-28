@@ -1,0 +1,52 @@
+# Sega Genesis / Mega Drive.
+# Needs SGDK 2.11 and Java (for the ROM's checksum): make -f Makefile.genesis GDK=/path/to/sgdk
+
+GDK ?= C:/sgdk
+CC := $(GDK)/bin/gcc -B$(GDK)/bin
+BUILD := build-genesis
+ROM := $(BUILD)/celeste.md
+
+SRC := src/mainBankZero.c src/port/genesis.c src/port/common.c src/port/pico8_sound.c src/port/opn_sound.c \
+       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/genesis/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h
+
+CFLAGS := -m68000 -O2 -fomit-frame-pointer -fno-builtin -ffunction-sections -fdata-sections -fms-extensions \
+          -Wall -Wextra -Wno-unused-parameter -Wno-main -DPORT_USES_COMMON -D__GENESIS__ -DSGDK_GCC \
+          -Isrc/port/basic_include -Isrc -Isrc/port -I$(GDK)/inc -I$(GDK)/res
+
+all: $(ROM)
+
+$(ROM): $(BUILD)/celeste.out
+	$(GDK)/bin/objcopy -O binary $< $@
+	java -jar $(GDK)/bin/sizebnd.jar $@ -sizealign 131072 -checksum
+
+$(BUILD)/celeste.out: $(BUILD)/sega.o $(OBJ)
+	$(CC) -m68000 -n -T $(GDK)/md.ld -nostdlib $^ $(GDK)/lib/libmd.a $(GDK)/lib/libgcc.a -o $@ \
+	    -Wl,--gc-sections -Wl,-Map=$(BUILD)/celeste.map
+	$(GDK)/bin/nm -n $@ > $(BUILD)/symbols.txt
+
+# SGDK's start-up code includes the header as out/rom_head.bin.
+$(BUILD)/sega.o: $(BUILD)/out/rom_head.bin
+	$(CC) -m68000 -x assembler-with-cpp -Wa,--register-prefix-optional,--bitwise-or -Wa,-I$(BUILD) \
+	    -I$(GDK)/inc -I$(GDK)/src/boot -c $(GDK)/src/boot/sega.s -o $@
+
+$(BUILD)/out/rom_head.bin: src/assets/genesis/rom_header.c $(BUILD)/made.txt
+	$(CC) $(CFLAGS) -c $< -o $(BUILD)/rom_header.o
+	$(GDK)/bin/objcopy -O binary $(BUILD)/rom_header.o $@
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	-@mkdir $(BUILD)/out
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.genesis
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

@@ -1,0 +1,9 @@
+# The WonderSwan ROM's header.
+[cartridge]
+publisher_id = 0x00
+game_id = 0
+game_version = 0
+save_type = "NONE"
+color = false # it also runs on the consoles without colour
+rtc = false
+vertical = false

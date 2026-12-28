@@ -1,0 +1,57 @@
+# Neo Geo, cartridge systems. Build it on Linux (or in WSL).
+# Needs ngdevkit: make -f Makefile.neogeo NGDEVKIT=/usr
+
+NGDEVKIT ?= /usr
+CC := $(NGDEVKIT)/bin/m68k-neogeo-elf-gcc
+OBJCOPY := $(NGDEVKIT)/bin/m68k-neogeo-elf-objcopy
+SDCC := $(NGDEVKIT)/z80-neogeo-ihx/bin/sdcc
+SDAS := $(NGDEVKIT)/z80-neogeo-ihx/bin/sdasz80
+# sdcc looks for its other parts here
+export PATH := $(NGDEVKIT)/z80-neogeo-ihx/bin:$(PATH)
+export COMPILER_PATH := $(firstword $(wildcard $(NGDEVKIT)/lib/sdcc/*/*))
+BUILD := build-neogeo
+ROM := $(BUILD)/celeste.neo
+
+SRC := src/mainBankZero.c src/port/neogeo.c src/port/common.c src/assets/common/rooms.c src/assets/neogeo/tables.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
+SOUND_SRC := src/port/neogeo_sound.c src/port/pico8_sound.c src/port/opn_sound.c src/assets/common/audio_data.c
+SOUND_OBJ := $(BUILD)/neogeo_sound_start.rel $(addprefix $(BUILD)/,$(notdir $(SOUND_SRC:.c=.rel)))
+VPATH := $(sort $(dir $(SRC) $(SOUND_SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+CFLAGS := -O2 -std=gnu17 -fomit-frame-pointer -Wall -Wextra -Wno-unused-parameter \
+          -DPORT_USES_COMMON -D__NEOGEO__ -Isrc -Isrc/port -I$(NGDEVKIT)/m68k-neogeo-elf/include
+SOUND_CFLAGS := -mz80 --opt-code-speed -DPORT_USES_COMMON -D__NEOGEO__ -Isrc/port/basic_include -Isrc -Isrc/port
+
+all: $(ROM)
+
+$(ROM): $(BUILD)/program.bin $(BUILD)/sound.bin src/assets/neogeo/text.bin src/assets/neogeo/sprites.bin python/makeNeoGeoRom.py
+	python3 python/makeNeoGeoRom.py $(wordlist 1,4,$^) $@
+
+$(BUILD)/program.bin: $(BUILD)/celeste.elf
+	$(OBJCOPY) -O binary -S -R .comment $< $@
+
+# No logo before the game starts.
+$(BUILD)/celeste.elf: $(OBJ)
+	$(CC) -specs ngdevkit $^ -L$(NGDEVKIT)/m68k-neogeo-elf/lib -lngdevkit -Wl,--defsym,rom_eye_catcher_mode=2 -Wl,-Map=$(BUILD)/celeste.map -o $@
+
+$(BUILD)/sound.bin: $(SOUND_OBJ)
+	$(SDCC) -mz80 --no-std-crt0 --code-loc 0x0100 --data-loc 0xF800 -o $(BUILD)/sound.ihx $^
+	$(OBJCOPY) -I ihex -O binary $(BUILD)/sound.ihx $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.neogeo | $(BUILD)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(BUILD)/%.rel: %.c $(HEADERS) Makefile.neogeo | $(BUILD)
+	$(SDCC) $(SOUND_CFLAGS) -c -o $@ $<
+
+$(BUILD)/%.rel: src/port/%.s | $(BUILD)
+	$(SDAS) -o $@ $<
+
+$(BUILD):
+	mkdir -p $@
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

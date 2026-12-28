@@ -1,0 +1,36 @@
+# WonderSwan and WonderSwan Color, one ROM for both. Build it on Linux (or in WSL).
+# Needs the Wonderful toolchain with target-wswan, which only runs from /opt/wonderful.
+
+WONDERFUL_TOOLCHAIN ?= /opt/wonderful
+include $(WONDERFUL_TOOLCHAIN)/target/wswan/medium/makedefs.mk
+
+BUILD := build-ws
+ROM := $(BUILD)/celeste.wsc
+ELF := $(BUILD)/celeste.elf
+
+SRC := src/mainBankZero.c src/port/wonderswan.c src/port/common.c src/port/narrow_text.c src/port/pico8_sound.c \
+       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/wonderswan/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+CFLAGS := -O2 -std=gnu11 -ffunction-sections -fdata-sections -fno-common -Wall -Wextra -Wno-unused-parameter $(WF_ARCH_CFLAGS) \
+          -DPORT_USES_COMMON -D__WONDERSWAN__ -Isrc -Isrc/port -isystem $(WF_TARGET_DIR)/include
+LDFLAGS := -T$(WF_LDSCRIPT) -L$(WF_TARGET_DIR)/lib $(WF_ARCH_LDFLAGS) -lwse -lwsx -lws
+
+all: $(ROM)
+
+$(ROM): $(OBJ) src/port/wonderswan.toml
+	$(CC) -r -o $(BUILD)/linked.elf $(OBJ) $(WF_CRT0) $(LDFLAGS)
+	$(BUILDROM) -c src/port/wonderswan.toml -o $@ --output-elf $(ELF) $(BUILD)/linked.elf
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.wonderswan | $(BUILD)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(BUILD):
+	mkdir -p $@
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

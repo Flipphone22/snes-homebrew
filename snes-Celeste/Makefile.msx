@@ -1,0 +1,55 @@
+# MSX with 16 KB of RAM or more, on a 64 KB ASCII16 cartridge.
+# Needs the SDCC of GBDK-2020 4.6 or later: make -f Makefile.msx GBDK_HOME=/path/to/gbdk
+
+GBDK_HOME ?= C:/gbdk
+PYTHON ?= python
+CC := $(GBDK_HOME)/bin/sdcc
+AS := $(GBDK_HOME)/bin/sdasz80
+LD := $(GBDK_HOME)/bin/sdldz80
+BUILD := build-msx
+ROM := $(BUILD)/celeste.rom
+
+# The start-up file first: it puts the linker's parts in order.
+SRC := src/port/msx.c src/port/tms9918.c src/port/ay8910.c src/port/pico8_sound.c src/port/common.c \
+       src/mainBankZero.c src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/tms9918/graphics.c
+OBJ := $(BUILD)/msx_start.rel $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.rel))) $(BUILD)/tms9918_draw.rel
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+CFLAGS := -mz80 --max-allocs-per-node 3000 --opt-code-speed --disable-warning 110 \
+          -D__PORT_z80 -D__MSX__ -DPORT_USES_COMMON -I$(GBDK_HOME)/include -Isrc -Isrc/port
+# Program from 0x4010, after the header: the game itself (GAME) after the rest, from where that
+# ends up to 0xBFFF; rooms in bank 2 and graphics and sound in bank 3, read at 0x8000;
+# variables in the RAM at 0xC000.
+LDFLAGS := -n -m -w -i -j -b _CODE=0x4010 -b _ROOMS=0x28000 -b _GRAPHICS=0x38000 -b _DATA=0xC000 \
+           -k $(GBDK_HOME)/lib/z80 -l z80.lib
+
+all: $(ROM)
+
+$(ROM): $(BUILD)/celeste.ihx python/tmsRom.py
+	$(PYTHON) python/tmsRom.py msx $(BUILD)/celeste.ihx $@ $(BUILD)/celeste.map
+
+$(BUILD)/celeste.ihx: $(OBJ)
+	$(LD) $(LDFLAGS) $@ $(OBJ)
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.rel: %.c $(HEADERS) Makefile.msx
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(BUILD)/common.rel $(BUILD)/mainBankZero.rel: CFLAGS += --codeseg GAME
+
+$(BUILD)/msx_start.rel: src/port/msx_start.s
+	$(AS) -plosgff $@ $<
+
+$(BUILD)/tms9918_draw.rel: src/port/tms9918_draw.s
+	$(AS) -plosgff $@ $<
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean
