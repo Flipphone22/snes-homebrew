@@ -12,8 +12,13 @@ CODE_BANK     = 2
         .byte   3                       ; version of this header
         .ascii  "ATARI7800"
         .fill   7, 1, 0
+.ifdef OLD_SITE
+        .ascii  "Celeste Old Site"
+        .fill   32 - 16, 1, 0
+.else
         .ascii  "Celeste Classic"
         .fill   32 - 15, 1, 0
+.endif
         .byte   0x00, 0x01, 0x00, 0x00  ; 64K, highest byte first
         .byte   0x00                    ; cartridge type, high byte
         .byte   0x46                    ; POKEY at 0x0450, RAM at 0x4000, banks of 16K

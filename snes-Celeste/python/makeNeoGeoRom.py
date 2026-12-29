@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Put the Neo Geo's ROMs together in one .neo file, for emulators and flash carts.
 
-Usage: makeNeoGeoRom.py program.bin sound.bin text.bin sprites.bin output.neo
+Usage: makeNeoGeoRom.py program.bin sound.bin text.bin sprites.bin output.neo NAME
 """
 import struct
 import sys
@@ -17,7 +17,7 @@ def padded(path, unit):
 
 
 def main():
-    program, sound, text, sprites, output = sys.argv[1:]
+    program, sound, text, sprites, output, name = sys.argv[1:]
     program = padded(program, 0x20000)
     sound = padded(sound, 0x10000)
     text = padded(text, 0x20000)
@@ -25,7 +25,7 @@ def main():
     samples = bytes(0x10000)
     header = b"NEO\x01" + struct.pack("<6I", len(program), len(text), len(sound), len(samples), 0, len(sprites))
     header += struct.pack("<4I", 2026, 2, 0, 0x1337)  # year, genre (platformer), screenshot, game number
-    header += b"Celeste Classic".ljust(33, b"\0") + b"Homebrew".ljust(17, b"\0")
+    header += name.encode().ljust(33, b"\0") + b"Homebrew".ljust(17, b"\0")
     # The program is stored with the bytes of every word swapped.
     swapped = bytearray(program)
     swapped[0::2], swapped[1::2] = program[1::2], program[0::2]

@@ -3,16 +3,17 @@
 
 GBDK_HOME ?= C:/gbdk
 LCC := $(GBDK_HOME)/bin/lcc
-BUILD := build-gg
+include variant.mk
+BUILD := build-gg$(VARIANT)
 ROM := $(BUILD)/celeste.gg
 
-SRC := src/port/gg.c src/port/sega_8bit.c src/port/sn76489.c src/port/narrow_text.c src/port/pico8_sound.c src/port/common.c src/assets/gg/tables.c \
+SRC := src/port/gg.c src/port/sega_8bit.c src/port/sn76489.c src/port/narrow_text.c src/port/pico8_sound.c src/port/common.c $(ASSETS)/gg/tables.c \
        src/mainBankZero.c \
-       src/assets/common/rooms.c src/assets/common/audio_data.c \
-       src/assets/gg/tiles.c
+       $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c \
+       $(ASSETS)/gg/tiles.c
 OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h
 
 MAX_ALLOCS ?= 3000
 CFLAGS := -Wf--max-allocs-per-node$(MAX_ALLOCS) -Wf--opt-code-speed -Wf--disable-warning -Wf110
@@ -31,7 +32,7 @@ $(BUILD)/made.txt:
 	@echo Build folder > $@
 
 $(BUILD)/%.o: %.c $(HEADERS) Makefile.gg
-	$(LCC) -mz80:gg -DPORT_USES_COMMON -D__GAMEGEAR__ $(CFLAGS) -c -o $@ $<
+	$(LCC) -mz80:gg -DPORT_USES_COMMON $(VARIANT_FLAGS) -D__GAMEGEAR__ $(CFLAGS) -c -o $@ $<
 
 clean:
 	rm -rf $(BUILD)

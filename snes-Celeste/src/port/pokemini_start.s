@@ -20,6 +20,7 @@
 ZERO_PAGE = 0x19                ; N: [N+nn] reaches 0x1900-0x19FF (see Makefile.pokemini)
 STACK_TOP = 0x2000
 IRQ_PENDING_1 = 0x2027
+SHUT_DOWN = 0x48                ; the BIOS's routine
 
 ; ------------------------------------------------------------ header
 
@@ -55,7 +56,8 @@ IRQ_PENDING_1 = 0x2027
 	.org 0x2156
 	RETI                        ; shock sensor
 	.org 0x215C
-	RETI                        ; power key
+	CINT #SHUT_DOWN             ; power key: the console stays on unless the game does this
+	RETI
 	.org 0x2162
 	RETI
 	.org 0x2168
@@ -81,10 +83,7 @@ IRQ_PENDING_1 = 0x2027
 	.org 0x21A4
 	.ascii "NINTENDO"
 	.ascii "MCEL"               ; game code
-	.ascii "CELESTE"            ; title, padded to 12
-	.db 0, 0, 0, 0, 0
-	.ascii "2P"
-	.db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+	; then the title, from pokemini_title.s
 
 ; ------------------------------------------------------------ start-up
 

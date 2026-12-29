@@ -51,7 +51,9 @@ extern const uint8_t genesisHairColour;
 static int16_t s_cameraY;
 static int16_t s_shakeX;
 static uint16_t s_spriteCount;
+static uint8_t s_hair = 8u;
 static TitleFlash s_flash;
+static bool s_coloursChanged;
 static uint16_t s_cloudPosition[CLOUD_COUNT]; // quarters of a pixel
 static bool s_summitSky;
 
@@ -78,6 +80,19 @@ static void drawClouds(void)
     }
 }
 
+// The hair, and the title's flash. Not while the picture is drawn, where it would show as dots.
+static void setColours(void)
+{
+    uint16_t i;
+    for (i = 1; i < 15u; i++) {
+        uint16_t colour = genesisPalette[(s_flash == FLASH_OFF) ? i : TITLE_FLASH_COLOUR(s_flash)];
+        PAL_setColor(PAL_ROOM * 16u + i, colour);
+        PAL_setColor(PAL_TEXT * 16u + i, colour);
+    }
+    PAL_setColor(PAL_SPRITES * 16u + genesisHairColour, genesisPalette[s_hair]);
+    s_coloursChanged = false;
+}
+
 // Dark blue clouds on black, then pink ones on purple once the orb is found.
 static void setSky(bool summit)
 {
@@ -88,10 +103,17 @@ static void setSky(bool summit)
 
 void console_init(void)
 {
+    static bool isStarted;
     static const u32 cloudTile[8] = {
         0x11111111, 0x11111111, 0x11111111, 0x11111111,
         0x11111111, 0x11111111, 0x11111111, 0x11111111
     };
+
+    // The reset button leaves the variables as they were: start again from nothing.
+    if (isStarted) {
+        SYS_hardReset();
+    }
+    isStarted = true;
 
     VDP_setScreenWidth256();
     VDP_setPlaneSize(PLANE_TILES, PLANE_TILES, TRUE);
@@ -101,7 +123,10 @@ void console_init(void)
     PAL_setColors(PAL_SPRITES * 16u, genesisPalette, 16, CPU);
     PAL_setColors(PAL_TEXT * 16u, genesisPalette, 16, CPU);
     PAL_setColor(PAL_TEXT * 16u + TEXT_BLACK, genesisPalette[0]);
-    console_setHairColour(8u);
+#if OLD_SITE
+    PAL_setColor(PAL_ROOM * 16u + COLOUR_DREAM_BLACK, genesisPalette[0]);
+#endif
+    setColours();
     setSky(false);
 
     VDP_loadTileData(cloudTile, CLOUD_TILE, 1, CPU);
@@ -145,12 +170,15 @@ static void scrollRoom(void)
 void console_waitFrame(void)
 {
     bool summit = GLOBAL_PlayerData.doubleDashUnlocked;
-    if (summit != s_summitSky) {
-        setSky(summit);
-    }
     scrollClouds();
     scrollRoom();
     SYS_doVBlankProcess();
+    if (s_coloursChanged) {
+        setColours();
+    }
+    if (summit != s_summitSky) {
+        setSky(summit);
+    }
 }
 
 static int16_t cameraFor(int16_t playerY)
@@ -269,20 +297,17 @@ void console_endSprites(void)
 
 void console_setHairColour(uint8_t pico8Colour)
 {
-    PAL_setColor(PAL_SPRITES * 16u + genesisHairColour, genesisPalette[pico8Colour]);
+    if (pico8Colour != s_hair) {
+        s_hair = pico8Colour;
+        s_coloursChanged = true;
+    }
 }
 
 void console_setTitleFlash(TitleFlash flash)
 {
-    uint16_t i;
-    if (flash == s_flash) {
-        return;
-    }
-    s_flash = flash;
-    for (i = 1; i < 15u; i++) {
-        uint16_t colour = genesisPalette[(flash == FLASH_OFF) ? i : TITLE_FLASH_COLOUR(flash)];
-        PAL_setColor(PAL_ROOM * 16u + i, colour);
-        PAL_setColor(PAL_TEXT * 16u + i, colour);
+    if (flash != s_flash) {
+        s_flash = flash;
+        s_coloursChanged = true;
     }
 }
 

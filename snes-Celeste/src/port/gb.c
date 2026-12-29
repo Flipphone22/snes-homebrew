@@ -20,12 +20,13 @@
 #define SCREEN_TOP 8u
 
 #define VRAM_SPRITE_TILES ((uint8_t *)0x8000u)
-#define VRAM_FRAME_TILE ((uint8_t *)0x8870u)
+#define VRAM_FRAME_TILE (VRAM_SPRITE_TILES + FRAME_TILE * 16u)
 #define VRAM_BACKGROUND_TILES ((uint8_t *)0x9000u)
 #define VRAM_MAP ((uint8_t *)0x9800u)
 
-#define FRAME_TILE 135u
-#define TEXT_TILE_FIRST 136u
+#define FRAME_TILE ((uint8_t)SPRITE_COUNT) // after the sprites
+#define TEXT_TILE_FIRST (SPRITE_COUNT + 1u)
+#define FRAME_ATTRIBUTE 135u
 
 #define HARDWARE_SPRITES 40u
 
@@ -124,7 +125,7 @@ void console_init(void)
     if (s_colour) {
         VBK_REG = 1;
         for (i = 0; i < 1024u; i++) {
-            VRAM_MAP[i] = gbcTileAttributes[FRAME_TILE];
+            VRAM_MAP[i] = gbcTileAttributes[FRAME_ATTRIBUTE];
         }
         VBK_REG = 0;
     }

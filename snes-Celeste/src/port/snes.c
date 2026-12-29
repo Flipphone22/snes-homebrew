@@ -2832,6 +2832,7 @@ void port_showTitleScreen(void)
     // Show only BG3 for title to avoid gameplay-layer artifacts.
     REG_TM = 0x04;
     port_resetSprites();
+    while ((REG_HVBJOY & 0x80u) == 0u) {} // the screen comes on between two frames
     REG_INIDISP = 0x0F;
 }
 

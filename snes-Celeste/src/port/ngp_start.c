@@ -14,7 +14,11 @@ const char cart_licence[28] = " LICENSED BY SNK CORPORATION";
 const Entry cart_entry = start;
 const short cart_number = 0;
 const short cart_system = 0x1000; /* uses colour when the console has it */
+#ifdef OLD_SITE
+const char cart_title[12] = "OLD SITE    ";
+#else
 const char cart_title[12] = "CELESTE     ";
+#endif
 const long cart_reserved[4] = {0, 0, 0, 0};
 
 #define WATCHDOG (*(volatile Byte *)0x006F) /* the console resets when this is not written for a while */

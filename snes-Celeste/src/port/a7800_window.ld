@@ -1,0 +1,1 @@
+*(.text.playerUpdate .text.processObject)

@@ -19,6 +19,32 @@ static int16_t sign(int16_t v) {
     return v > 0 ? 1 : (v < 0 ? -1 : 0);
 }
 
+#if OLD_SITE
+// Numbered as in the cartridge.
+enum eSoundEffect {
+    SOUND_EFFECT_DEATH = 6,
+    SOUND_EFFECT_JUMP = 7,
+    SOUND_EFFECT_WALL_JUMP = 8,
+    SOUND_EFFECT_DASH_START = 9,
+    SOUND_EFFECT_SPAWN = 10,
+    SOUND_EFFECT_LAND = 11,
+    SOUND_EFFECT_BALLOON_POP = 12,
+    SOUND_EFFECT_RETURN = 13, // a balloon or a falling tile is back
+    SOUND_EFFECT_SPRING = 14,
+    SOUND_EFFECT_DASH_MISFIRE = 15,
+    SOUND_EFFECT_STRAWBERRY = 19,
+    SOUND_EFFECT_FLYING_BERRY = 20,
+    SOUND_EFFECT_TILE_SHAKE = 21,
+    SOUND_EFFECT_BREAKABLE_WALL_HIT = 22,
+    SOUND_EFFECT_TOKEN = 29,
+    SOUND_EFFECT_KEY_COLLECT = 29,
+    SOUND_EFFECT_BIG_CHEST = 43,
+    SOUND_EFFECT_TITLE_START = 44,
+    SOUND_EFFECT_ORB = 57,
+    SOUND_EFFECT_DASH_RESTORED = 60,
+    SOUND_EFFECT_FLAG = 61 // the telephone at the summit
+};
+#else
 enum eSoundEffect {
     SOUND_EFFECT_JUMP = 0,
     SOUND_EFFECT_WALL_JUMP,
@@ -38,7 +64,17 @@ enum eSoundEffect {
     SOUND_EFFECT_TITLE_START,
     SOUND_EFFECT_FLAG
 };
+#endif
 
+#if OLD_SITE
+enum eMusicPattern {
+    MUSIC_PATTERN_LEVEL_START = 0,
+    MUSIC_PATTERN_AFTER_OLD_SITE = 16,
+    MUSIC_PATTERN_ORB = 22,
+    MUSIC_PATTERN_LAST_CLIMB = 26,
+    MUSIC_PATTERN_TITLE = 30
+};
+#else
 enum eMusicPattern {
     MUSIC_PATTERN_LEVEL_START = 0,
     MUSIC_PATTERN_ORB = 10,
@@ -46,7 +82,13 @@ enum eMusicPattern {
     MUSIC_PATTERN_WIDE_OPEN = 30,
     MUSIC_PATTERN_TITLE = 40
 };
+#endif
 static uint8_t s_musicTimer = 0u;
+#if OLD_SITE
+static uint8_t s_musicAfterTimer = MUSIC_PATTERN_ORB;
+#else
+#define s_musicAfterTimer MUSIC_PATTERN_ORB
+#endif
 static bool s_inTitleScreen = false;
 static int8_t s_titleStartTimer = 0;
 static bool s_titleStartActive = false;  // true between press and begin_game (timer 0 is mid-sequence, can't gate on timer alone)
@@ -58,6 +100,20 @@ static uint8_t  s_prevTitleInput = 0u;
 static uint16_t s_dedicationTimer = 0u;
 #define CHEAT_STEP_COUNT 9u
 
+#if OLD_SITE
+// For how many ticks the player's own sounds may not cut this one off.
+static uint8_t soundEffectPriority(enum eSoundEffect soundEffect) {
+    switch (soundEffect) {
+        case SOUND_EFFECT_TOKEN: return 10u; // and for a key
+        case SOUND_EFFECT_DEATH: return 12u;
+        case SOUND_EFFECT_STRAWBERRY:
+        case SOUND_EFFECT_FLYING_BERRY:
+        case SOUND_EFFECT_BREAKABLE_WALL_HIT: return 20u;
+        case SOUND_EFFECT_FLAG: return 30u;
+        default: return 0u;
+    }
+}
+#else
 static uint8_t mapSoundEffectToSpcID(enum eSoundEffect soundEffect) {
     switch (soundEffect) {
         case SOUND_EFFECT_JUMP: return 1u;
@@ -80,9 +136,25 @@ static uint8_t mapSoundEffectToSpcID(enum eSoundEffect soundEffect) {
         default: return 0u;
     }
 }
+#endif
+
+#if OLD_SITE
+static uint8_t s_soundTimer;
+#endif
 
 void playSoundEffect(enum eSoundEffect soundEffect){
+#if OLD_SITE
+    uint8_t priority = soundEffectPriority(soundEffect);
+    if (priority != 0u) {
+        s_soundTimer = priority;
+    } else if (s_soundTimer != 0u && soundEffect != SOUND_EFFECT_ORB && soundEffect != SOUND_EFFECT_BIG_CHEST &&
+               soundEffect != SOUND_EFFECT_SPAWN && soundEffect != SOUND_EFFECT_LAND) {
+        return;
+    }
+    port_audioPlaySfx((uint8_t)soundEffect);
+#else
     port_audioPlaySfx(mapSoundEffectToSpcID(soundEffect));
+#endif
 }
 
 void LoadRoomData(uint16_t roomID);
@@ -140,6 +212,14 @@ struct sActiveLevelData GLOBAL_ActiveLevel;
 struct sPlayerData GLOBAL_PlayerData;
 
 void initObject(enum eOBJType eType, int16_t x, int16_t y);
+
+#define PLAYER_SPAWN_DONE 0xFFu
+#if OLD_SITE
+#include "oldsite/game.h"
+#define BOUNCE_GRAVITY 0 // the player moves right after the objects' update
+#else
+#define BOUNCE_GRAVITY FP_GRAVITY
+#endif
 
 static uint8_t currentFruitIndex(void) {
     uint16_t roomID = GLOBAL_ActiveLevel.currentRoomID;
@@ -275,17 +355,27 @@ void breakableWallUpdate(uint8_t index) {
     uint8_t playerY = GLOBAL_PlayerData.objData.pos.y;
 
     //Fixed collision detection to properly detect hits from above
+#if OLD_SITE
+    (void)playerX;
+    (void)playerY;
+    if (playerOverlaps((int16_t)thisX - 1, (int16_t)thisY - 1, 18u, 18u) && s_player.dashEffectTime != 0u) {
+#else
     bool isPlayerTouching = playerX > thisX-4 && playerX < thisX+20 && playerY > thisY-10 && playerY < thisY+20;
     if (isPlayerTouching && (GLOBAL_PlayerData.dashCounter > 0)) {
+#endif
         uint8_t tileX = GLOBAL_OBJList[index].pos.x / 8;
         uint8_t tileY = (GLOBAL_OBJList[index].pos.y+1) / 8;
         //Player collision with wall
         {
+#if OLD_SITE
+            int16_t knockDir = -FIXED_SIGN(GLOBAL_PlayerData.spd.x);
+#else
             int16_t knockDir = -sign(FIXED_TO_INT(GLOBAL_PlayerData.spd.x));
+#endif
             GLOBAL_PlayerData.spd.x = (knockDir > 0) ? FLOAT_TO_FIXED(1.5f) : ((knockDir < 0) ? FLOAT_TO_FIXED(-1.5f) : 0);
         }
         // Pre-compensate for one frame of gravity (see spring fix at springUpdate).
-        GLOBAL_PlayerData.spd.y = FLOAT_TO_FIXED(-1.5f) - FP_GRAVITY;
+        GLOBAL_PlayerData.spd.y = FLOAT_TO_FIXED(-1.5f) - BOUNCE_GRAVITY;
         GLOBAL_PlayerData.dashCounter = -1;
         playSoundEffect(SOUND_EFFECT_BREAKABLE_WALL_HIT);
         PORT_BREAKABLE_WALL_SPAWN_SMOKE(thisX, thisY);
@@ -389,8 +479,19 @@ void collapseTileUpdate(uint8_t index) {
     uint16_t thisY = this->pos.y;
     uint16_t playerX = GLOBAL_PlayerData.objData.pos.x;
     uint16_t playerY = GLOBAL_PlayerData.objData.pos.y;
+#if OLD_SITE
+    bool isHidden = this->data.collapseTile.state == COLLAPSE_TILE_STATE_HIDDEN;
+    bool isPlayerTouching = isHidden ? playerOverlaps(this->pos.x, this->pos.y, 8u, 8u)
+                                     : (playerOverlaps(this->pos.x - 1, this->pos.y, 10u, 8u) ||
+                                        playerOverlaps(this->pos.x, this->pos.y - 1, 8u, 8u));
+    (void)thisX;
+    (void)thisY;
+    (void)playerX;
+    (void)playerY;
+#else
     bool isPlayerTouching = (thisX <= playerX + 10 && thisX + 10 >= playerX &&
                             thisY <= playerY + 10 && thisY + 10 >= playerY);
+#endif
 
     this->oamProps = 0x32; //Ensure consistent properties
 
@@ -400,6 +501,10 @@ void collapseTileUpdate(uint8_t index) {
             if (isPlayerTouching) {
                 this->data.collapseTile.state = COLLAPSE_TILE_STATE_COLLAPSING;
                 this->data.collapseTile.frameCount = 15;
+#if OLD_SITE
+                playSoundEffect(SOUND_EFFECT_TILE_SHAKE);
+                initObject(OBJ_SMOKE, this->pos.x, this->pos.y);
+#endif
             }
             this->oamTile = COLLAPSE_TILE_SPRITE_1;
             PORT_COLLAPSE_TILE_MARK_DIRTY(this);
@@ -452,6 +557,10 @@ void collapseTileUpdate(uint8_t index) {
                 }
                 port_updateCollapseTileNametable(index);
                 PORT_COLLAPSE_TILE_MARK_DIRTY(this);
+#if OLD_SITE
+                playSoundEffect(SOUND_EFFECT_RETURN);
+                initObject(OBJ_SMOKE, this->pos.x, this->pos.y);
+#endif
             } else {
                 PORT_COLLAPSE_TILE_MARK_DIRTY(this);
                 return;
@@ -530,24 +639,36 @@ void springUpdate(uint8_t index) {
                        (playerY + 8 > thisY) &&
                        (playerY + 3 < thisY + 8) &&
                        (GLOBAL_PlayerData.spd.y >= 0);
+#if OLD_SITE
+    if (this->data.spring.frameCount != 0) {
+        isPlayerTouching = false; // still stretched
+    }
+#endif
 
     if (isPlayerTouching) {
         //Set player position to spring top
         GLOBAL_PlayerData.objData.pos.y = thisY - 4;
+#if OLD_SITE
+        GLOBAL_PlayerData.spd.x = oneFifth(GLOBAL_PlayerData.spd.x);
+#else
         GLOBAL_PlayerData.posF.y = 0; // reset remainder after position snap
         
         // Apply spring physics (ccleste: spd.x *= 0.2, spd.y = -3).
         GLOBAL_PlayerData.spd.x = GLOBAL_PlayerData.spd.x / 5;
+#endif
         // Pre-compensate for one frame of gravity: playerUpdate applies gravity
         // before moving next frame, so set spd.y = -3 - gravity so that after
         // gravity the actual move uses -3 (matches ccleste's move-then-gravity order).
-        GLOBAL_PlayerData.spd.y = INT_TO_FIXED(-3) - FP_GRAVITY;
+        GLOBAL_PlayerData.spd.y = INT_TO_FIXED(-3) - BOUNCE_GRAVITY;
         GLOBAL_PlayerData.dashesLeft = player->doubleDashUnlocked ? 2 : 1; //Restore dashes
         
         //Spring animation and effects
         playSoundEffect(SOUND_EFFECT_SPRING);
-        this->data.spring.frameCount = 10; //Original was 10, not 20
+        this->data.spring.frameCount = 10 + OLD_SITE; //Original was 10, not 20
         initObject(OBJ_SMOKE, thisX, thisY);
+#if OLD_SITE
+        s_smokeMade |= HISTORY_SMOKE_FEET; // where the player's feet are now
+#endif
         
         //Handle linked collapse tile
         if (this->data.spring.linkedCollapseTileIndex > 0) {
@@ -581,7 +702,11 @@ void balloonInit(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
     this->data.balloon.state = BALLOON_STATE_IDLE;
     this->data.balloon.frameCount = 0;
+#if OLD_SITE
+    this->data.balloon.yTableIndex = 655u; // as after the first update
+#else
     this->data.balloon.yTableIndex = 0;
+#endif
     this->data.balloon.hideFrameCount = 0;
     this->data.balloon.spriteYOffset = 0;
     this->data.balloon.stringTile = BALLOON_STRING_1;
@@ -601,8 +726,16 @@ static const uint8_t balloonStringFrames[PORT_BALLOON_STRING_FRAME_COUNT] = {
 #endif
 
 #define BALLON_YTABLE_SIZE 304
+#define BALLOON_TURN 655u // 0.01 of a turn in each tick, in Old Site
 PORT_FUNC_NES6_SNES4
 static uint8_t balloonYOffset(uint16_t tableIndex) {
+#if OLD_SITE
+    // The cartridge: 2 * sine, rounded down. tableIndex is the angle, 65536 for a full turn.
+    uint16_t angle = tableIndex & 0x7FFFu;
+    bool isAbove = tableIndex < 0x8000u;
+    bool isFar = angle > 0x1555u && angle < 0x6AABu; // more than 1 pixel: from 1/12 to 5/12 of a turn
+    return (uint8_t)(isAbove ? (isFar ? -2 : -1) : (isFar ? 1 : 0));
+#else
     if (tableIndex < 26u) {
         return 0u;
     }
@@ -622,6 +755,7 @@ static uint8_t balloonYOffset(uint16_t tableIndex) {
         return 1u;
     }
     return 0u;
+#endif
 }
 
 
@@ -638,17 +772,31 @@ void balloonUpdate(uint8_t index) {
     }
 #endif
 
+#if OLD_SITE
+    if (this->data.balloon.state == BALLOON_STATE_IDLE) {
+        this->data.balloon.yTableIndex += BALLOON_TURN;
+    }
+#else
     this->data.balloon.yTableIndex += 1;
     if (this->data.balloon.yTableIndex >= BALLON_YTABLE_SIZE) {
         this->data.balloon.yTableIndex = 0;
     }
+#endif
 
     isPlayerTouching = (GLOBAL_PlayerData.objData.pos.x > this->pos.x-8) &&
                        (GLOBAL_PlayerData.objData.pos.x < this->pos.x+8) &&
                        (GLOBAL_PlayerData.objData.pos.y > this->pos.y-4) &&
                        (GLOBAL_PlayerData.objData.pos.y < this->pos.y+9);
+#if OLD_SITE
+    // Its y is between two pixels, so it reaches one further than its height.
+    isPlayerTouching = playerOverlaps(this->pos.x - 1, this->pos.y - 1 + yOffset, 10u, 11u) &&
+                       GLOBAL_PlayerData.dashesLeft < (GLOBAL_PlayerData.doubleDashUnlocked ? 2u : 1u);
+#endif
 
     if (isPlayerTouching && this->data.balloon.state == BALLOON_STATE_IDLE) {
+#if OLD_SITE
+        initObject(OBJ_SMOKE, this->pos.x, this->pos.y);
+#endif
         this->data.balloon.state = BALLOON_STATE_POPPED;
         this->data.balloon.hideFrameCount = 60;
         GLOBAL_PlayerData.dashesLeft = GLOBAL_PlayerData.doubleDashUnlocked ? 2 : 1;
@@ -664,6 +812,10 @@ void balloonUpdate(uint8_t index) {
             return;
         }
         this->data.balloon.state = BALLOON_STATE_IDLE;
+#if OLD_SITE
+        playSoundEffect(SOUND_EFFECT_RETURN);
+        initObject(OBJ_SMOKE, this->pos.x, this->pos.y);
+#endif
     }
 
     this->data.balloon.spriteYOffset = yOffset;
@@ -724,6 +876,9 @@ void platMovUpdate(uint8_t index) {
     GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex + 1] = platY;
     GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex + 2] = PORT_PLATMOV_HITBOX_RIGHT(platX, hitboxLeft);
     GLOBAL_ActiveLevel.movingPlatformHitboxes[hitboxIndex + 3] = (uint8_t)(platY + 4u);
+#if OLD_SITE
+    carryPlayer(platX, platY, platDelta);
+#endif
 
     PORT_PLATMOV_POST_HITBOX_WRAP(this);
     this->flags |= OBJ_FLAG_DIRTY;
@@ -767,6 +922,9 @@ void keyUpdate(uint8_t index) {
                        (GLOBAL_PlayerData.objData.pos.x < this->pos.x + 8) &&
                        (GLOBAL_PlayerData.objData.pos.y > this->pos.y - 9) &&
                        (GLOBAL_PlayerData.objData.pos.y < this->pos.y + 1);
+#if OLD_SITE
+    isPlayerTouching = playerOverlaps(this->pos.x, this->pos.y, 8u, 8u);
+#endif
 
     if (isPlayerTouching) {
         if (this->data.key.linkedChestIndex < GLOBAL_OBJ_LIST_SIZE &&
@@ -824,6 +982,12 @@ void keyUpdate(uint8_t index) {
     this->flags |= OBJ_FLAG_DIRTY;
 }
 
+#if OLD_SITE
+#define CHEST_SHAKE_TICKS 17
+#else
+#define CHEST_SHAKE_TICKS 40
+#endif
+
 enum eChestState {CHEST_STATE_IDLE = 0, CHEST_STATE_SHAKING = 1, CHEST_STATE_OPEN = 2};
 
 PORT_FUNC_NES6_SNES3
@@ -862,7 +1026,7 @@ void chestUpdate(uint8_t index) {
             shakeAmount = this->data.chest.frameCount > 0 ? ((this->data.chest.frameCount & 1) ? 2 : -2) : 0;
             this->pos.x += shakeAmount;
             this->data.chest.frameCount += 1;
-            if (this->data.chest.frameCount > 40) {
+            if (this->data.chest.frameCount > CHEST_SHAKE_TICKS) {
                 this->data.chest.frameCount = 0;
                 this->data.chest.state = CHEST_STATE_OPEN;
             }
@@ -1045,8 +1209,8 @@ static const unsigned char roomTitle_Summit[]  = "summit";
 // clears), and the BG1 cells are already populated from those buffers by
 // drainFlagOverlayPreRender before we run, so overwriting them is safe.
 // Saves 18 bytes of near-RAM BSS.
-extern unsigned char GLOBAL_FlagOverlayLine0[17];
-extern unsigned char GLOBAL_FlagOverlayLine1[17];
+extern unsigned char GLOBAL_FlagOverlayLine0[FLAG_OVERLAY_LINE_SIZE];
+extern unsigned char GLOBAL_FlagOverlayLine1[FLAG_OVERLAY_LINE_SIZE];
 #if PORT_ROOM_TITLE_OWN_BUFFERS
 // These consoles draw the flag overlay later, so the title must leave it alone.
 static unsigned char s_roomTitleAltBuf[ROOM_TITLE_ALT_MAX_LEN + 1u];
@@ -1077,6 +1241,15 @@ static void roomTitlePrep(void) {
     uint16_t totalMinutes;
     uint8_t pos;
 
+#if OLD_SITE
+    if (roomID == ROOM_TITLE_OLD_SITE_ROOM) {
+        static const unsigned char name[] = "old site";
+        uint8_t i;
+        for (i = 0u; i < sizeof(name); ++i) s_roomTitleAltBuf[i] = name[i];
+        s_roomTitleAltLen = (uint8_t)(sizeof(name) - 1u);
+        s_roomTitleAltX = 48u;
+    } else
+#else
     if (roomID == ROOM_TITLE_OLD_SITE_ROOM) {
         // Monument room: suppress the banner entirely. The monument reserves
         // ~45 of the 48 BG1 text slots when the player touches it, and the
@@ -1086,7 +1259,9 @@ static void roomTitlePrep(void) {
         // and would race with the banner's clear.
         s_roomTitleAltLen = 0u;
         return;
-    } else if (roomID == ROOM_TITLE_SUMMIT_ROOM) {
+    } else
+#endif
+    if (roomID == ROOM_TITLE_SUMMIT_ROOM) {
         uint8_t i, len = (uint8_t)(sizeof(roomTitle_Summit) - 1u);
         for (i = 0u; i < len; ++i) s_roomTitleAltBuf[i] = roomTitle_Summit[i];
         s_roomTitleAltBuf[len] = '\0';
@@ -1199,7 +1374,11 @@ void bigChestInit(uint8_t index) {
 PORT_FUNC_NES6_SNES4
 void bigChestUpdate(uint8_t index) {
     OBJ_DATA *this = &GLOBAL_OBJList[index];
+#if OLD_SITE
+    bool isPlayerTouching = playerOverlaps(this->pos.x, this->pos.y + 8, 16u, 8u) && OBJ_isSolidAt(&GLOBAL_PlayerData, 0, 1);
+#else
     bool isPlayerTouching = PORT_BIG_CHEST_PLAYER_TOUCHING(this);
+#endif
 
 #if PORT_BIG_CHEST_OPEN_DELAY == 0
     if (this->data.bigChest.state == BIG_CHEST_STATE_IDLE) {
@@ -1232,7 +1411,12 @@ void bigChestUpdate(uint8_t index) {
                 this->data.bigChest.state = BIG_CHEST_STATE_OPEN_ANIM;
                 this->data.bigChest.frameCount = 0;
                 GLOBAL_ActiveLevel.shakeFrames = 60;
-                GLOBAL_PausePlayerFrames = 60;
+                GLOBAL_PausePlayerFrames = 60 + OLD_SITE;
+#if OLD_SITE
+                port_audioStopAll();
+                GLOBAL_PlayerData.spd.x = 0;
+                GLOBAL_PlayerData.spd.y = 0;
+#endif
                 // Queue nametable update to clear top tiles when opening starts
                 port_updateCollapseTileNametable(index);
             }
@@ -1263,9 +1447,9 @@ bool GLOBAL_FlagOverlayRevealDirty = false;
 uint8_t GLOBAL_FlagOverlayLine0Len = 0u;
 uint8_t GLOBAL_FlagOverlayLine1Len = 0u;
 uint8_t GLOBAL_FlagOverlayLine2Len = 0u;
-unsigned char GLOBAL_FlagOverlayLine0[17] = {0};
-unsigned char GLOBAL_FlagOverlayLine1[17] = {0};
-unsigned char GLOBAL_FlagOverlayLine2[17] = {0};
+unsigned char GLOBAL_FlagOverlayLine0[FLAG_OVERLAY_LINE_SIZE] = {0};
+unsigned char GLOBAL_FlagOverlayLine1[FLAG_OVERLAY_LINE_SIZE] = {0};
+unsigned char GLOBAL_FlagOverlayLine2[FLAG_OVERLAY_LINE_SIZE] = {0};
 
 #if PORT_OBJECT_ENABLE_FLAG
 #ifndef PORT_FLAG_FORMAT_OVERLAY
@@ -1322,6 +1506,11 @@ static void flagDrawHelper(uint16_t score, uint16_t totalMinutes, uint16_t secon
 
     GLOBAL_FlagOverlayLine0[0] = 'x';
     GLOBAL_FlagOverlayLine0Len = flagOverlayAppendDecimal(GLOBAL_FlagOverlayLine0, 1u, score);
+#if OLD_SITE
+    pos = GLOBAL_FlagOverlayLine0Len;
+    GLOBAL_FlagOverlayLine0[pos++] = '/';
+    GLOBAL_FlagOverlayLine0Len = flagOverlayAppendDecimal(GLOBAL_FlagOverlayLine0, pos, OLD_SITE_BERRIES);
+#endif
 
     hours = 0u;
     while (totalMinutes >= 60u) {
@@ -1397,7 +1586,11 @@ void flagUpdate(uint8_t index) {
     bool isPlayerTouching = (GLOBAL_PlayerData.objData.pos.x > this->pos.x - 8) &&
                             (GLOBAL_PlayerData.objData.pos.x < this->pos.x + 8) &&
                             (GLOBAL_PlayerData.objData.pos.y > this->pos.y - 8) &&
-                            (GLOBAL_PlayerData.objData.pos.y < this->pos.y + 8);
+                            (GLOBAL_PlayerData.objData.pos.y < this->pos.y + 8)
+#if OLD_SITE
+                            && playerOverlaps(this->pos.x, this->pos.y, 8u, 8u)
+#endif
+                            ;
     bool statsChanged = !this->data.flag.drawn ||
                         this->data.flag.lastSeconds != GLOBAL_TimerSeconds ||
                         this->data.flag.lastMinutes != GLOBAL_TimerMinutes ||
@@ -1480,6 +1673,17 @@ void doubleDashOrbUpdate(uint8_t index) {
     this->oamProps = 0x38; // priority 3, palette 4
     this->flags |= OBJ_FLAG_DIRTY;
 
+#if OLD_SITE
+    // It rises 3.5 pixels, and half a pixel less in each tick, rounded.
+    static const uint8_t rises[7] = {3, 3, 3, 2, 1, 1, 1};
+    if (*accelAccumulator < 7) {
+        this->pos.y -= rises[*accelAccumulator];
+        *accelAccumulator += 1;
+    }
+    *speedY = *accelAccumulator - 7;
+    if (*speedY == 0) {
+        if (playerOverlaps(this->pos.x, this->pos.y, 8u, 8u)) {
+#else
     // Every frame at 30fps: accumulate 2x to match original deceleration curve
     *accelAccumulator += 2;
     if (*accelAccumulator >= 4) {
@@ -1489,7 +1693,15 @@ void doubleDashOrbUpdate(uint8_t index) {
 
     if (*speedY >= 0) {
         if (PORT_DOUBLE_DASH_ORB_PLAYER_TOUCHING(this)) {
+#endif
+#if OLD_SITE
+            GLOBAL_FreezeFrames += 10; // after that of a dash, if one began in this tick
+            GLOBAL_ActiveLevel.shakeFrames = 10;
+            playSoundEffect(SOUND_EFFECT_ORB);
+            s_musicAfterTimer = MUSIC_PATTERN_ORB;
+#else
             GLOBAL_FreezeFrames = 10;
+#endif
             GLOBAL_DoubleDashUnlocked = true;
             GLOBAL_PlayerData.dashesLeft = 2;
             GLOBAL_PlayerData.doubleDashUnlocked = true;
@@ -1501,9 +1713,11 @@ void doubleDashOrbUpdate(uint8_t index) {
             return;
         }
     }
+#if !OLD_SITE
     else {
         this->pos.y += *speedY;
     }
+#endif
 #endif
 }
 #endif
@@ -1534,12 +1748,20 @@ void decoTreeUpdate(uint8_t index) {
 #endif
 
 PORT_DATA_STRAWBERRY_UPDATE
+#if OLD_SITE
+// Where the cartridge draws strawberries in each tick, from where they began.
+static const int8_t berry_y_positions[40] = {
+     0, -1, -1, -2, -2, -2, -3, -3, -3, -3, -3, -3, -3, -3, -3, -2, -2, -2, -1, -1,
+     0,  0,  0,  1,  1,  1,  2,  2,  2,  2,  2,  2,  2,  2,  2,  1,  1,  1,  0,  0
+};
+#else
 static const int8_t berry_y_positions[40] = {
     0,   1,   2,   2,   3,   4,   4,   4,   5,   5,
     5,   5,   5,   4,   4,   4,   3,   2,   2,   1,
     0,  -1,  -2,  -2,  -3,  -4,  -4,  -4,  -5,  -5,
     -5,  -5,  -5,  -4,  -4,  -4,  -3,  -2,  -2,  -1
 };
+#endif
 
 PORT_NOINLINE PORT_FUNC_STRAWBERRY_UPDATE
 void strawberryUpdate(uint8_t index) {
@@ -1552,6 +1774,10 @@ void strawberryUpdate(uint8_t index) {
                             (playerX < thisX+8) &&
                             (playerY > thisY-5) &&
                             (playerY < thisY+8);
+#if OLD_SITE
+    // Between two pixels it reaches one further than its height.
+    isPlayerTouching = playerOverlaps(this->pos.x, this->pos.y, 8u, (this->data.strawberry.frameCount % 20u == 0u) ? 8u : 9u);
+#endif
 
     if (this->data.strawberry.isCollected) {
         if (this->data.strawberry.frameCount == 0) {
@@ -1622,6 +1848,16 @@ void flyingBerryUpdate(uint8_t index) {
                             (playerX < thisX+8) &&
                             (playerY > thisY) &&
                             (playerY < thisY+8);
+#if OLD_SITE
+    if (!this->data.flyingBerry.isCollected) {
+        if (!flyingBerryMove(this)) {
+            this->eType = OBJ_UNUSED;
+            this->flags |= OBJ_FLAG_DIRTY;
+            return;
+        }
+        isPlayerTouching = playerOverlaps(this->pos.x, this->pos.y, 8u, 8u);
+    }
+#endif
 
     if (this->data.flyingBerry.isCollected) {
         if (this->data.flyingBerry.frameCount == 0) {
@@ -1674,6 +1910,7 @@ void flyingBerryUpdate(uint8_t index) {
         return;
     }
 
+#if !OLD_SITE
     if (this->data.flyingBerry.isFlying) {
         PORT_FLYING_BERRY_STEP(this);
         if (this->pos.y < -16) {
@@ -1698,6 +1935,9 @@ void flyingBerryUpdate(uint8_t index) {
             this->data.flyingBerry.frameCount = 0;
         }
     }
+#else
+    (void)frame;
+#endif
 
     this->flags |= OBJ_FLAG_DIRTY;
 }
@@ -1709,6 +1949,11 @@ void initObject(enum eOBJType eType, int16_t x, int16_t y) {
     if (objectSkipsWhenFruitCollected(eType) && currentRoomFruitCollected()) {
         return;
     }
+#if OLD_SITE
+    if (eType != OBJ_SMOKE) {
+        freeObjectSlot();
+    }
+#endif
     //Starts from 1 to account for the fact that hardcoded player is using slot 0
     for (i = 1; i < GLOBAL_OBJ_LIST_SIZE; i++) {
         if (GLOBAL_OBJList[i].eType == OBJ_UNUSED) {
@@ -1730,6 +1975,12 @@ void initObject(enum eOBJType eType, int16_t x, int16_t y) {
 #if PORT_OBJECT_ENABLE_DECOR
             } else if (eType == OBJ_DECO_FLOWER) {
                 PORT_CALL_OBJECT_BANK2(flowerInit(i));
+#endif
+#if OLD_SITE
+            } else if (eType == OBJ_TOKEN) {
+                tokenInit(i);
+            } else if (eType == OBJ_MIRROR) {
+                port_updateCollapseTileNametable(i);
 #endif
             } else if (eType == OBJ_STRAWBERRY) {
                 PORT_CALL_OBJECT_BANK3(strawberryInit(i));
@@ -1817,27 +2068,42 @@ static void processObject(uint8_t index)
         case OBJ_STRAWBERRY: strawberryUpdate(index); break;
         case OBJ_FLYING_BERRY: flyingBerryUpdate(index); break;
         case OBJ_BALLOON: balloonUpdate(index); break;
+#if PORT_OBJECT_ENABLE_MONUMENT
         case OBJ_MONUMENT: monumentUpdate(index); break;
+#endif
         case OBJ_BIG_CHEST: bigChestUpdate(index); break;
         case OBJ_FLAG: flagUpdate(index); break;
+#if OLD_SITE
+        case OBJ_TOKEN: tokenUpdate(index); break;
+#endif
         default: break;
     }
 }
 
 // Which pass updates each type. The passes keep the order of the banked consoles.
+#if OLD_SITE
+// Walls and chests may turn into strawberries, which wait until the next tick.
+static uint8_t updatePass(uint8_t type)
+{
+    return (type == OBJ_BREAKABLE_WALL || type == OBJ_CHEST || type == OBJ_BIG_CHEST) ? 2u : 1u;
+}
+#define UPDATE_PASS(type) updatePass(type)
+#else
 static const uint8_t updatePass[OBJ_FLAG + 1] = {
     [OBJ_COLLAPSE_TILE] = 1, [OBJ_SPRING] = 1, [OBJ_PLATMOV_L] = 1, [OBJ_PLATMOV_R] = 1,
     [OBJ_BREAKABLE_WALL] = 1, [OBJ_SMOKE] = 1,
     [OBJ_CHEST] = 2, [OBJ_KEY] = 2, [OBJ_DOUBLE_JUMP_ORB] = 2, [OBJ_STRAWBERRY] = 2, [OBJ_FLYING_BERRY] = 2,
     [OBJ_BALLOON] = 3, [OBJ_MONUMENT] = 3, [OBJ_BIG_CHEST] = 3, [OBJ_FLAG] = 3
 };
+#define UPDATE_PASS(type) updatePass[type]
+#endif
 
 static void updateObjectsOfPass(uint8_t pass)
 {
     const OBJ_DATA *obj = &GLOBAL_OBJList[1];
     uint8_t i;
     for (i = 1; i < GLOBAL_OBJ_LIST_SIZE; i++) {
-        if (obj->eType != OBJ_UNUSED && updatePass[obj->eType] == pass) {
+        if (obj->eType != OBJ_UNUSED && UPDATE_PASS(obj->eType) == pass) {
             processObject(i);
         }
         obj++;
@@ -1848,7 +2114,9 @@ void updateAllObjects(void)
 {
     updateObjectsOfPass(1);
     updateObjectsOfPass(2);
+#if !OLD_SITE
     updateObjectsOfPass(3);
+#endif
 }
 
 #elif PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE || PORT_GAMEPLAY_ENABLE_SPRITE_REFRESH
@@ -2168,6 +2436,27 @@ static PORT_NOINLINE bool shouldRunGameplayFrame(void);
 
 PORT_FUNC_BANK7
 static void updateRoomMusic(uint16_t roomID) {
+#if OLD_SITE
+    switch (roomID) {
+        case 1:
+            port_audioPlayMusic(MUSIC_PATTERN_LEVEL_START);
+            break;
+        case 12: // the old site: silence
+        case 22: // the gem
+            port_audioStopAll();
+            break;
+        case 13:
+            port_audioPlayMusic(MUSIC_PATTERN_AFTER_OLD_SITE);
+            break;
+        case 30:
+            port_audioStopAll();
+            s_musicAfterTimer = MUSIC_PATTERN_LAST_CLIMB;
+            s_musicTimer = 45u;
+            break;
+        default:
+            break;
+    }
+#else
     switch (roomID) {
         case 1:
             port_audioPlayMusic(MUSIC_PATTERN_LEVEL_START);
@@ -2187,6 +2476,7 @@ static void updateRoomMusic(uint16_t roomID) {
         default:
             break;
     }
+#endif
 }
 
 void LoadRoomData(uint16_t roomID) {
@@ -2401,6 +2691,11 @@ void playerInit(struct sPlayerData* PORT_PLAYER_THIS){
         GLOBAL_OBJList[i].extraSpriteCount = 0;
     }
 
+#if OLD_SITE
+    this->objData.pos.y = 124; // the cartridge moves a new player before the first update
+    oldSiteRoomInit();
+    playSoundEffect(SOUND_EFFECT_SPAWN);
+#endif
     port_resetSprites();
     // Snap hair particles to the new player position before the per-frame
     // OAM update — otherwise the trail lerps in from the previous room.
@@ -2470,6 +2765,15 @@ static bool OBJ_isDeathAt(struct sPlayerData* PORT_PLAYER_THIS, int16_t xOffset,
     return isDeathAtPoint(x + 1, y + 3, 6, 5, this->spd.x, this->spd.y);
 }
 
+#if OLD_SITE
+#define PLAYER_SOLID_FLAGS (s_player.dreaming ? COLLISION_SOLID : (COLLISION_SOLID | COLLISION_DREAM))
+#define PLATFORM_HEIGHT 8u
+#else
+#define PLAYER_SOLID_FLAGS 0x01
+#define PLATFORM_HEIGHT 4u
+#endif
+
+#if !OLD_SITE
 PORT_FUNC_NES6_SNES1
 static bool isTileSolidAtPoint(int16_t x, int16_t y) {
     // Convert to unsigned for shift (avoids sign extension issues)
@@ -2482,8 +2786,9 @@ static bool isTileSolidAtPoint(int16_t x, int16_t y) {
         return false;
     }
 
-    return GLOBAL_ActiveLevel.collisionFlagsArr[(tileY << 4) + tileX] & 0x01;
+    return GLOBAL_ActiveLevel.collisionFlagsArr[(tileY << 4) + tileX] & PLAYER_SOLID_FLAGS;
 }
+#endif
 
 #if PORT_FAST_PLATFORM_CHECK
 // The one-way platform check of OBJ_isSolidAt, in bytes to be quick on 8-bit consoles.
@@ -2494,9 +2799,13 @@ static bool wouldLandOnPlatform(uint8_t x, uint8_t y, uint8_t currentY)
     uint8_t i;
     for (i = GLOBAL_ActiveLevel.movingPlatformCount; i != 0u; i--) {
         uint8_t top = hitbox[1];
-        if ((uint8_t)(y + 8u) > top && (uint8_t)(y + 3u) < (uint8_t)(top + 4u) &&
+        if ((uint8_t)(y + 8u) > top && (uint8_t)(y + 3u) < (uint8_t)(top + PLATFORM_HEIGHT) &&
+#if OLD_SITE
+            (uint8_t)(x + 6u - hitbox[0]) < 21u && // also when it is partly outside the room
+#else
             (uint8_t)(x + 7u) > hitbox[0] && (uint8_t)(x + 1u) < hitbox[2] &&
-            !((uint8_t)(currentY + 8u) > top && (uint8_t)(currentY + 3u) < (uint8_t)(top + 4u))) {
+#endif
+            !((uint8_t)(currentY + 8u) > top && (uint8_t)(currentY + 3u) < (uint8_t)(top + PLATFORM_HEIGHT))) {
             return true;
         }
         hitbox += 4;
@@ -2554,6 +2863,9 @@ static bool OBJ_isSolidAt(struct sPlayerData* PORT_PLAYER_THIS, int16_t xOffset,
 
 #endif
 
+#if OLD_SITE
+    return (flagsUnderPlayer((int8_t)xOffset, (int8_t)yOffset, 0) & PLAYER_SOLID_FLAGS) != 0u;
+#else
     // Check tile collision (original hitbox {1,3,6,5} corners)
     if (isTileSolidAtPoint(checkX + 1, checkY + 3) ||
         isTileSolidAtPoint(checkX + 6, checkY + 3) ||
@@ -2564,6 +2876,7 @@ static bool OBJ_isSolidAt(struct sPlayerData* PORT_PLAYER_THIS, int16_t xOffset,
     
     
     return false;
+#endif
 }
 
 // Level-intro hop state machine (ccleste celeste.c:937-988 PLAYER_SPAWN).
@@ -2596,8 +2909,13 @@ static void playerSpawnUpdate(struct sPlayerData* PORT_PLAYER_THIS) {
             this->spawnState = 2u;
             this->spawnDelay = 5u;
             GLOBAL_ActiveLevel.shakeFrames = 5;
+#if OLD_SITE
+            playSoundEffect(SOUND_EFFECT_LAND);
+            makeSmoke(HISTORY_SMOKE_FEET);
+#else
             initObject(OBJ_SMOKE, this->objData.pos.x,
                        (int16_t)(this->objData.pos.y + 4));
+#endif
         }
     } else {
         // Landing pause.
@@ -2607,6 +2925,10 @@ static void playerSpawnUpdate(struct sPlayerData* PORT_PLAYER_THIS) {
             this->spawnState = 0xFFu;
         }
     }
+
+#if OLD_SITE
+    rememberPlayer((this->spawnState >= 2u && this->spawnDelay != 5u) ? 6u : 3u);
+#endif
 
     // Apply spd.y → pos.y for states 0 and 1 (rising/falling). No collision
     // checks — the hop is well-defined (target is the spawn position, which
@@ -2621,6 +2943,9 @@ static void playerSpawnUpdate(struct sPlayerData* PORT_PLAYER_THIS) {
     this->objData.flags |= OBJ_FLAG_DIRTY;
 }
 
+#if OLD_SITE
+#include "oldsite/player.h"
+#else
 #define FPS60_SCALE_FACTOR 1.0f
 PORT_FUNC_NES6_SNES1
 PORT_NOINLINE
@@ -3048,6 +3373,7 @@ void playerUpdate(struct sPlayerData* PORT_PLAYER_THIS) {
     updateRuntimeObjects();
     PORT_CALL_ROOM_RUNTIME_OBJECTS();
 }
+#endif // !OLD_SITE
 
 #ifdef PORT_PLAYER_AT_FIXED_ADDRESS
 #undef this
@@ -3083,7 +3409,7 @@ static bool handleTitleScreenFrame(void) {
     GLOBAL_InputState = port_getInputs();
     port_resetSprites();
     bool startGame = false;
-    if (s_dedicationTimer > 0u) {
+    if (PORT_ENABLE_DEDICATION && s_dedicationTimer > 0u) {
         s_dedicationTimer--;
         if (s_dedicationTimer == 0u) {
             port_endDedicationScreen();
@@ -3118,7 +3444,7 @@ static bool handleTitleScreenFrame(void) {
                                               PORT_INPUT_RIGHT_MASK |
                                               PORT_INPUT_START_MASK));
         bool cheatConsumed = false;
-        if (newlyDir != 0u) {
+        if (PORT_ENABLE_DEDICATION && newlyDir != 0u) {
             uint8_t expected;
             if (s_cheatStep >= 8u) {
                 expected = PORT_INPUT_START_MASK;
@@ -3233,9 +3559,14 @@ static void runGameplayFrame(void) {
     if (s_musicTimer > 0u) {
         s_musicTimer--;
         if (s_musicTimer == 0u) {
-            port_audioPlayMusic(MUSIC_PATTERN_ORB);
+            port_audioPlayMusic(s_musicAfterTimer);
         }
     }
+#if OLD_SITE
+    if (s_soundTimer != 0u) {
+        s_soundTimer--;
+    }
+#endif
     // Banner clear countdown. Held at full value while force-blank is
     // pending so the visible 30-tick window starts the frame INIDISP
     // un-blanks (not the LoadRoomData frame).
@@ -3264,6 +3595,10 @@ static void runGameplayFrame(void) {
         LoadRoomData(roomID);
         return;
     }
+#if OLD_SITE
+    updateRoom();
+    playerMove();
+#endif
     // Keep sprite transforms aligned with the same camera state used for next vblank.
     PORT_CALL_BANK5(port_syncCameraFromPlayer(&GLOBAL_PlayerData));
     port_updatePlayerSprite(&GLOBAL_PlayerData);
@@ -3271,7 +3606,7 @@ static void runGameplayFrame(void) {
     // Death particles tick every frame regardless of player spawnState.
     port_tickDeadParticles();
 #endif
-#if PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE
+#if PORT_GAMEPLAY_ENABLE_OBJECT_UPDATE && !OLD_SITE
     // Pause all non-player object ticks during the level-intro hop, matching
     // ccleste's room-frozen feel while PLAYER_SPAWN animates. Player + hair
     // still update above; room sprites stay frozen at their LoadRoomData

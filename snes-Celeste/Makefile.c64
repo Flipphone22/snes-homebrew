@@ -4,25 +4,26 @@
 LLVM_MOS ?= C:/llvm-mos
 PYTHON ?= python
 CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502
-BUILD := build-c64
+include variant.mk
+BUILD := build-c64$(VARIANT)
 ROM := $(BUILD)/celeste.crt
 
 SRC := src/mainBankZero.c src/port/c64.c src/port/common.c src/port/pico8_sound.c \
-       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/c64/tiles.c
+       $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c $(ASSETS)/c64/tiles.c
 OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o))) $(BUILD)/c64_start.o $(BUILD)/c64_draw.o
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
 
 # What runs before main: the soft stack, zeroed and copied variables.
 START_UP := -Wl,-u,__do_init_stack -Wl,-u,__do_zero_bss -Wl,-u,__do_zero_zp_bss -Wl,-u,__do_copy_data \
             -linit-stack -lzero-bss -lcopy-data
 
-CFLAGS := -D__C64__ -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON
+CFLAGS := -D__C64__ -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON $(VARIANT_FLAGS)
 
 all: $(ROM)
 
 $(ROM): $(BUILD)/celeste.bin python/c64Crt.py
-	$(PYTHON) python/c64Crt.py $(BUILD)/celeste.bin $@
+	$(PYTHON) python/c64Crt.py $(BUILD)/celeste.bin $@ "$(if $(VARIANT),OLD SITE,CELESTE)"
 
 $(BUILD)/celeste.bin: $(OBJ) src/port/c64.ld
 	$(CC) $(CFLAGS) -mlto-zp=110 $(OBJ) -o $@ -Wl,-T,src/port/c64.ld -Wl,-Map=$(BUILD)/celeste.map $(START_UP)
@@ -40,7 +41,7 @@ $(BUILD)/c64_start.o: src/port/c64_start.s
 	$(CC) -c -o $@ $<
 
 $(BUILD)/c64_draw.o: src/port/c64_draw.s
-	$(CC) -c -o $@ $<
+	$(CC) $(VARIANT_ASM_FLAGS) -c -o $@ $<
 
 clean:
 	rm -rf $(BUILD)

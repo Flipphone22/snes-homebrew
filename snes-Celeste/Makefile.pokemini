@@ -5,19 +5,20 @@
 SDCC ?= C:/sdcc
 CC := "$(SDCC)/bin/sdcc"
 PYTHON ?= python
-BUILD := build-pokemini
+include variant.mk
+BUILD := build-pokemini$(VARIANT)
 ROM := $(BUILD)/celeste.min
 
 SRC := src/mainBankZero.c src/port/pokemini.c src/port/common.c src/port/narrow_text.c src/port/pico8_sound.c \
-       src/assets/common/rooms.c src/assets/common/audio_data.c \
-       src/assets/pokemini/graphics.c src/assets/pokemini/sprites.c
+       $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c \
+       $(ASSETS)/pokemini/graphics.c $(ASSETS)/pokemini/sprites.c
 ASM := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.s)))
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h \
-           src/assets/pokemini/graphics.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h \
+           $(ASSETS)/pokemini/graphics.h
 
 CFLAGS := -mf8 --opt-code-speed --disable-warning 110 \
-          -D__POKEMINI__ -DPORT_USES_COMMON
+          -D__POKEMINI__ -DPORT_USES_COMMON $(VARIANT_FLAGS)
 
 # The cartridge starts at 0x2100. The map's tiles are in the RAM below 0x1900
 # (see pokemini.c), and the variables from there, where N points, up to the stack.
@@ -26,7 +27,9 @@ STACK_SPACE := 0x100
 
 all: $(ROM)
 
-$(ROM): src/port/pokemini_start.s $(ASM)
+TITLE := $(if $(VARIANT),src/oldsite,src/port)/pokemini_title.s
+
+$(ROM): src/port/pokemini_start.s $(TITLE) $(ASM)
 	$(PYTHON) python/s1c88asm.py -o $@ -m $(BUILD)/celeste.map --layout "$(LAYOUT)" --npage 0x19 $^
 	$(PYTHON) -c "import sys; m = {l.split()[1]: int(l.split()[0], 16) for l in open('$(BUILD)/celeste.map')}; \
 		end = m['s_INITIALIZED'] + m['l_INITIALIZED']; print('RAM used up to', hex(end), 'code up to', hex(m['s_SPRITES'] + m['l_SPRITES'])); \

@@ -18,7 +18,7 @@ CONSOLES = {
     # The last bank at 0x8000 and bank 0 at 0xC000, but for 0xFFC0 on, where reading
     # chooses the bank; banks 1 and 2 copied to 0x2000 and 0x4600.
     "coleco": {"program": lambda a: (a - 0x8000 + 3 * BANK if a < 0xC000 else a - 0xC000) if a < 0xFFC0 else -1,
-               "bases": {1: 0x2000, 2: 0x4600}},
+               "bases": {1: 0x2000, 2: 0x4600}, "copied": "s__DATA"},
 }
 
 
@@ -52,6 +52,7 @@ def main(console, hex_path, rom_path, map_path=None):
         name, limit = rules["before"]
         if symbol(map_path, name) > limit:
             sys.exit(f"{name} is after 0x{limit:04X}")
+    variables = symbol(map_path, rules["copied"]) if "copied" in rules else None
     rom = bytearray([0xFF]) * ROM_SIZE
     used = set()
     for address, value in read_hex(hex_path).items():
@@ -62,6 +63,8 @@ def main(console, hex_path, rom_path, map_path=None):
             offset = bank * BANK + low - rules["bases"][bank]
             if not 0 <= low - rules["bases"][bank] < BANK:
                 sys.exit(f"0x{address:06X} is outside bank {bank}")
+            if variables is not None and low >= variables:
+                sys.exit(f"0x{address:06X} would be copied over the variables, from 0x{variables:04X}")
         if not 0 <= offset < ROM_SIZE or offset in used:
             sys.exit(f"0x{address:06X} has no place in the ROM, or shares it")
         used.add(offset)

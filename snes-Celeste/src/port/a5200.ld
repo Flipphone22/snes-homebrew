@@ -50,7 +50,10 @@ SECTIONS {
         *(.rodata.noteDividers*)
     } > bank1
     /* Copied to RAM at start-up. */
-    .ram_code : { *(.ram_code .ram_code.*) } > ram AT> bank1
+    .ram_code : {
+        *(.ram_code .ram_code.*)
+        *(.text.moveHair) /* only in Old Site, whose program is larger */
+    } > ram AT> bank1
     __ram_code_load = LOADADDR(.ram_code);
     __ram_code_size = SIZEOF(.ram_code);
 

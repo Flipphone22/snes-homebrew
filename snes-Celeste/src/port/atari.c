@@ -48,8 +48,10 @@ extern const uint8_t atariPico8Colours[];
 #if defined(__ATARI5200__)
 #define GTIA 0xC000u
 #define POKEY 0xE800u
-#define STICK_X REG8(POKEY + 0x00)
-#define STICK_Y REG8(POKEY + 0x01)
+// The console's ROM starts to measure the stick at each vertical blank, and keeps the
+// last result here. The chip's registers are only right once it has finished.
+#define STICK_X REG8(0x11)
+#define STICK_Y REG8(0x12)
 #define BANK_SELECT(bank) REG8(0xBFD0u + ((uint16_t)(bank) << 2))
 
 // The console's ROM copies these to the graphics chips at each vertical blank.

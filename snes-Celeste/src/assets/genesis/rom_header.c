@@ -5,8 +5,13 @@ __attribute__((externally_visible))
 const ROMHeader rom_header = {
     "SEGA MEGA DRIVE ",
     "(C)     2026.DEC",
+#ifdef OLD_SITE
+    "CELESTE OLD SITE                                ",
+    "CELESTE OLD SITE                                ",
+#else
     "CELESTE                                         ",
     "CELESTE                                         ",
+#endif
     "GM 00000000-00",
     0x0000, // checksum, filled in by the build
     "J               ",

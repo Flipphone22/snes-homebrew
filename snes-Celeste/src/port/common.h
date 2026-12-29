@@ -20,8 +20,35 @@ enum {
     SPRITE_SCORE_10,
     SPRITE_SCORE_00,
     SPRITE_SPARK,
+#if OLD_SITE
+    SPRITE_BADELINE, // the player's seven sprites in her colours
+    SPRITE_BADELINE_HAIR_BIG = SPRITE_BADELINE + 7,
+    SPRITE_BADELINE_HAIR_SMALL,
+#endif
     SPRITE_COUNT
 };
+
+#if OLD_SITE
+// Background tiles made by python/oldSite.py, in numbers the cartridge does not use.
+#define TILE_TOKEN_1 74u
+#define TILE_TOKEN_2 75u
+#define TILE_TOKEN_3 77u
+#define TILE_TOKEN_4 88u // the second one mirrored
+#define TILE_TOKEN_COLLECTED_1 82u
+#define TILE_TOKEN_COLLECTED_2 83u
+#define TILE_TOKEN_COLLECTED_3 84u
+#define TILE_TOKEN_COLLECTED_4 85u
+#define TILE_TOKEN_ALL_COLLECTED 21u
+#define TILE_DREAM_1 73u // inside a dream block, with stars in three places
+#define TILE_DREAM_2 78u
+#define TILE_DREAM_3 79u
+
+// Black inside dream blocks, which hides the sky. No other background tile has this colour.
+#define COLOUR_DREAM_BLACK 15u
+
+#define ROOM_WITH_ORB 22u
+#define ROOM_WITH_TELEPHONE 31u
+#endif
 
 #define SPRITE_FLIP_X 0x01u
 #define SPRITE_FLIP_Y 0x02u

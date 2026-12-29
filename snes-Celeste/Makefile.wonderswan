@@ -4,18 +4,19 @@
 WONDERFUL_TOOLCHAIN ?= /opt/wonderful
 include $(WONDERFUL_TOOLCHAIN)/target/wswan/medium/makedefs.mk
 
-BUILD := build-ws
+include variant.mk
+BUILD := build-ws$(VARIANT)
 ROM := $(BUILD)/celeste.wsc
 ELF := $(BUILD)/celeste.elf
 
 SRC := src/mainBankZero.c src/port/wonderswan.c src/port/common.c src/port/narrow_text.c src/port/pico8_sound.c \
-       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/wonderswan/tiles.c
+       $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c $(ASSETS)/wonderswan/tiles.c
 OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
 
 CFLAGS := -O2 -std=gnu11 -ffunction-sections -fdata-sections -fno-common -Wall -Wextra -Wno-unused-parameter $(WF_ARCH_CFLAGS) \
-          -DPORT_USES_COMMON -D__WONDERSWAN__ -Isrc -Isrc/port -isystem $(WF_TARGET_DIR)/include
+          -DPORT_USES_COMMON $(VARIANT_FLAGS) -D__WONDERSWAN__ -Isrc -Isrc/port -isystem $(WF_TARGET_DIR)/include
 LDFLAGS := -T$(WF_LDSCRIPT) -L$(WF_TARGET_DIR)/lib $(WF_ARCH_LDFLAGS) -lwse -lwsx -lws
 
 all: $(ROM)

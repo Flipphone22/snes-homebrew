@@ -7,7 +7,11 @@
 
 SPRITE_SNOW_SMALL = 130         ; as in common.h
 SPRITE_SNOW_BIG = 131
+.ifdef OLD_SITE
+SPRITE_COUNT = 144
+.else
 SPRITE_COUNT = 135
+.endif
 NO_INDEX    = 0xFF
 ROOM_SIZE   = 128
 COLUMNS     = 16

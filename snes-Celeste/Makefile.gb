@@ -3,21 +3,22 @@
 
 GBDK_HOME ?= C:/gbdk
 LCC := $(GBDK_HOME)/bin/lcc
-BUILD := build-gb
+include variant.mk
+BUILD := build-gb$(VARIANT)
 ROM := $(BUILD)/celeste.gbc
 
 # gb.c, common.c and pico8_sound.c must stay below 0x4000, so they link first.
-SRC := src/port/gb.c src/port/narrow_text.c src/port/pico8_sound.c src/port/common.c src/assets/gb/tables.c \
+SRC := src/port/gb.c src/port/narrow_text.c src/port/pico8_sound.c src/port/common.c $(ASSETS)/gb/tables.c \
        src/mainBankZero.c \
-       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/gb/tiles.c
+       $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c $(ASSETS)/gb/tiles.c
 OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h
 
 MAX_ALLOCS ?= 3000
 CFLAGS := -Wf--max-allocs-per-node$(MAX_ALLOCS) -Wf--opt-code-speed -Wf--disable-warning -Wf110
 # MBC5, 64 KB, runs on both consoles
-LDFLAGS := -Wm-yt0x19 -Wm-yo4 -Wm-yc -Wm-ynCELESTE -Wl-m -Wl-j
+LDFLAGS := -Wm-yt0x19 -Wm-yo4 -Wm-yc -Wm-yn$(if $(VARIANT),OLDSITE,CELESTE) -Wl-m -Wl-j
 # The compiler's helper functions go first, so they too work while a data bank is switched in.
 LDFLAGS += -Wl-b_HOME=0x200 -Wl-b_CODE=0x5C0
 
@@ -33,7 +34,7 @@ $(BUILD)/made.txt:
 	@echo Build folder > $@
 
 $(BUILD)/%.o: %.c $(HEADERS) Makefile.gb
-	$(LCC) -msm83:gb -DPORT_USES_COMMON -D__GAMEBOY__ $(CFLAGS) -c -o $@ $<
+	$(LCC) -msm83:gb -DPORT_USES_COMMON $(VARIANT_FLAGS) -D__GAMEBOY__ $(CFLAGS) -c -o $@ $<
 
 clean:
 	rm -rf $(BUILD)

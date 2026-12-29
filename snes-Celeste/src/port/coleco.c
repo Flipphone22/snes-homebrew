@@ -42,6 +42,16 @@ void machine_hideGraphics(void)
 {
 }
 
+// The lines take a little while to change over.
+static void waitForController(void) __naked
+{
+    __asm
+        ex      (sp), hl
+        ex      (sp), hl
+        ret
+    __endasm;
+}
+
 uint8_t port_getInputs(void)
 {
     uint8_t stick;
@@ -49,8 +59,10 @@ uint8_t port_getInputs(void)
     uint8_t input = 0;
 
     joystickMode = 0;
+    waitForController();
     stick = (uint8_t)~controller;
     keypadMode = 0;
+    waitForController();
     keypad = controller;
     if (stick & STICK_RIGHT) input |= PORT_INPUT_RIGHT_MASK;
     if (stick & STICK_LEFT) input |= PORT_INPUT_LEFT_MASK;

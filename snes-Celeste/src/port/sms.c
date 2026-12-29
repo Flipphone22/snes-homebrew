@@ -36,6 +36,11 @@ extern const uint8_t smsPalette[];
 extern const uint8_t smsHairColour;
 extern const uint8_t smsSpriteTileCount;
 extern const uint8_t smsFontTileCount;
+#if OLD_SITE
+extern const uint8_t smsGuestTiles[];
+extern const uint8_t smsFirstGuestTile;
+extern const uint8_t smsGuestTileCount;
+#endif
 
 static uint8_t s_loadedTile[128]; // where each PICO-8 tile is in video memory
 static uint8_t s_nextTile;
@@ -172,6 +177,21 @@ void console_updateCell(uint8_t cell)
     writeMapTile(column + 1u, row + 1u, tile + 3u, 0);
 }
 
+#if OLD_SITE
+// Video memory is too small for every sprite. In the two rooms with the orb and
+// the telephone, which Badeline and the mirror are not in, those take her place.
+static void loadGuestTiles(void)
+{
+    static bool guestsLoaded;
+    bool guests = GLOBAL_ActiveLevel.currentRoomID == ROOM_WITH_ORB || GLOBAL_ActiveLevel.currentRoomID == ROOM_WITH_TELEPHONE;
+    if (guests != guestsLoaded) {
+        guestsLoaded = guests;
+        sega_loadTiles(FIRST_SPRITE_TILE + smsFirstGuestTile, smsGuestTileCount, SPRITE_BANK,
+                       guests ? smsGuestTiles : &smsSpriteTiles[(uint16_t)smsFirstGuestTile << 5]);
+    }
+}
+#endif
+
 void console_showRoom(bool title)
 {
     uint8_t i;
@@ -181,6 +201,9 @@ void console_showRoom(bool title)
     for (i = 0; i < 128u; i++) {
         s_loadedTile[i] = TILE_NOT_LOADED;
     }
+#if OLD_SITE
+    loadGuestTiles();
+#endif
     s_nextTile = 0;
     // Rooms start with the player coming in from below.
     s_cameraY = title ? CAMERA_TITLE : CAMERA_MAX;

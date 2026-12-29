@@ -1,0 +1,48 @@
+# NES, for Celeste Old Site: make -f Makefile.nes_common OLD_SITE=1 LLVM_MOS=/path/to/llvm-mos
+# Celeste Classic's NES version is built by Makefile.nes.
+
+LLVM_MOS ?= C:/llvm-mos
+PYTHON ?= python
+CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502
+include variant.mk
+ifndef VARIANT
+$(error This builds only Celeste Old Site: add OLD_SITE=1. Celeste Classic uses Makefile.nes)
+endif
+BUILD := build-nes$(VARIANT)
+ROM := $(BUILD)/celeste.nes
+
+SRC := src/mainBankZero.c src/port/nes_common.c src/port/common.c src/port/pico8_sound.c \
+       $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c $(ASSETS)/nes/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o))) $(BUILD)/nes_common_start.o
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+# What runs before main: the soft stack, zeroed and copied variables.
+START_UP := -Wl,-u,__do_init_stack -Wl,-u,__do_zero_bss -Wl,-u,__do_zero_zp_bss -Wl,-u,__do_copy_data \
+            -linit-stack -lzero-bss -lcopy-data
+
+CFLAGS := -D__NES_COMMON__ -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON $(VARIANT_FLAGS)
+
+all: $(ROM)
+
+$(ROM): $(OBJ) src/port/nes_mmc3.ld
+	$(CC) $(CFLAGS) -mlto-zp=200 $(OBJ) -o $@ -Wl,-T,src/port/nes_mmc3.ld \
+		-Wl,-Map=$(BUILD)/celeste.map $(START_UP)
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.nes_common
+	$(CC) $(CFLAGS) -Isrc -Isrc/port -c -o $@ $<
+
+$(BUILD)/nes_common_start.o: src/port/nes_common_start.s
+	$(CC) $(VARIANT_ASM_FLAGS) -c -o $@ $<
+
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

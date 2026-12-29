@@ -6,19 +6,25 @@ CC := "$(AVR)/bin/avr-gcc"
 OBJCOPY := "$(AVR)/bin/avr-objcopy"
 SIZE := "$(AVR)/bin/avr-size"
 PYTHON ?= python
-BUILD := build-arduboy
+include variant.mk
+BUILD := build-arduboy$(VARIANT)
 ROM := $(BUILD)/celeste.hex
 FLASH_SIZE := 28672
 
 SRC := src/mainBankZero.c src/port/arduboy.c src/port/common.c src/port/pico8_sound.c \
-       src/assets/arduboy/audio.c src/assets/arduboy/graphics.c
+       $(ASSETS)/arduboy/audio.c $(ASSETS)/arduboy/graphics.c
 OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
 
 CFLAGS := -mmcu=atmega32u4 -DF_CPU=16000000UL -Os -flto -mcall-prologues -mrelax -fno-jump-tables -fshort-enums -std=gnu11 \
           -Wall -Wextra -Wno-unused-parameter -ffunction-sections -fdata-sections \
-          -DPORT_USES_COMMON
+          -DPORT_USES_COMMON $(VARIANT_FLAGS)
+ifeq ($(OLD_SITE),1)
+# The larger game fits only without these, which were found by trying (30 bytes are left).
+CFLAGS += -fno-tree-forwprop -fno-tree-coalesce-vars -fno-reorder-blocks -fno-tree-loop-im \
+          -fipa-pta -fno-ipa-modref -fwrapv
+endif
 # The game reads the rooms through console_copyRoomData, which unpacks them:
 # these places are past the end of the flash, so that it can tell.
 LDFLAGS := -Wl,--gc-sections -Wl,--defsym=roomTiles=0x8000 -Wl,--defsym=roomInfo=0xA000

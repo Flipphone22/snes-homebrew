@@ -3,17 +3,18 @@
 
 LLVM_MOS ?= C:/llvm-mos
 CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-pce.cfg
-BUILD := build-pce
+include variant.mk
+BUILD := build-pce$(VARIANT)
 ROM := $(BUILD)/celeste.pce
 
 SRC := src/mainBankZero.c src/port/pce.c src/port/common.c src/port/pico8_sound.c \
-       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/pce/tiles.c
+       $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c $(ASSETS)/pce/tiles.c
 OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
 
 # No variables in zero page: the compiler loses the upper half of their addresses, as it is at 0x2000 here.
-CFLAGS := -mlto-zp=0 -Os -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON
+CFLAGS := -mlto-zp=0 -Os -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON $(VARIANT_FLAGS)
 
 all: $(ROM)
 

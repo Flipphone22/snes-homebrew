@@ -47,6 +47,7 @@ void console_init(void)
 {
     uint16_t i;
 
+    sn76489_silence();
     DISPLAY_OFF;
     set_palette(0, 1, ggPalette);
     set_palette(1, 1, ggPalette);

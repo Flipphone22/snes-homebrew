@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Make an EasyFlash CRT file, as VICE reads, from the banks of 16K in a row.
 
-Usage: c64Crt.py image.bin celeste.crt
+Usage: c64Crt.py image.bin celeste.crt NAME
 """
 import sys
 
@@ -15,7 +15,7 @@ def main():
     image = open(sys.argv[1], "rb").read()
     assert len(image) % BANK_SIZE == 0, "whole banks"
     header = (b"C64 CARTRIDGE   " + (0x40).to_bytes(4, "big") + (0x0100).to_bytes(2, "big")
-              + EASYFLASH.to_bytes(2, "big") + bytes([1, 0]) + bytes(6) + b"CELESTE".ljust(32, b"\0"))
+              + EASYFLASH.to_bytes(2, "big") + bytes([1, 0]) + bytes(6) + sys.argv[3].encode().ljust(32, b"\0"))
     chips = b""
     for bank in range(len(image) // BANK_SIZE):
         for chip, address in enumerate((0x8000, 0xA000)):

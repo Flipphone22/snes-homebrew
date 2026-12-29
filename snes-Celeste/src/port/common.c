@@ -1,9 +1,13 @@
 #include "common.h"
 
-#define HAIR_COUNT 5u
 #define SPARK_COUNT 8u
 #define SPARK_LIFETIME 10u
 #define ROOM_INFO_SIZE 42u
+#if OLD_SITE
+#define ROOM_OBJECT_BYTES 33u // this game's rooms leave the rest of the room information empty
+#else
+#define ROOM_OBJECT_BYTES (ROOM_INFO_SIZE - 3u)
+#endif
 #define TITLE_ROOM 32u
 
 extern const uint8_t FAR_DATA roomTiles[];     // 256 tiles per room
@@ -13,9 +17,9 @@ extern const uint8_t FAR_DATA tileCollision[]; // collision flags of each tile
 extern bool GLOBAL_FlagOverlayShow;
 extern bool GLOBAL_FlagOverlayDirty;
 extern bool GLOBAL_FlagOverlayRevealDirty;
-extern unsigned char GLOBAL_FlagOverlayLine0[17];
-extern unsigned char GLOBAL_FlagOverlayLine1[17];
-extern unsigned char GLOBAL_FlagOverlayLine2[17];
+extern unsigned char GLOBAL_FlagOverlayLine0[FLAG_OVERLAY_LINE_SIZE];
+extern unsigned char GLOBAL_FlagOverlayLine1[FLAG_OVERLAY_LINE_SIZE];
+extern unsigned char GLOBAL_FlagOverlayLine2[FLAG_OVERLAY_LINE_SIZE];
 
 uint8_t roomCells[ROOM_CELLS];
 
@@ -132,7 +136,7 @@ void port_LoadRoomData(uint16_t roomID)
     GLOBAL_ActiveLevel.playerSpawnX = info[0];
     GLOBAL_ActiveLevel.playerSpawnY = info[1];
     GLOBAL_ActiveLevel.objectCount = info[2];
-    for (i = 0; i < ROOM_INFO_SIZE - 3u; i++) {
+    for (i = 0; i < ROOM_OBJECT_BYTES; i++) {
         GLOBAL_ActiveLevel.objectData[i] = info[i + 3u];
     }
 
@@ -242,6 +246,14 @@ void port_updateCollapseTileNametable(uint8_t index)
             setCell((uint8_t)(cell + 17u), 113u);
             break;
         }
+#if OLD_SITE
+        case OBJ_MIRROR:
+            setCell(cell, 86u);
+            setCell((uint8_t)(cell + 1u), 87u);
+            setCell((uint8_t)(cell - 16u), 70u);
+            setCell((uint8_t)(cell - 15u), 71u);
+            break;
+#endif
         default:
             break;
     }
@@ -281,6 +293,35 @@ static void drawWings(const OBJ_DATA *obj)
     drawSprite(wing, (uint8_t)obj->pos.x + 6u, (uint8_t)y - 2u, 0);
 }
 
+#if OLD_SITE
+static uint8_t tokenTile(bool isCollected)
+{
+    static const uint8_t turning[8] = {
+        TILE_TOKEN_1, TILE_TOKEN_2, TILE_TOKEN_3, TILE_TOKEN_4,
+        TILE_TOKEN_COLLECTED_1, TILE_TOKEN_COLLECTED_2, TILE_TOKEN_COLLECTED_3, TILE_TOKEN_COLLECTED_4
+    };
+    if (GLOBAL_AllTokensCollected) {
+        return TILE_TOKEN_ALL_COLLECTED;
+    }
+    return turning[GLOBAL_TokenFrame + (isCollected ? 4u : 0u)];
+}
+
+// The player's reflection has Badeline's colours. It shows only where all of it is
+// behind the glass: these consoles cannot cut a sprite off at the frame.
+static void drawReflection(const OBJ_DATA *mirror)
+{
+    const OBJ_DATA *player = &GLOBAL_PlayerData.objData;
+    uint8_t x = (uint8_t)(2 * mirror->pos.x - player->pos.x + 8);
+    uint8_t y = (uint8_t)player->pos.y;
+
+    if (GLOBAL_PlayerData.spawnState == 0xFFu && (uint8_t)(x - (uint8_t)mirror->pos.x) <= 8u &&
+        (uint8_t)(y - (uint8_t)mirror->pos.y + 7u) <= 7u) {
+        drawSprite(SPRITE_BADELINE - 1u + PICO8_SPRITE(player->oamTile), x, y,
+                   GLOBAL_PlayerData.isFliped ? 0u : SPRITE_FLIP_X);
+    }
+}
+#endif
+
 static void drawObject(const OBJ_DATA *obj)
 {
     uint8_t sprite = PICO8_SPRITE(obj->oamTile);
@@ -315,10 +356,25 @@ static void drawObject(const OBJ_DATA *obj)
         case OBJ_SMOKE:
             drawSprite(sprite, x, y, obj->oamProps >> 6);
             break;
+#if OLD_SITE
+        case OBJ_TOKEN:
+            setCell(objectCell(obj), tokenTile(obj->data.token.isCollected));
+            break;
+        case OBJ_MIRROR:
+            drawReflection(obj);
+            break;
+        case OBJ_FLAG: // a telephone
+            drawSprite(118u, x, y, 0);
+            drawSprite(119u, x, y - 8u, 0);
+            drawSprite(120u, x, y - 16u, 0);
+            break;
+#endif
         case OBJ_KEY:
         case OBJ_CHEST:
         case OBJ_DOUBLE_JUMP_ORB:
+#if !OLD_SITE
         case OBJ_FLAG:
+#endif
             drawSprite(sprite, x, y, (obj->oamProps >> 6) & SPRITE_FLIP_X);
             break;
         default:
@@ -363,6 +419,51 @@ static void drawPlayer(void)
     drawSprite(PICO8_SPRITE(obj->oamTile), (uint8_t)obj->pos.x, (uint8_t)obj->pos.y,
                GLOBAL_PlayerData.isFliped ? SPRITE_FLIP_X : 0u);
 }
+
+#if OLD_SITE
+static struct sHairParticle s_badelineHair[HAIR_DRAWN];
+static bool s_badelineHadHair;
+
+static void drawBadeline(void)
+{
+    const struct sBadeline *badeline = &GLOBAL_Badeline;
+    uint8_t i;
+
+    if (!badeline->isVisible) {
+        return;
+    }
+    drawSprite(SPRITE_BADELINE - 1u + badeline->sprite, (uint8_t)badeline->x, (uint8_t)badeline->y,
+               badeline->isFlipped ? SPRITE_FLIP_X : 0u);
+    if (!BADELINE_HAIR || !s_badelineHadHair) {
+        return;
+    }
+    for (i = 0; i < HAIR_DRAWN; i++) {
+        uint8_t x = (uint8_t)((uint16_t)s_badelineHair[i].x >> 8);
+        uint8_t y = (uint8_t)((uint16_t)s_badelineHair[i].y >> 8);
+        if (i < 2u) {
+            drawSprite(SPRITE_BADELINE_HAIR_BIG, x - 2u, y - 2u, 0);
+        } else {
+            drawSprite(SPRITE_BADELINE_HAIR_SMALL, x - 1u, y - 1u, 0);
+        }
+    }
+}
+
+// Now and then the stars in one tile of a dream block move.
+static void animateDreamBlocks(void)
+{
+    static uint8_t cell;
+    uint8_t tile;
+    cell += 37u; // every cell gets its turn
+    tile = roomCells[cell];
+    if (tile == TILE_DREAM_1) {
+        setCell(cell, TILE_DREAM_2);
+    } else if (tile == TILE_DREAM_2) {
+        setCell(cell, TILE_DREAM_3);
+    } else if (tile == TILE_DREAM_3) {
+        setCell(cell, TILE_DREAM_1);
+    }
+}
+#endif
 
 static void drawHair(void)
 {
@@ -411,13 +512,17 @@ static void drawScene(void)
     console_beginSprites();
     if (!s_titleMode) {
         drawPlayer();
+#if OLD_SITE
+        drawBadeline();
+        animateDreamBlocks();
+#endif
         if (s_sparkTime != 0u) {
             drawSparks();
         }
         drawObjects();
         drawHair();
         if (GLOBAL_FlagOverlayShow) {
-            drawSprite(PICO8_SPRITE(STRAWBERRY_SPRITE_1), 50, 7, 0);
+            drawSprite(PICO8_SPRITE(STRAWBERRY_SPRITE_1), 50, 7 + PORT_SCORE_ICON_DOWN, 0);
         }
     }
     drawSnow();
@@ -431,7 +536,7 @@ void port_resetPlayerHair(struct sPlayerData *player)
     uint8_t i;
     int16_t x = (int16_t)((player->objData.pos.x + 4) << 8);
     int16_t y = (int16_t)((player->objData.pos.y + 3) << 8);
-    for (i = 0; i < HAIR_COUNT; i++) {
+    for (i = 0; i < PLAYER_HAIR_PARTS; i++) {
         player->hair[i].x = x;
         player->hair[i].y = y;
     }
@@ -448,8 +553,49 @@ static int16_t twoThirds(int16_t distance)
     return sum + part;
 }
 
+#if OLD_SITE
+// Each part, an x and a y, follows the one before it.
+static void moveHair(int16_t *part, int16_t x, int16_t y, bool isFlipped)
+{
+    int16_t targetX = (int16_t)((x + (isFlipped ? 6 : 2)) << 8);
+    int16_t targetY = (int16_t)((y + 3) << 8);
+    uint8_t i;
+    for (i = 0; i < HAIR_DRAWN; i++) {
+        targetX = part[0] + twoThirds(targetX - part[0]);
+        targetY = part[1] + twoThirds(targetY - part[1]);
+        part[0] = targetX;
+        part[1] = targetY;
+        part += 2;
+    }
+}
+
+static void updateBadelineHair(void)
+{
+    const struct sBadeline *badeline = &GLOBAL_Badeline;
+    uint8_t i;
+
+    if (badeline->hasHair && !s_badelineHadHair) {
+        for (i = 0; i < HAIR_DRAWN; i++) {
+            s_badelineHair[i].x = (int16_t)(badeline->x << 8);
+            s_badelineHair[i].y = (int16_t)(badeline->y << 8);
+        }
+    }
+    s_badelineHadHair = badeline->hasHair;
+    if (badeline->hasHair) {
+        moveHair(&s_badelineHair[0].x, badeline->x, badeline->y, badeline->isFlipped);
+    }
+}
+#endif
+
 void port_updatePlayerHair(struct sPlayerData *player)
 {
+#if OLD_SITE
+    uint8_t colour;
+    moveHair(&player->hair[0].x, player->objData.pos.x, player->objData.pos.y, player->isFliped);
+    if (BADELINE_HAIR) {
+        updateBadelineHair();
+    }
+#else
     int16_t targetX = (int16_t)((player->objData.pos.x + (player->isFliped ? 6 : 2)) << 8);
     int16_t targetY = (int16_t)((player->objData.pos.y + 3) << 8);
     uint8_t colour;
@@ -459,6 +605,7 @@ void port_updatePlayerHair(struct sPlayerData *player)
         targetX = player->hair[i].x += twoThirds(targetX - player->hair[i].x);
         targetY = player->hair[i].y += twoThirds(targetY - player->hair[i].y);
     }
+#endif
 
     // Red with a dash left, blue without, flashing with two.
     if (player->dashesLeft == 1u) {
@@ -548,9 +695,9 @@ void port_renderTextOverlays(void)
     }
     GLOBAL_FlagOverlayDirty = false;
     GLOBAL_FlagOverlayRevealDirty = false;
-    port_drawTextWhiteOnBlack(GLOBAL_FlagOverlayLine0, 60u, 8u);
-    port_drawTextWhiteOnBlack(GLOBAL_FlagOverlayLine1, 48u, 16u);
-    port_drawTextWhiteOnBlack(GLOBAL_FlagOverlayLine2, 48u, 24u);
+    port_drawTextWhiteOnBlack(GLOBAL_FlagOverlayLine0, 60u, 8u + PORT_SCORE_DOWN);
+    port_drawTextWhiteOnBlack(GLOBAL_FlagOverlayLine1, 48u, 16u + PORT_SCORE_DOWN);
+    port_drawTextWhiteOnBlack(GLOBAL_FlagOverlayLine2, 48u, 24u + PORT_SCORE_DOWN);
 }
 
 // ---------------------------------------------------------------- title screen
@@ -564,9 +711,15 @@ void port_showTitleScreen(void)
 {
     console_copyRoomData(roomCells, &roomTiles[(TITLE_ROOM - 1u) * ROOM_CELLS], ROOM_CELLS);
     console_showRoom(s_titleMode);
-    drawText("press start", 44u, 80u);
+    drawText("press start", 44u, PORT_TITLE_START_Y);
+#if OLD_SITE
+    drawText("original by matt thorson", 16u, PORT_TITLE_CREDITS_Y);
+    drawText("and noel berry", 36u, PORT_TITLE_CREDITS_Y + 8u);
+    drawText("by amegpo", 46u, PORT_TITLE_CREDITS_Y + 16u);
+#else
     drawText("matt thorson", 40u, PORT_TITLE_CREDITS_Y);
     drawText("noel berry", 44u, PORT_TITLE_CREDITS_Y + 8u);
+#endif
 }
 
 void port_showGameplayScreen(void)

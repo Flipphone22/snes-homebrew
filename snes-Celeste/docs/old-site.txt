@@ -1,0 +1,124 @@
+CELESTE OLD SITE
+
+Celeste Old Site is Amegpo's mod of the PICO-8 game Celeste Classic. It is built from the
+same C as Celeste Classic, with its own rules (src/oldsite), data (src/assets/oldsite) and
+build folders (build-CONSOLE-oldsite). Without OLD_SITE=1 every Makefile builds Classic.
+The built ROMs are in docs/roms-oldsite, numbered like Classic's in docs/roms (05_oldsite_nes.nes).
+
+
+BUILDING
+
+  make -f Makefile.CONSOLE OLD_SITE=1
+
+with the same tools as Classic (docs/ports.txt). For the NES and SNES, use
+Makefile.nes_common and Makefile.snes_common, which draw with the other consoles' code
+(src/port/common.c); Makefile.nes and Makefile are Classic's.
+
+The data comes from python/oldsite/cartridge_data.bin:
+
+  python python/generateConsoleAssets.py --old-site
+
+
+STATE
+
+Tested in emulators only. NO ROM HAS BEEN TRIED ON REAL HARDWARE.
+
+"Route": bench/oldsite's 6:29 route through all rooms to the telephone, with 11 of 11
+strawberries and no deaths, was played by the ROM, and the player's position was the same
+as in the PC build at every tick. Some of it was found by a search and not by a person.
+"Objects": the most in use at once on that route.
+"Speed": of the game, in percent of 30 ticks a second, standing at the start of rooms 1, 6,
+16, 19, 26 and 29: in room 1, and in the slowest of them. Rooms 16 to 29 have Badeline.
+
+Console                 Makefile              ROM      Built  Boots  Route  Objects  Speed   Hardware
+----------------------- --------------------- -------- ------ ------ ------ -------- ------- --------
+NES                     Makefile.nes_common   128 KB   yes    yes    yes    28       100/100 no
+SNES                    Makefile.snes_common  256 KB   yes    yes    yes    28       100/100 no
+Atari 5200              Makefile.a5200        128 KB   yes    yes    yes    28       100/94  no
+Atari 400/800/XL/XE     Makefile.atari8       128 KB   yes    yes    yes    28       99/95   no
+Atari 7800              Makefile.a7800        64 KB    yes    yes    yes    28       100/99  no
+Atari Lynx              Makefile.lynx         256 KB   yes    yes    yes    25       100/97  no
+PC Engine               Makefile.pce          80 KB    yes    yes    yes    28       99/99   no
+Supervision             Makefile.supervision  128 KB   yes    yes    yes    28       100/100 no
+Commodore 64            Makefile.c64          80 KB    yes    yes    yes    28       99/80   no
+Master System           Makefile.sms          128 KB   yes    yes    yes    19       99/99   no
+Game Gear               Makefile.gg           128 KB   yes    yes    yes    19       99/98   no
+Game Boy + Color        Makefile.gb           64 KB    yes    yes    yes    19       99/99   no
+SG-1000                 Makefile.sg1000       64 KB    yes    yes    yes    19       99/93   no
+ColecoVision            Makefile.coleco       64 KB    yes    yes    yes    19       99/86   no
+MSX                     Makefile.msx          64 KB    yes    yes    yes    19       100/87  no
+Genesis                 Makefile.genesis      256 KB   yes    yes    yes    28       99/99   no
+Neo Geo                 Makefile.neogeo       1.4 MB   yes    yes    yes    28       99/99   no
+WonderSwan + Color      Makefile.wonderswan   128 KB   yes    yes    yes    28       99/99   no
+Neo Geo Pocket + Color  Makefile.ngp          128 KB   yes    yes    yes    28      100/100 no
+Arduboy                 Makefile.arduboy      28.6 KB  yes    yes    yes    15       100/100 no
+Pokemon mini            Makefile.pokemini     64 KB    yes    yes    yes    15       100/91  no
+
+No console is blocked.
+
+
+DIFFERENCES FROM THE CARTRIDGE
+
+All consoles
+  - On leaving a room, the cartridge can keep an old position or puff of smoke for a frame,
+    and some events are a frame earlier or later. A death restarts the room at once.
+  - Dream blocks have the cartridge's rules, but fewer and simpler particles.
+  - The reflection in the mirror shows only where all of it is behind the glass.
+  - The score at the end is lower on the screens that do not show the whole room.
+By console
+  - Commodore 64, ColecoVision, MSX, SG-1000, Pokemon mini, Atari 5200 and Atari 8-bit: slower
+    in some of Badeline's rooms (see the table).
+  - Atari 5200, 7800, 8-bit and Lynx: clouds and sky show through the dream blocks' black.
+  - NES, SG-1000, ColecoVision, MSX, Master System, Game Gear, Game Boy and Supervision:
+    the sky stays black after the orb, where the cartridge's is purple.
+  - Arduboy: no dedication screen, and Badeline has no hair: there is no room for them.
+  - Pokemon mini: one voice of sound, so one note of the music at a time.
+
+
+TESTING
+
+  python bench/oldsite/compare.py CARTRIDGE.p8 FOLDER   (after bench/oldsite/build.sh FOLDER)
+      plays random games in the cartridge's own Lua and in the C, side by side, and stops
+      at the first frame that differs. After a death it also checks that the new player
+      stays alive. Last run (seeds 31 to 34, 12 games a room): 1,488 games, about 124,000
+      frames, 1,214 deaths. One game differs, 31:25:9: in room 26 a wall jump comes a
+      frame later than in the cartridge. In other seeds the big chest can open a tick early when the
+      test puts the player on top of it.
+  python bench/oldsite/route.py FOLDER
+      finds the route used above.
+
+The cartridge is not in this repository. compare.py needs a copy of it.
+
+
+TRAPS
+
+  - Neo Geo Pocket: its compiler reserves too little memory for an array of a struct
+    without a name, and gets three expressions wrong. Comments in src/oldsite mark them.
+  - Atari 5200: read the stick from the console ROM's copies (0x11, 0x12). The chip's own
+    registers are still counting when the game reads them.
+  - ColecoVision: Old Site's sound is longer, so its variables start later (Makefile.coleco).
+    python/tmsRom.py now stops if the data would be copied over them.
+  - Atari 7800: a changed ROM must be signed again (python/a7800Sign.py), or an NTSC
+    console will not start it.
+  - Colours, scrolling and sprites are only sent between two pictures. A setter called by the
+    game keeps the value, and console_waitFrame sends it.
+
+
+KNOWN LIMITS ON REAL HARDWARE (Classic too)
+
+  - Game Boy: the screen is switched off, so flashes white, while a room loads.
+  - Genesis, Atari 8-bit: about 17% slower on a PAL console.
+  - Atari 8-bit: the RESET key does not restart the game.
+  - ColecoVision: needs the Super Game Module and a MegaCart. Mesen has neither, and shows
+    "TURN GAME OFF BEFORE INSERTING CARTRIDGE". Gearcoleco runs it.
+  - SG-1000: needs a cartridge with Sega's mapper and 16 KB of RAM.
+
+
+CREDITS AND LICENCE
+
+Celeste Old Site is by Amegpo (https://amegpo.itch.io/old-site), after Celeste Classic by
+Matt Thorson and Noel Berry. Its music uses a "Resurrections" remix by RubyRed.
+
+The PICO-8 cartridge is listed on the Lexaloffle BBS as CC4-BY-NC-SA: credit the authors, do
+not sell it, and keep the same licence. That covers the rooms, graphics and sound in
+src/assets/oldsite and python/oldsite, and the ROMs.

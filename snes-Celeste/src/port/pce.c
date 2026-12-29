@@ -31,6 +31,8 @@ PCE_ROM_BANK_AT(9, 2); // sprites and font
 #define TILE_WORDS 16u
 #define TILE(address, palette) ((address) / TILE_WORDS + ((palette) << 12))
 
+#define KEY_DIRECTIONS (KEY_LEFT | KEY_DOWN | KEY_RIGHT | KEY_UP)
+
 #define PALETTE_ROOM 0u
 #define PALETTE_TEXT 1u
 #define PALETTE_SPRITES 16u
@@ -56,8 +58,11 @@ static vdc_sprite_t s_sprites[HARDWARE_SPRITES];
 static uint8_t s_spriteCount;
 static uint8_t s_cameraY;
 static int8_t s_shakeX;
+static uint8_t s_hair = 8u;
 static TitleFlash s_flash;
+static bool s_coloursChanged;
 static bool s_summitSky;
+static bool s_newRoom;
 
 static void soundInit(void);
 
@@ -85,6 +90,22 @@ static void setPalette(uint8_t palette)
     pce_vce_copy_palette(palette, pcePalette, 1);
 }
 
+// The hair, and the title's flash. Not while the picture is drawn, where it would show as dots.
+static void setColours(void)
+{
+    uint8_t i;
+    for (i = 1; i < 16u; i++) {
+        uint16_t colour = pcePalette[(s_flash == FLASH_OFF) ? i : TITLE_FLASH_COLOUR(s_flash)];
+        pce_vce_set_color(VCE_COLOR_INDEX(PALETTE_ROOM, i), colour);
+        pce_vce_set_color(VCE_COLOR_INDEX(PALETTE_TEXT, i), colour);
+    }
+#if OLD_SITE
+    pce_vce_set_color(VCE_COLOR_INDEX(PALETTE_ROOM, COLOUR_DREAM_BLACK), pcePalette[0]);
+#endif
+    pce_vce_set_color(VCE_COLOR_INDEX(PALETTE_SPRITES, pceHairColour), pcePalette[s_hair]);
+    s_coloursChanged = false;
+}
+
 // Black, then purple once the orb is found.
 static void setSky(bool summit)
 {
@@ -101,7 +122,7 @@ void console_init(void)
     setPalette(PALETTE_ROOM);
     setPalette(PALETTE_TEXT);
     setPalette(PALETTE_SPRITES);
-    console_setHairColour(8u);
+    setColours();
 
     pce_rom_bank7_map();
     pce_vdc_copy_to_vram(VRAM_BACKGROUND, pceBackgroundTiles, 0x2000u);
@@ -126,10 +147,25 @@ void console_init(void)
 
 void console_waitFrame(void)
 {
+    // The video chip has already taken the sprites sent at the last frame, and takes these
+    // at the next one, so the room also moves a frame later.
+    static int8_t sentShakeX;
+    static uint8_t sentCameraY;
+
+    if (s_newRoom) {
+        s_newRoom = false;
+        sentShakeX = s_shakeX;
+        sentCameraY = s_cameraY;
+    }
     waitVblank();
+    pce_vdc_poke(VDC_REG_BG_SCROLL_X, (uint16_t)-sentShakeX);
+    pce_vdc_poke(VDC_REG_BG_SCROLL_Y, sentCameraY);
+    sentShakeX = s_shakeX;
+    sentCameraY = s_cameraY;
+    if (s_coloursChanged) {
+        setColours();
+    }
     pce_vdc_copy_to_vram(VRAM_SPRITE_LIST, s_sprites, sizeof(s_sprites));
-    pce_vdc_poke(VDC_REG_BG_SCROLL_X, (uint16_t)-s_shakeX);
-    pce_vdc_poke(VDC_REG_BG_SCROLL_Y, s_cameraY);
     if (GLOBAL_PlayerData.doubleDashUnlocked != s_summitSky) {
         setSky(!s_summitSky);
     }
@@ -140,7 +176,12 @@ void console_waitFrame(void)
 uint8_t port_getInputs(void)
 {
     uint8_t pad = (uint8_t)~pce_joypad_read(); // a pressed button reads as 0
-    uint8_t input = 0;
+    static uint8_t input;
+    // A pad of six buttons sends the other four every second time, with all directions held.
+    if ((pad & KEY_DIRECTIONS) == KEY_DIRECTIONS) {
+        return input;
+    }
+    input = 0;
     if (pad & KEY_RIGHT) input |= PORT_INPUT_RIGHT_MASK;
     if (pad & KEY_LEFT) input |= PORT_INPUT_LEFT_MASK;
     if (pad & KEY_DOWN) input |= PORT_INPUT_DOWN_MASK;
@@ -200,6 +241,7 @@ void console_updateCell(uint8_t cell)
 void console_showRoom(bool title)
 {
     uint8_t cell = 0;
+    s_newRoom = true;
     if (title) {
         s_cameraY = CAMERA_TITLE;
     }
@@ -266,20 +308,17 @@ void console_endSprites(void)
 
 void console_setHairColour(uint8_t pico8Colour)
 {
-    pce_vce_set_color(VCE_COLOR_INDEX(PALETTE_SPRITES, pceHairColour), pcePalette[pico8Colour]);
+    if (pico8Colour != s_hair) {
+        s_hair = pico8Colour;
+        s_coloursChanged = true;
+    }
 }
 
 void console_setTitleFlash(TitleFlash flash)
 {
-    uint8_t i;
-    if (flash == s_flash) {
-        return;
-    }
-    s_flash = flash;
-    for (i = 1; i < 16u; i++) {
-        uint16_t colour = pcePalette[(flash == FLASH_OFF) ? i : TITLE_FLASH_COLOUR(flash)];
-        pce_vce_set_color(VCE_COLOR_INDEX(PALETTE_ROOM, i), colour);
-        pce_vce_set_color(VCE_COLOR_INDEX(PALETTE_TEXT, i), colour);
+    if (flash != s_flash) {
+        s_flash = flash;
+        s_coloursChanged = true;
     }
 }
 

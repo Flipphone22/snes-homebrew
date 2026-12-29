@@ -248,6 +248,9 @@ static uint8_t letterNumber(uint8_t character)
     if (character >= '0') return (uint8_t)(character - '0' + 3u);
     if (character == '+') return 1;
     if (character == '-') return 2;
+#if OLD_SITE
+    if (character == '/') return 40; // the last
+#endif
     return 0;
 }
 
@@ -537,6 +540,9 @@ static void playOnFirst(const Voice *voice, bool noise)
     TIMSK3 = 0; // the noise interrupt also changes these
     s_noiseCount = countFor(voice) >> 3;
     OCR3A = noise ? s_noiseCount : countFor(voice) - 1u;
+    if (TCNT3 > OCR3A) { // or it would count on to 65535 first
+        TCNT3 = 0;
+    }
     TIMSK3 = noise ? (1u << OCIE3A) : 0u;
     TCCR3A = 1u << COM3A0; // toggle the pin
 }

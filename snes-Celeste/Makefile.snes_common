@@ -1,0 +1,58 @@
+# SNES, for Celeste Old Site: make -f Makefile.snes_common OLD_SITE=1 LLVM_MOS=/path/to/llvm-mos
+# Celeste Classic's SNES version is built by Makefile.
+
+LLVM_MOS ?= C:/llvm-mos
+PYTHON ?= python
+CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mosw65816
+SPC_CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-sim-spc700.cfg
+include variant.mk
+ifndef VARIANT
+$(error This builds only Celeste Old Site: add OLD_SITE=1. Celeste Classic uses Makefile)
+endif
+BUILD := build-snes$(VARIANT)
+ROM := $(BUILD)/celeste.sfc
+
+SRC := src/mainBankZero.c src/port/snes_common.c src/port/common.c \
+       $(ASSETS)/common/rooms.c $(ASSETS)/snes/tiles.c
+OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o))) $(BUILD)/snes_start.o
+VPATH := $(sort $(dir $(SRC)))
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+
+# What runs before main: the soft stack, zeroed and copied variables.
+START_UP := -Wl,-u,__do_init_stack -Wl,-u,__do_zero_bss -Wl,-u,__do_zero_zp_bss -Wl,-u,__do_copy_data \
+            -linit-stack -lzero-bss -lcopy-data
+
+CFLAGS := -D__SNES_COMMON__ -Os -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON $(VARIANT_FLAGS)
+
+all: $(ROM)
+
+$(ROM): $(OBJ) src/port/snes_hirom.ld python/snesRom.py
+	$(CC) $(CFLAGS) -mlto-zp=200 $(OBJ) -o $@ -Wl,-T,src/port/snes_hirom.ld \
+		-Wl,--enable-non-contiguous-regions -Wl,-Map=$(BUILD)/celeste.map $(START_UP)
+	$(PYTHON) python/snesRom.py checksum $@
+
+$(OBJ): $(BUILD)/made.txt
+
+$(BUILD)/made.txt:
+	-@mkdir $(BUILD)
+	@echo Build folder > $@
+
+$(BUILD)/%.o: %.c $(HEADERS) Makefile.snes_common
+	$(CC) $(CFLAGS) -Isrc -Isrc/port -c -o $@ $<
+
+$(BUILD)/snes_start.o: src/port/snes_start.s $(BUILD)/snes_sound.bin
+	$(CC) $(VARIANT_ASM_FLAGS) -Wa,-I$(BUILD) -c -o $@ $<
+
+# The sound processor's program is Celeste Classic's, compiled with this game's sounds.
+# It looks for them next to itself first, so it is compiled from a copy.
+SOUND_DATA := $(ASSETS)/snes/p8_music_data.h spc700/brrSamples.h
+$(BUILD)/snes_sound.bin: spc700/main.c spc700/spc700regs.h spc700/link.ld $(SOUND_DATA) python/snesRom.py $(BUILD)/made.txt
+	$(PYTHON) -c "import shutil, sys; [shutil.copy(f, sys.argv[1]) for f in sys.argv[2:]]" $(BUILD) \
+		spc700/main.c spc700/spc700regs.h $(SOUND_DATA)
+	$(SPC_CC) -Os -o $(BUILD)/driver.spc $(BUILD)/main.c -T spc700/link.ld
+	$(PYTHON) python/snesRom.py sound $(BUILD)/driver.spc $@
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean

@@ -4,20 +4,21 @@
 LLVM_MOS ?= C:/llvm-mos
 PYTHON ?= python
 CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-common.cfg -mcpu=mos6502
-BUILD := build-atari8
+include variant.mk
+BUILD := build-atari8$(VARIANT)
 ROM := $(BUILD)/celeste.car
 
 SRC := src/mainBankZero.c src/port/atari.c src/port/clouds.c src/port/pokey.c src/port/common.c src/port/pico8_sound.c \
-       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/atari/tiles.c
+       $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c $(ASSETS)/atari/tiles.c
 OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o))) $(BUILD)/atari8_start.o $(BUILD)/atari_draw.o
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
 
 # What runs before main: the soft stack, zeroed and copied variables.
 START_UP := -Wl,-u,__do_init_stack -Wl,-u,__do_zero_bss -Wl,-u,__do_zero_zp_bss -Wl,-u,__do_copy_data \
             -linit-stack -lzero-bss -lcopy-data
 
-CFLAGS := -D__ATARI8__ -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON
+CFLAGS := -D__ATARI8__ -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON $(VARIANT_FLAGS)
 
 all: $(ROM)
 

@@ -20,6 +20,7 @@
 /build-genesis/
 /build-arduboy/
 /build-pokemini/
+/build-*-oldsite/
 *.o
 *.obj
 *.elf

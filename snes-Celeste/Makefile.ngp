@@ -5,16 +5,17 @@
 NGPCRAFT ?= C:/ngpcraft
 CLANG ?= C:/llvm-mos/bin/clang
 PYTHON ?= python
-BUILD := build-ngp
+include variant.mk
+BUILD := build-ngp$(VARIANT)
 ROM := $(BUILD)/celeste.ngc
 
 # The compiler wants plain C, so python/plainC.py rewrites the sources into $(BUILD)/src.
 PLAIN := mainBankZero ngp common narrow_text pico8_sound rooms audio_data tiles
 PLAIN_SRC := $(patsubst %,$(BUILD)/src/%.c,$(PLAIN))
-FLAGS := -DPORT_USES_COMMON -D__NGP__ -Isrc/port/basic_include -Isrc -Isrc/port
-HEADERS := $(wildcard src/port/*.h) $(wildcard src/port/basic_include/*.h) src/fixedPointSNES.h src/fixedPointPlain.h \
+FLAGS := -DPORT_USES_COMMON $(VARIANT_FLAGS) -D__NGP__ -Isrc/port/basic_include -Isrc -Isrc/port
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) $(wildcard src/port/basic_include/*.h) src/fixedPointSNES.h src/fixedPointPlain.h \
            src/assets/data_banks.h python/plainC.py
-VPATH := src src/port src/assets/common src/assets/ngp
+VPATH := src src/port $(ASSETS)/common $(ASSETS)/ngp
 
 all: $(ROM)
 

@@ -3,11 +3,15 @@
 Genesis ports from the PICO-8 sprite sheet, map and sound dumps.
 
 Output: src/assets/{common,gb,sms,genesis}/*.c and src/assets/common/*.h
+
+With --old-site: the same for Celeste Old Site (see oldSite.py), in src/assets/oldsite.
+With names of consoles too (gb, sms, ...): only the data of those, and the shared data.
 """
 import base64
 import json
 import re
 import struct
+import sys
 import zlib
 from itertools import combinations
 from pathlib import Path
@@ -15,7 +19,12 @@ from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parent / "src" / "assets"
+OLD_SITE = "--old-site" in sys.argv[1:]
+if OLD_SITE:
+    import oldSite
+OUT = HERE.parent / "src" / "assets" / ("oldsite" if OLD_SITE else "")
+# From a target's folder there.
+DATA_BANKS = '#include "../../data_banks.h"\n' if OLD_SITE else '#include "../data_banks.h"\n'
 
 PICO8_RGB = [
     (0x00, 0x00, 0x00), (0x1D, 0x2B, 0x53), (0x7E, 0x25, 0x53), (0x00, 0x87, 0x51),
@@ -51,6 +60,19 @@ SPRITE_FLIPS = PLAYER_TILES + [8, 9, 10, 45, 46, 47]  # drawn mirrored too
 OBJECT_TILES = {
     18: [18, 19], 23: [23, 24, 25], 64: [64, 65, 80, 81], 96: [96, 97, 112, 113],
 }
+
+# Badeline: Madeline's pictures in other colours. Consoles that draw a picture in
+# one colour need to know.
+BADELINE_TILES, BADELINE_HAIR_TILES = [], []
+NEVER_WITH_BADELINE = []  # the orb and the telephone
+if OLD_SITE:
+    OBJECT_TILES.update(oldSite.OBJECT_TILES)
+    BADELINE_TILES, BADELINE_HAIR_TILES = oldSite.BADELINE_TILES, oldSite.BADELINE_HAIR_TILES
+    NEVER_WITH_BADELINE = [102, 118, 119, 120]
+    SPRITE_COUNT = oldSite.SPRITE_COUNT
+    SPRITE_TILES += BADELINE_TILES + BADELINE_HAIR_TILES
+    SPRITE_FLIPS = SPRITE_FLIPS + BADELINE_TILES
+
 ALL_OBJECT_TILES = sorted({t for tiles in OBJECT_TILES.values() for t in tiles})
 SKIPPED_OBJECTS = {60, 62, 71, 86, 87, 97}  # part of the map, or part of a bigger object
 
@@ -58,6 +80,13 @@ SKIPPED_OBJECTS = {60, 62, 71, 86, 87, 97}  # part of the map, or part of a bigg
 # ---------------------------------------------------------------- input
 
 def load_sheet():
+    extra = []
+    for t in sorted(EXTRA_SPRITES):
+        rows = [row.ljust(8, ".") for row in EXTRA_SPRITES[t]] + ["." * 8] * 8
+        extra.append([[0 if c == "." else int(c, 16) for c in row] for row in rows[:8]])
+    if OLD_SITE:
+        return oldSite.load_sheet(extra)
+
     image = Image.open(HERE / "baseCelesteSpriteSheet.png").convert("RGB")
     lookup = {rgb: i for i, rgb in enumerate(PICO8_RGB)}
 
@@ -70,10 +99,7 @@ def load_sheet():
     for t in range(128):
         ox, oy = (t % 16) * 8, (t // 16) * 8
         tiles.append([[nearest(image.getpixel((ox + x, oy + y))) for x in range(8)] for y in range(8)])
-    for t in range(128, SPRITE_COUNT):
-        rows = [row.ljust(8, ".") for row in EXTRA_SPRITES[t]] + ["." * 8] * 8
-        tiles.append([[0 if c == "." else int(c, 16) for c in row] for row in rows[:8]])
-    return tiles
+    return tiles + extra
 
 
 def distance(a, b):
@@ -119,6 +145,10 @@ def load_rooms():
 def hide_undrawn_tiles(rooms, tile_flags):
     for room in rooms:
         room["tiles"] = [t if tile_flags[t] & DRAWN_FLAGS else 0 for t in room["tiles"]]
+
+
+def is_symmetric(tile):
+    return all(row == row[::-1] for row in tile)
 
 
 def load_tile_flags():
@@ -187,13 +217,21 @@ def pack_palettes(tiles, limit, size):
     for tile in tiles:
         counts = count_colours(tile)
         groups.append((best_palette([counts], size), [counts]))
+    known = {}  # what joining two groups costs, by their identity; groups never change
+
+    def join(a, b):
+        if (id(a), id(b)) not in known:
+            users = a[1] + b[1]
+            palette = best_palette(users, size)
+            loss = (sum(recolour_error(c, palette) for c in users)
+                    - sum(recolour_error(c, g[0]) for g in (a, b) for c in g[1]))
+            known[id(a), id(b)] = (loss, palette, users, a, b)  # keeps a and b, so their ids stay theirs
+        return known[id(a), id(b)]
+
     while True:
         joins = []
         for a, b in combinations(range(len(groups)), 2):
-            users = groups[a][1] + groups[b][1]
-            palette = best_palette(users, size)
-            loss = (sum(recolour_error(c, palette) for c in users)
-                    - sum(recolour_error(c, groups[g][0]) for g in (a, b) for c in groups[g][1]))
+            loss, palette, users, _, _ = join(groups[a], groups[b])
             joins.append((loss, a, b, palette, users))
         if not joins:
             break
@@ -373,7 +411,9 @@ def build_sms(tiles, font, background_tiles, rooms, hair):
 
     # Sprites are 8x16 pairs. Empty halves are left out: only 8 fit on a line.
     pairs, left, right = [], [0xFF] * (SPRITE_COUNT * 2), [0xFF] * (SPRITE_COUNT * 2)
-    for t in SPRITE_TILES:
+    for t in [t for t in SPRITE_TILES if t not in NEVER_WITH_BADELINE]:
+        if t in BADELINE_TILES[:1]:
+            first_badeline_pair = len(pairs)
         for flip in range(2 if t in SPRITE_FLIPS else 1):
             tile = [row[::-1] for row in tiles[t]] if flip else tiles[t]
             big = double(tile)
@@ -383,6 +423,14 @@ def build_sms(tiles, font, background_tiles, rooms, hair):
                     if pair not in pairs:
                         pairs.append(pair)
                     side[t + flip * SPRITE_COUNT] = pairs.index(pair) * 2
+    # Video memory is too small for all of Old Site's: these take Badeline's place in rooms without her.
+    guests = []
+    for t in NEVER_WITH_BADELINE:
+        for x, side in ((0, left), (1, right)):
+            pair = sms_tile(quarter(double(tiles[t]), x, 0)) + sms_tile(quarter(double(tiles[t]), x, 1))
+            if any(pair):
+                side[t] = (first_badeline_pair + len(guests)) * 2
+                guests.append(pair)
     font_tiles, font_index = tall_font(font_for_consoles(font))
     font_count, sprite_count = len(font_tiles) // 8, len(pairs) * 2
     worst = max(4 * room_tile_count(room) for room in rooms)
@@ -392,6 +440,7 @@ def build_sms(tiles, font, background_tiles, rooms, hair):
     write_source(OUT / "sms" / "background.c", 3, [c_array("smsBackgroundTiles", data)])
     write_source(OUT / "sms" / "sprites.c", 4, [
         c_array("smsSpriteTiles", [b for pair in pairs for b in pair]),
+        *([c_array("smsGuestTiles", [b for pair in guests for b in pair])] if guests else []),
         c_array("smsFontTiles", font_tiles),
     ])
     write_source(OUT / "sms" / "tables.c", None, [
@@ -402,6 +451,8 @@ def build_sms(tiles, font, background_tiles, rooms, hair):
         f"const uint8_t smsHairColour = {hair};\n",
         f"const uint8_t smsSpriteTileCount = {sprite_count};\n",
         f"const uint8_t smsFontTileCount = {font_count};\n",
+        *([f"const uint8_t smsFirstGuestTile = {first_badeline_pair * 2};\n",
+           f"const uint8_t smsGuestTileCount = {len(guests) * 2};\n"] if guests else []),
     ])
 
 
@@ -447,8 +498,15 @@ def narrow_font(font):
 
 def font_for_consoles(font):
     """Only the characters the game prints; the rest stay blank to save tiles."""
-    used = set("abcdefghijklmnopqrstuvwxyz0123456789:-+ ")
+    used = set("abcdefghijklmnopqrstuvwxyz0123456789:-+ " + ("/" if OLD_SITE else ""))
     return [font[c] if chr(c) in used else [0] * 8 for c in range(128)]
+
+
+def solid_dream_blocks(tiles):
+    """Dream blocks with colour 15 for black, as colour 0 shows the sky (COLOUR_DREAM_BLACK in common.h)."""
+    if not OLD_SITE:
+        return tiles
+    return [oldSite.recolour(tile, {0: 15}) if t in oldSite.DREAM_TILES else tile for t, tile in enumerate(tiles)]
 
 
 def room_tile_count(room):
@@ -459,6 +517,7 @@ def room_tile_count(room):
 
 
 def build_genesis(tiles, font, background_tiles, hair):
+    tiles = solid_dream_blocks(tiles)
     background, sprites = [], []
     for t in range(128):
         big = double(tiles[t] if t in background_tiles else tiles[0])
@@ -509,6 +568,7 @@ def pce_sprite(big):
 
 
 def build_pce(tiles, font, background_tiles, hair):
+    tiles = solid_dream_blocks(tiles)
     index, background = [0] * 128, []
     for number, t in enumerate(background_tiles):
         index[t] = number
@@ -537,6 +597,142 @@ def build_pce(tiles, font, background_tiles, hair):
     ])
 
 
+# ---------------------------------------------------------------- SNES
+
+def snes_colour(colour):
+    r, g, b = (v >> 3 for v in PICO8_RGB[colour])
+    return b << 10 | g << 5 | r
+
+
+def build_snes_sound():
+    """The sounds, for the SNES's own player (spc700/main.c)."""
+    from types import SimpleNamespace
+    import dumpP8Music_picotool as player
+    music = oldSite.DATA[0x3100:0x3200]
+    sounds = SimpleNamespace(sfx=SimpleNamespace(to_bytes=lambda: oldSite.DATA[0x3200:0x4300]))
+    out = OUT / "snes" / "p8_music_data.h"
+    player.generate_spc_data(None, player.parse_sfx_from_picotool(sounds), None, music, out)
+
+
+def build_snes(tiles, font, background_tiles, hair):
+    """For snes_common.c. Tiles are stored as on the PC Engine."""
+    tiles = solid_dream_blocks(tiles)
+    index, background = [0] * 128, []
+    for number, t in enumerate(background_tiles):
+        index[t] = number
+        for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            background += pce_tile(quarter(double(tiles[t]), x, y))
+    assert len(background_tiles) <= 128 and len(SPRITE_TILES) <= 128
+    # Sprites side by side in a sheet of 16 x 32 tiles, as the console wants them.
+    sheet, sprite_index = {}, [0] * SPRITE_COUNT
+    for number, t in enumerate(SPRITE_TILES):
+        sprite_index[t] = number
+        first = (number // 8) * 32 + (number % 8) * 2
+        for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            sheet[first + y * 16 + x] = pce_tile(quarter(double(tiles[t]), x, y))
+    sprites = [b for n in range(max(sheet) + 1) for b in sheet.get(n, [0] * 32)]
+    font_tiles, font_index = tall_font(font_for_consoles(font))
+    text = [b for i in range(0, len(font_tiles), 8)
+            for b in pce_tile([[7 * ((row >> (7 - x)) & 1) for x in range(8)] for row in font_tiles[i:i + 8]])]
+    graphics = '__attribute__((section(".graphics"))) '
+    write_source(OUT / "snes" / "tiles.c", None, [
+        graphics + c_array("snesBackgroundTiles", background), graphics + c_array("snesSpriteTiles", sprites),
+        graphics + c_array("snesFontTiles", text),
+        c_array("snesTileIndex", index), c_array("snesSpriteIndex", sprite_index), c_array("snesFontIndex", font_index),
+        c_array("snesPalette", [snes_colour(c) for c in range(16)], "uint16_t"),
+        f"const uint16_t snesBackgroundSize = {len(background)};\n",
+        f"const uint16_t snesSpriteSize = {len(sprites)};\n",
+        f"const uint16_t snesFontSize = {len(text)};\n",
+        f"const uint8_t snesHairColour = {hair};\n",
+    ])
+    build_snes_sound()
+
+
+# ---------------------------------------------------------------- NES
+
+# The console's colour for each of the PICO-8's.
+NES_FOR_PICO8 = [0x0F, 0x01, 0x04, 0x0A, 0x07, 0x00, 0x10, 0x30, 0x16, 0x27, 0x28, 0x2A, 0x21, 0x03, 0x25, 0x36]
+
+
+def nes_tile(tile):
+    return [sum(((c >> n) & 1) << (7 - x) for x, c in enumerate(row)) for n in range(2) for row in tile]
+
+
+def build_nes(tiles, font, background_tiles, rooms):
+    """For nes_common.c. A tile is black and three colours, from one of four palettes; so are sprites."""
+    def see_through(tile):
+        return [[c or None for c in row] for row in tile]
+
+    def coloured(tile, palettes):
+        palette, numbers = with_palette(see_through(tile), palettes)
+        return palette, [[0 if c is None else c + 1 for c in row] for row in numbers]
+
+    # Each tile counts as many times as the rooms have it, but none for more than 40.
+    uses = {t: min(40, 1 + sum(room["tiles"].count(t) for room in rooms)) for t in background_tiles}
+    palettes = pack_palettes([see_through(tiles[t]) * uses[t] for t in background_tiles if t], 4, 3)
+    palettes += [[1, 6, 7]] * (4 - len(palettes))
+    text_palette = next(i for i, p in enumerate(palettes) if 7 in p)
+    white = palettes[text_palette].index(7) + 1
+
+    index, tile_palettes, background = [0] * 128, [0] * 128, []
+    for number, t in enumerate(background_tiles):
+        index[t] = number
+        tile_palettes[t], pixels = coloured(tiles[t], palettes)
+        for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            background += nes_tile(quarter(double(pixels), x, y))
+
+    lists = []
+    for room in rooms:
+        needed = {0} | set(room["tiles"])
+        for kind, _, _ in room["objects"]:
+            needed |= set(OBJECT_TILES.get(kind, []))
+        assert len(needed) <= 48, "too many tiles in a room"
+        lists += sorted(needed) + [0xFF] * (48 - len(needed))
+
+    # Madeline and Badeline have palettes of their own.
+    badeline = BADELINE_TILES + BADELINE_HAIR_TILES
+    others = [t for t in SPRITE_TILES if t not in PLAYER_TILES + HAIR_TILES + badeline]
+    sprite_palettes = [[8, 3, 15], [2, 6, 8]] + pack_palettes([see_through(tiles[t]) for t in others], 2, 3)
+    pairs, left, right, numbers = [], [0xFF] * SPRITE_COUNT, [0xFF] * SPRITE_COUNT, [0] * SPRITE_COUNT
+    for t in SPRITE_TILES:
+        first = 0 if t in PLAYER_TILES + HAIR_TILES else 1 if t in badeline else 2
+        choices = sprite_palettes[first:first + 1] if first < 2 else sprite_palettes[2:]
+        number, pixels = coloured(tiles[t], choices)
+        numbers[t] = first + number
+        for x, side in ((0, left), (1, right)):
+            pair = nes_tile(quarter(double(pixels), x, 0)) + nes_tile(quarter(double(pixels), x, 1))
+            if any(pair):
+                if pair not in pairs:
+                    pairs.append(pair)
+                side[t] = pairs.index(pair) * 2 + 1  # from the second half of video memory
+    assert len(pairs) <= 127
+
+    font_tiles, font_index = tall_font(font_for_consoles(font))
+    font_count = len(font_tiles) // 8
+    text = [b for i in range(0, len(font_tiles), 8)
+            for b in nes_tile([[white * ((row >> (7 - x)) & 1) for x in range(8)] for row in font_tiles[i:i + 8]])]
+    first_font_tile = 256 - font_count
+    assert max(len([t for t in lists[i:i + 48] if t != 0xFF]) for i in range(0, len(lists), 48)) * 4 <= first_font_tile
+    colours = [NES_FOR_PICO8[c] for p in palettes + sprite_palettes for c in [0] + (p + [0] * 3)[:3]]
+    print(f"NES: palettes {palettes}, sprites {sprite_palettes}, {len(pairs)} sprite tiles, {font_count} font tiles")
+
+    graphics = '__attribute__((section(".bank2"))) '
+    write_source(OUT / "nes" / "tiles.c", None, [
+        graphics + c_array("nesBackgroundTiles", background), graphics + c_array("nesFontTiles", text),
+        graphics + c_array("nesSpriteTiles", [b for pair in pairs for b in pair]),
+        graphics + c_array("nesRoomTiles", lists),
+        graphics + c_array("nesTileIndex", index), c_array("nesTilePalette", tile_palettes),
+        c_array("nesSpriteLeft", left), c_array("nesSpriteRight", right), c_array("nesSpritePalette", numbers),
+        c_array("nesFontIndex", font_index), c_array("nesPalettes", colours),
+        c_array("nesPico8Colours", NES_FOR_PICO8),
+        "const uint8_t nesHairEntry = 17;\n",
+        f"const uint8_t nesTextPalette = {text_palette};\n",
+        f"const uint8_t nesFirstFontTile = {first_font_tile};\n",
+        f"const uint16_t nesFontSize = {len(text)};\n",
+        f"const uint16_t nesSpriteSize = {len(pairs) * 32};\n",
+    ])
+
+
 # ---------------------------------------------------------------- Neo Geo
 
 def neogeo_colour(colour):
@@ -559,6 +755,7 @@ def neogeo_text_tile(tile):
 
 
 def build_neogeo(tiles, font, background_tiles, hair):
+    tiles = solid_dream_blocks(tiles)
     solid = [[1] * 16 for _ in range(16)]
     sprites = [neogeo_sprite(double(tiles[t] if t >= 128 or t in SPRITE_TILES or t in background_tiles else tiles[0]))
                for t in range(SPRITE_COUNT)] + [neogeo_sprite(solid)]
@@ -595,7 +792,7 @@ def build_wonderswan(tiles, font, background_tiles, hair_tiles, hair):
     shades, colours = [], []
     for tile in background + [dither, solid]:
         shades += gb_tile([[DMG_SHADE[c] for c in row] for row in tile])
-    for tile in background + [[[c or 15 for c in row] for row in dither], solid]:
+    for tile in solid_dream_blocks(background) + [[[c or 15 for c in row] for row in dither], solid]:
         colours += sms_tile(tile)
     sprite_shades, sprite_colours = [], []
     for t in range(SPRITE_COUNT):
@@ -610,7 +807,7 @@ def build_wonderswan(tiles, font, background_tiles, hair_tiles, hair):
         "FAR_DATA " + c_array("wsFont", narrow_font(font)),
         "FAR_DATA " + c_array("wscPalette", [rgb444_red_first(c) for c in range(16)], "uint16_t"),
         f"FAR_DATA const uint8_t wscHairColour = {hair};\n",
-    ], include='#include "../data_banks.h"\n')
+    ], include=DATA_BANKS)
 
 
 # ---------------------------------------------------------------- Neo Geo Pocket
@@ -630,8 +827,8 @@ def build_ngp(tiles, font, background_tiles):
     def see_through(tile):
         return [[c or None for c in row] for row in tile]
 
-    def coloured(tile, palettes):
-        palette, numbers = with_palette(see_through(tile), palettes)
+    def coloured(tile, palettes, solid=False):
+        palette, numbers = with_palette(tile if solid else see_through(tile), palettes)
         return palette, ngp_tile([[0 if c is None else c + 1 for c in row] for row in numbers])
 
     def colours(palettes):
@@ -644,12 +841,14 @@ def build_ngp(tiles, font, background_tiles):
     solid = ngp_tile([[1] * 8] * 8)
 
     # The last background palette is for the text and the frame.
-    palettes = pack_palettes([see_through(tiles[t]) for t in background_tiles], 15, 3)
+    dream = oldSite.DREAM_TILES if OLD_SITE else []  # their black hides the sky
+    room_tiles = [tiles[t] if t in dream else see_through(tiles[t]) for t in range(128)]
+    palettes = pack_palettes([room_tiles[t] for t in background_tiles], 15, 3)
     palettes += [[1]] * (15 - len(palettes)) + [[1, 0, 7]]
     shades, background, numbers = [], [], []
     for t in range(128):
         tile = tiles[t] if t in background_tiles else tiles[0]
-        number, pixels = coloured(tile, palettes)
+        number, pixels = coloured(tile, palettes, t in dream)
         shades += ngp_tile([[DMG_SHADE[c] for c in row] for row in tile])
         background += pixels
         numbers.append(number)
@@ -807,10 +1006,12 @@ def build_a7800(tiles, font, background_tiles):
             if (p, i + 1) != ATARI7800_HAIR:
                 palette_of.setdefault(c, (p, i + 1))
     palette_of[14] = palette_of[8]
+    palette_of.setdefault(5, palette_of[1])  # Badeline
     for t in SPRITE_TILES:
         drawn = [y for y in range(8) if any(tiles[t][y])]
         sprite_lines[t] = (min(drawn) << 4 | max(drawn)) if drawn else 0
-        for flip in range(2 if t in SPRITE_FLIPS else 1):
+        no_room = OLD_SITE and t == 8  # the key's front: one picture too many
+        for flip in range(2 if t in SPRITE_FLIPS and not no_room else 1):
             sprite_index[t + flip * SPRITE_COUNT] = slot * 4
             for y, row in enumerate(tiles[t]):
                 row = row[::-1] if flip else row
@@ -938,7 +1139,7 @@ def build_atari(tiles, font, background_tiles, rooms):
         sprites + c_array("atariSpriteIndex", sprite_index), sprites + c_array("atariSpriteShapes", sprite_shapes),
         c_array("atariPalettes", [ATARI_FOR_PICO8[c] for p in palettes for c in p]),
         c_array("atariPico8Colours", ATARI_FOR_PICO8),
-    ], include='#include "../data_banks.h"\n')
+    ], include=DATA_BANKS)
     print(f"Atari: palettes {palettes}, {len(sprite_data)} bytes of sprites, {len(tile_data)} of tiles")
 
 
@@ -1002,7 +1203,7 @@ def build_supervision(tiles, font, background_tiles):
         room + c_array("svTileNumber", tile_number),
         sprites + c_array("svSprites", sprite_data), sprites + c_array("svSpriteIndex", sprite_index),
         sprites + c_array("svSpriteShapes", sprite_shapes), sprites + c_array("svHairGreys", hair),
-    ], include='#include "../data_banks.h"\n')
+    ], include=DATA_BANKS)
     print(f"Supervision: {len(sprite_data)} bytes of sprites, {len(sprite_shapes)} of shapes, {len(tile_data)} of tiles")
 
 
@@ -1049,7 +1250,10 @@ def build_c64(tiles, font, background_tiles):
         bright = [c for row in tiles[t] for c in row if c and c not in C64_DARK] or [7]
         for flip in range(2 if t in SPRITE_FLIPS else 1):
             sprite_index[t + flip * SPRITE_COUNT] = len(sprite_colours)
-            sprite_colours.append(C64_FOR_PICO8[max(set(bright), key=bright.count)])
+            colour = max(set(bright), key=bright.count)
+            if OLD_SITE and t in (118, 119, 120):
+                colour = 6  # the telephone: its brown is too dark on black
+            sprite_colours.append(C64_FOR_PICO8[colour])
             for shift in range(8):
                 lines = []
                 for row in tiles[t][drawn[0]:drawn[-1] + 1]:
@@ -1156,7 +1360,7 @@ def build_tms(tiles, font, background_tiles):
 ARDUBOY_LIGHT = [0, 1, 2, 2, 2, 2, 3, 4, 2, 3, 4, 3, 3, 2, 3, 4]
 ARDUBOY_ORDER = [[0, 2], [3, 1]]  # the quarter of a 2 x 2 square in which each pixel lights
 ARDUBOY_SPRITE_DARK = {1, 2, 5}   # sprite pixels in these colours are drawn black
-ARDUBOY_CHARACTERS = " +-0123456789:abcdefghijklmnopqrstuvwxyz"
+ARDUBOY_CHARACTERS = " +-0123456789:abcdefghijklmnopqrstuvwxyz" + ("/" if OLD_SITE else "")
 
 
 def column_bytes(lit):
@@ -1271,21 +1475,18 @@ def build_arduboy(tiles, font, background_tiles, rooms, tile_collision):
         info += [x << 4 | y, len(room["objects"])] + [v for kind, x, y in room["objects"] for v in (kind, x << 4 | y)]
 
     # Each sound only as long as it is heard: its length, speed and loop, then its notes.
-    sounds = json.loads((HERE / "15133.p8_sfx.json").read_text())
+    sounds, music = load_sounds()
     sound_data, sound_starts = [], []
-    for sound in sorted(sounds, key=lambda s: s["index"]):
-        raw = bytes.fromhex(sound["raw_hex"])
+    for raw in sounds:
         length = min(32, raw[67]) if raw[67] > raw[66] else 32
         while length > 0 and (raw[2 * length - 1] >> 1) & 7 == 0:
             length -= 1
         sound_starts.append(len(sound_data))
         sound_data += [length, raw[65], raw[66], raw[67]] + list(raw[:2 * length])
-    patterns = json.loads((HERE / "15133.p8_music.json").read_text())
-    music = [bytes.fromhex(p["pattern_bytes_hex"])[c] for p in patterns[:44] for c in range(3)]
     write_source(OUT / "arduboy" / "audio.c", None, [
         "FAR_DATA " + c_array("pico8Sounds", sound_data), "FAR_DATA " + c_array("pico8SoundStarts", sound_starts, "uint16_t"),
         "FAR_DATA " + c_array("pico8Music", music),
-    ], include='#include "../data_banks.h"\n')
+    ], include=DATA_BANKS)
 
     write_source(OUT / "arduboy" / "graphics.c", None, [
         "FAR_DATA " + c_array("arduboyTiles", tile_data), "FAR_DATA " + c_array("arduboyTileNumber", tile_number),
@@ -1297,7 +1498,7 @@ def build_arduboy(tiles, font, background_tiles, rooms, tile_collision):
         "FAR_DATA " + c_array("arduboyFollower", follower),
         "FAR_DATA " + c_array("arduboyRoomInfo", info),
         "FAR_DATA " + c_array("tileCollision", tile_collision),
-    ], include='#include "../data_banks.h"\n')
+    ], include=DATA_BANKS)
     print(f"Arduboy: {len(packed)} bytes of rooms, {len(info)} of room info, {len(sprite_data)} of sprites, "
           f"{len(tile_data)} of tiles, {len(sound_data)} of sounds")
 
@@ -1361,45 +1562,65 @@ def build_rooms(rooms, tile_collision):
         "ROOM_TILES_BANK " + c_array("roomTiles", [t for room in rooms for t in room["tiles"]]),
         "ROOM_INFO_BANK " + c_array("roomInfo", info),
         "ROOM_INFO_BANK " + c_array("tileCollision", tile_collision),
-    ], '#include "../data_banks.h"\n', "ROOMS")
+    ], DATA_BANKS, "ROOMS")
+
+
+def load_sounds():
+    if OLD_SITE:
+        return oldSite.load_sounds()
+    sounds = json.loads((HERE / "15133.p8_sfx.json").read_text())
+    patterns = json.loads((HERE / "15133.p8_music.json").read_text())
+    sounds = [bytes.fromhex(s["raw_hex"]) for s in sorted(sounds, key=lambda s: s["index"])]
+    assert all(len(s) == 68 for s in sounds)
+    # Channel 4 is never used by the music, so three bytes per pattern are enough.
+    return sounds, [bytes.fromhex(p["pattern_bytes_hex"])[c] for p in patterns[:44] for c in range(3)]
 
 
 def build_audio():
-    sounds = json.loads((HERE / "15133.p8_sfx.json").read_text())
-    patterns = json.loads((HERE / "15133.p8_music.json").read_text())
-    data = [b for s in sorted(sounds, key=lambda s: s["index"]) for b in bytes.fromhex(s["raw_hex"])]
-    assert len(data) == 68 * len(sounds)
-    # Channel 4 is never used by the music, so three bytes per pattern are enough.
-    music = [bytes.fromhex(p["pattern_bytes_hex"])[c] for p in patterns[:44] for c in range(3)]
+    sounds, music = load_sounds()
+    data = [b for sound in sounds for b in sound]
     write_source(OUT / "common" / "audio_data.c", 2, [
         "SOUND_BANK " + c_array("pico8Sounds", data), "SOUND_BANK " + c_array("pico8Music", music),
-    ], '#include "../data_banks.h"\n', "SOUND")
+    ], DATA_BANKS, "SOUND")
 
 
 def main():
     tiles, font = load_sheet(), load_font()
-    rooms, tile_collision = load_rooms()
-    hide_undrawn_tiles(rooms, load_tile_flags())
+    if OLD_SITE:  # needs the room for Badeline
+        SPRITE_FLIPS[:] = [t for t in SPRITE_FLIPS if not is_symmetric(tiles[t])]
+    if OLD_SITE:
+        rooms, tile_collision = oldSite.load_rooms()
+        oldSite.report(rooms)
+    else:
+        rooms, tile_collision = load_rooms()
+        hide_undrawn_tiles(rooms, load_tile_flags())
     background_tiles = sorted({t for room in rooms for t in room["tiles"]} | set(ALL_OBJECT_TILES) | {0})
     build_rooms(rooms, tile_collision)
     build_audio()
-    build_gb(tiles, font, background_tiles)
     hair = spare_colour(tiles)
-    build_sms(recolour_hair(tiles, hair), font, background_tiles, rooms, hair)
-    build_game_gear(recolour_hair(tiles, hair), font, background_tiles, hair)
-    build_genesis(recolour_hair(tiles, hair), font, background_tiles, hair)
-    build_pce(recolour_hair(tiles, hair), font, background_tiles, hair)
-    build_neogeo(recolour_hair(tiles, hair), font, background_tiles, hair)
-    build_ngp(tiles, font, background_tiles)
-    build_lynx(recolour_hair(tiles, hair), font, background_tiles, hair)
-    build_a7800(tiles, font, background_tiles)
-    build_atari(tiles, font, background_tiles, rooms)
-    build_supervision(tiles, font, background_tiles)
-    build_c64(tiles, font, background_tiles)
-    build_tms(tiles, font, background_tiles)
-    build_wonderswan(tiles, font, background_tiles, recolour_hair(tiles, hair), hair)
-    build_arduboy(tiles, font, background_tiles, rooms, tile_collision)
-    build_pokemini(tiles, font, background_tiles)
+    hair_tiles = recolour_hair(tiles, hair)
+    builders = {
+        "gb": lambda: build_gb(tiles, font, background_tiles),
+        "sms": lambda: build_sms(hair_tiles, font, background_tiles, rooms, hair),
+        "gg": lambda: build_game_gear(hair_tiles, font, background_tiles, hair),
+        "genesis": lambda: build_genesis(hair_tiles, font, background_tiles, hair),
+        "pce": lambda: build_pce(hair_tiles, font, background_tiles, hair),
+        **({"snes": lambda: build_snes(hair_tiles, font, background_tiles, hair)} if OLD_SITE else {}),
+        **({"nes": lambda: build_nes(tiles, font, background_tiles, rooms)} if OLD_SITE else {}),
+        "neogeo": lambda: build_neogeo(hair_tiles, font, background_tiles, hair),
+        "ngp": lambda: build_ngp(tiles, font, background_tiles),
+        "lynx": lambda: build_lynx(hair_tiles, font, background_tiles, hair),
+        "a7800": lambda: build_a7800(tiles, font, background_tiles),
+        "atari": lambda: build_atari(tiles, font, background_tiles, rooms),
+        "supervision": lambda: build_supervision(tiles, font, background_tiles),
+        "c64": lambda: build_c64(tiles, font, background_tiles),
+        "tms9918": lambda: build_tms(tiles, font, background_tiles),
+        "wonderswan": lambda: build_wonderswan(tiles, font, background_tiles, hair_tiles, hair),
+        "arduboy": lambda: build_arduboy(tiles, font, background_tiles, rooms, tile_collision),
+        "pokemini": lambda: build_pokemini(tiles, font, background_tiles),
+    }
+    for name in [a for a in sys.argv[1:] if not a.startswith("--")] or builders:
+        builders[name]()
     print(f"{len(background_tiles)} background tiles, hair uses colour {hair}")
 
 

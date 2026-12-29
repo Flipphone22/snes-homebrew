@@ -6,18 +6,19 @@ PYTHON ?= python
 CC := $(GBDK_HOME)/bin/sdcc
 AS := $(GBDK_HOME)/bin/sdasz80
 LD := $(GBDK_HOME)/bin/sdldz80
-BUILD := build-msx
+include variant.mk
+BUILD := build-msx$(VARIANT)
 ROM := $(BUILD)/celeste.rom
 
 # The start-up file first: it puts the linker's parts in order.
 SRC := src/port/msx.c src/port/tms9918.c src/port/ay8910.c src/port/pico8_sound.c src/port/common.c \
-       src/mainBankZero.c src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/tms9918/graphics.c
+       src/mainBankZero.c $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c $(ASSETS)/tms9918/graphics.c
 OBJ := $(BUILD)/msx_start.rel $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.rel))) $(BUILD)/tms9918_draw.rel
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
 
 CFLAGS := -mz80 --max-allocs-per-node 3000 --opt-code-speed --disable-warning 110 \
-          -D__PORT_z80 -D__MSX__ -DPORT_USES_COMMON -I$(GBDK_HOME)/include -Isrc -Isrc/port
+          -D__PORT_z80 -D__MSX__ -DPORT_USES_COMMON $(VARIANT_FLAGS) -I$(GBDK_HOME)/include -Isrc -Isrc/port
 # Program from 0x4010, after the header: the game itself (GAME) after the rest, from where that
 # ends up to 0xBFFF; rooms in bank 2 and graphics and sound in bank 3, read at 0x8000;
 # variables in the RAM at 0xC000.

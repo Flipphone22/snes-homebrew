@@ -6,18 +6,19 @@ PYTHON ?= python
 CC := $(GBDK_HOME)/bin/sdcc
 AS := $(GBDK_HOME)/bin/sdasz80
 LD := $(GBDK_HOME)/bin/sdldz80
-BUILD := build-sg1000
+include variant.mk
+BUILD := build-sg1000$(VARIANT)
 ROM := $(BUILD)/celeste.sg
 
 # The start-up file first: it puts the linker's parts in order.
 SRC := src/port/sg1000.c src/port/tms9918.c src/port/sn76489.c src/port/pico8_sound.c src/port/common.c \
-       src/mainBankZero.c src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/tms9918/graphics.c
+       src/mainBankZero.c $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c $(ASSETS)/tms9918/graphics.c
 OBJ := $(BUILD)/sg1000_start.rel $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.rel))) $(BUILD)/tms9918_draw.rel
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
 
 CFLAGS := -mz80 --max-allocs-per-node 3000 --opt-code-speed --disable-warning 110 \
-          -D__PORT_z80 -D__SG1000__ -DPORT_USES_COMMON -I$(GBDK_HOME)/include -Isrc -Isrc/port
+          -D__PORT_z80 -D__SG1000__ -DPORT_USES_COMMON $(VARIANT_FLAGS) -I$(GBDK_HOME)/include -Isrc -Isrc/port
 # Program at 0x0100, rooms in bank 2 read at 0x4000, graphics and sound in bank 3 copied to 0xA000,
 # variables in the cartridge's RAM at 0x8000.
 LDFLAGS := -n -m -w -i -j -b _CODE=0x0100 -b _ROOMS=0x24000 -b _GRAPHICS=0x3A000 -b _DATA=0x8000 \

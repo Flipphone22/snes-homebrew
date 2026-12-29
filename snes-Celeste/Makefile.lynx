@@ -4,16 +4,23 @@
 LLVM_MOS ?= C:/llvm-mos
 PYTHON ?= python
 CC := $(LLVM_MOS)/bin/mos-clang --config $(LLVM_MOS)/bin/mos-lynx.cfg
-BUILD := build-lynx
+include variant.mk
+BUILD := build-lynx$(VARIANT)
 ROM := $(BUILD)/celeste.lnx
 
+ifeq ($(OLD_SITE),1)
+AUDIO := $(ASSETS)/arduboy/audio.c # without the notes that are never heard
+else
+AUDIO := $(ASSETS)/common/audio_data.c
+endif
+
 SRC := src/mainBankZero.c src/port/lynx.c src/port/clouds.c src/port/common.c src/port/pico8_sound.c \
-       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/lynx/tiles.c
+       $(ASSETS)/common/rooms.c $(AUDIO) $(ASSETS)/lynx/tiles.c
 OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o))) $(BUILD)/lynx_start.o $(BUILD)/lynx_signed.o
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
 
-CFLAGS := -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON
+CFLAGS := -Oz -std=gnu17 -Wall -Wextra -Wno-unused-parameter -DPORT_USES_COMMON $(VARIANT_FLAGS)
 
 all: $(ROM)
 
@@ -31,7 +38,7 @@ $(BUILD)/%.o: %.c $(HEADERS) Makefile.lynx
 	$(CC) $(CFLAGS) -Isrc -Isrc/port -c -o $@ $<
 
 $(BUILD)/lynx_start.o: src/port/lynx_start.s
-	$(CC) -c -o $@ $<
+	$(CC) $(VARIANT_ASM_FLAGS) -c -o $@ $<
 
 $(BUILD)/lynx_signed.o: src/port/lynx_signed.s
 	$(CC) -c -o $@ $<

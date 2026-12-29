@@ -21,8 +21,13 @@ ADDRESS_ONE    = 0x0A
         .short  1               ; version of this header
         .ascii  "Celeste"
         .fill   32 - 7, 1, 0
+.ifdef OLD_SITE
+        .ascii  "Old Site"
+        .fill   16 - 8, 1, 0
+.else
         .ascii  "Celeste Classic"
         .fill   16 - 15, 1, 0
+.endif
         .byte   0               ; not turned on its side
         .fill   5, 1, 0
 

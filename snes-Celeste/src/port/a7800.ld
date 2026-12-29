@@ -53,8 +53,9 @@ SECTIONS {
     .fixed : { *(.fixed .fixed.*) } > fixed_a
 
     /* The largest pieces have places of their own: the linker moves code that does
-     * not fit to the next place in order, and could not fit them in the small ones. */
-    .text_large : { *(.text.playerUpdate .text.processObject) } > window
+     * not fit to the next place in order, and could not fit them in the small ones.
+     * a7800_window.ld is in this folder for Classic, in src/oldsite for Old Site. */
+    .text_large : { INCLUDE a7800_window.ld } > window
     .rodata_large : { *(.rodata.pico8Sounds) } > ram_code AT> bank1
     .text : { INCLUDE text-sections.ld } > fixed_a
     .text_window : { *(.text .text.*) } > window

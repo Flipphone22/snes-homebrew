@@ -27,6 +27,8 @@ c64_reset:
         cld
         ldx     #0xFF
         txs
+        lda     #8                      ; the video chip also refreshes the RAM, once this is set
+        sta     0xD016
         lda     #CPU_OUTPUTS
         sta     CPU_DIRECTION
         lda     #CARTRIDGE_ON

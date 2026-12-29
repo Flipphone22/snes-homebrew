@@ -11,6 +11,11 @@
 #define ROOM_TILES_BANK __attribute__((section(".rom_bank5")))
 #define ROOM_INFO_BANK
 #define SOUND_BANK __attribute__((section(".rom_bank6")))
+#elif defined(__SNES_COMMON__)
+// Read only by DMA, from a bank of their own.
+#define ROOM_TILES_BANK __attribute__((section(".graphics")))
+#define ROOM_INFO_BANK __attribute__((section(".graphics")))
+#define SOUND_BANK
 #elif defined(__LYNX__)
 // Not in memory: these stay on the cartridge, and their addresses are places on it.
 #define ROOM_TILES_BANK __attribute__((section(".cartridge")))
@@ -35,6 +40,11 @@
 #define SOUND_BANK __attribute__((section(".bank6")))
 #define ATARI_TILE_DATA __attribute__((section(".bank3")))
 #define ATARI_SPRITE_DATA __attribute__((section(".bank4")))
+#elif defined(__NES_COMMON__)
+// Each in a bank of its own, which is there only while it is read.
+#define ROOM_TILES_BANK __attribute__((section(".bank3")))
+#define ROOM_INFO_BANK __attribute__((section(".bank3")))
+#define SOUND_BANK __attribute__((section(".bank1")))
 #elif defined(__SUPERVISION__)
 // Each in a bank of its own, which is there only while it is read.
 #define ROOM_TILES_BANK __attribute__((section(".bank3")))

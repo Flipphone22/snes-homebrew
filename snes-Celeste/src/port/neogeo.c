@@ -16,6 +16,10 @@
 #define ROOM_LEFT 32 // where the room starts on the screen
 #define BORDER_COLUMNS 4u
 
+// What the BIOS is told that the game is doing.
+#define USER_MODE_TITLE 1u
+#define USER_MODE_GAME 2u
+
 #define PAL_TEXT 0u
 #define PAL_ROOM 1u
 #define PAL_SPRITES 2u
@@ -61,7 +65,9 @@ static HardwareSprite s_sprites[OBJECT_SPRITE_COUNT];
 static uint16_t s_spriteCount;
 static int16_t s_cameraY;
 static int16_t s_shakeX;
+static uint8_t s_hair = 8u;
 static TitleFlash s_flash;
+static bool s_coloursChanged;
 static uint16_t s_cloudPosition[CLOUD_COUNT]; // quarters of a pixel
 static bool s_summitSky;
 
@@ -105,6 +111,19 @@ static void setPalette(uint16_t palette)
     for (i = 1; i < 16u; i++) {
         PALETTE(palette)[i] = neogeoPalette[i];
     }
+}
+
+// The hair, and the title's flash. Not while the picture is drawn, where it would show as dots.
+static void setColours(void)
+{
+    uint16_t i;
+    for (i = 1; i < 15u; i++) {
+        uint16_t colour = neogeoPalette[(s_flash == FLASH_OFF) ? i : TITLE_FLASH_COLOUR(s_flash)];
+        PALETTE(PAL_ROOM)[i] = colour;
+        PALETTE(PAL_TEXT)[i] = colour;
+    }
+    PALETTE(PAL_SPRITES)[neogeoHairColour] = neogeoPalette[s_hair];
+    s_coloursChanged = false;
 }
 
 // Dark blue clouds on black, then pink ones on purple once the orb is found.
@@ -174,8 +193,11 @@ void console_init(void)
     PALETTE(PAL_TEXT)[0] = COLOUR_REFERENCE;
     PALETTE(PAL_TEXT)[15] = neogeoPalette[0];
     setPalette(PAL_ROOM);
+#if OLD_SITE
+    PALETTE(PAL_ROOM)[COLOUR_DREAM_BLACK] = neogeoPalette[0];
+#endif
     setPalette(PAL_SPRITES);
-    console_setHairColour(8u);
+    setColours();
     setSky(false);
     createRoomSprites();
     createClouds();
@@ -247,6 +269,9 @@ void console_waitFrame(void)
     uint16_t frame = GLOBAL_FrameCount;
     while (GLOBAL_FrameCount == frame) {
     }
+    if (s_coloursChanged) {
+        setColours();
+    }
     showSprites();
     moveRoom();
     moveClouds();
@@ -313,6 +338,7 @@ void console_showRoom(bool title)
             console_drawChar(column, row, 0);
         }
     }
+    bios_user_mode = title ? USER_MODE_TITLE : USER_MODE_GAME; // or a coin could restart the game
     if (title) {
         s_cameraY = 0;
     }
@@ -361,20 +387,17 @@ void console_endSprites(void)
 
 void console_setHairColour(uint8_t pico8Colour)
 {
-    PALETTE(PAL_SPRITES)[neogeoHairColour] = neogeoPalette[pico8Colour];
+    if (pico8Colour != s_hair) {
+        s_hair = pico8Colour;
+        s_coloursChanged = true;
+    }
 }
 
 void console_setTitleFlash(TitleFlash flash)
 {
-    uint16_t i;
-    if (flash == s_flash) {
-        return;
-    }
-    s_flash = flash;
-    for (i = 1; i < 15u; i++) {
-        uint16_t colour = neogeoPalette[(flash == FLASH_OFF) ? i : TITLE_FLASH_COLOUR(flash)];
-        PALETTE(PAL_ROOM)[i] = colour;
-        PALETTE(PAL_TEXT)[i] = colour;
+    if (flash != s_flash) {
+        s_flash = flash;
+        s_coloursChanged = true;
     }
 }
 

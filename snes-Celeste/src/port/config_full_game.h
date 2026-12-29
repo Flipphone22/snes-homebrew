@@ -27,7 +27,7 @@
 #define PORT_OBJECT_ENABLE_BALLOON 1
 #define PORT_OBJECT_ENABLE_PLATMOV 1
 #define PORT_OBJECT_ENABLE_KEY_CHEST 1
-#define PORT_OBJECT_ENABLE_MONUMENT 1
+#define PORT_OBJECT_ENABLE_MONUMENT !OLD_SITE
 #define PORT_OBJECT_ENABLE_MONUMENT_INIT PORT_OBJECT_ENABLE_MONUMENT
 #define PORT_OBJECT_ENABLE_BIG_CHEST 1
 #define PORT_OBJECT_COMPILE_BIG_CHEST_CODE 1
@@ -40,7 +40,13 @@
 #define PORT_BALLOON_STRING_TILE(frameCount) balloonStringFrames[(frameCount)]
 #define PORT_INIT_FLYING_BERRY_OBJECT(index) PORT_CALL_OBJECT_BANK3(flyingBerryInit(index))
 #define PORT_UPDATE_FLYING_BERRY_OBJECT(index) PORT_CALL_OBJECT_BANK3(flyingBerryUpdate(index))
+#if OLD_SITE
+// The cartridge rounds to the nearest pixel, and its 0.65 is a little less: 49, not 50.
+// And its platforms do not move in their first update.
+#define PORT_PLATMOV_INITIAL_ACC(obj) ((uint8_t)(49 - 65))
+#else
 #define PORT_PLATMOV_INITIAL_ACC(obj) 0u
+#endif
 #define PORT_UPDATE_PLATMOV_POSITION(index, obj, platDelta) do { \
     (void)(index); \
     (obj)->data.platMov.acc += 65; \
@@ -59,6 +65,15 @@
 #define PORT_PLATMOV_HITBOX_RIGHT(x, left) ((uint8_t)((left) + 16u))
 #define PORT_PLATMOV_HITBOX_OVERLAPS_X(pLeft, pRight, platL, platR) \
     ((pRight) > (platL) && (pLeft) < (platR))
+#if OLD_SITE
+#define PORT_PLATMOV_POST_HITBOX_WRAP(obj) do { \
+    if ((obj)->pos.x < -16) { \
+        (obj)->pos.x = 128; \
+    } else if ((obj)->pos.x > 128) { \
+        (obj)->pos.x = -16; \
+    } \
+} while (0)
+#else
 #define PORT_PLATMOV_POST_HITBOX_WRAP(obj) do { \
     if ((obj)->pos.x < -16) { \
         (obj)->pos.x += 128; \
@@ -66,6 +81,7 @@
         (obj)->pos.x -= 128; \
     } \
 } while (0)
+#endif
 #define PORT_PLAYER_OAM_PROPS(player, dashEffectTime) \
     ((uint8_t)((((dashEffectTime) > 0) ? 0x3Au : 0x38u) | ((player)->isFliped ? 0x40u : 0u)))
 #define PORT_BIG_CHEST_OPEN_DELAY 60

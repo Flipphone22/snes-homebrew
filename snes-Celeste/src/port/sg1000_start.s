@@ -20,6 +20,7 @@ ROOMS_BANK = 2
 COPIED_BANK = 3
 WINDOW = 0x4000
 VDP_STATUS = 0xBF
+SOUND = 0x7F
 tms_data == 0xBE                        ; for tms9918_draw.s
 tms_control == 0xBF
 STACK = 0xC3F0                  ; in the console's 1 KB, below the mapper's registers' mirror
@@ -67,6 +68,14 @@ STACK = 0xC3F0                  ; in the console's 1 KB, below the mapper's regi
 
         .area   _CODE
 start:
+        ld      a, #0x9F                ; the sound chip starts with a tone
+        out     (SOUND), a
+        ld      a, #0xBF
+        out     (SOUND), a
+        ld      a, #0xDF
+        out     (SOUND), a
+        ld      a, #0xFF
+        out     (SOUND), a
         ld      a, #RAM_ON
         ld      (MAPPER_CONTROL), a
         xor     a

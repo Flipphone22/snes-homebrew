@@ -21,6 +21,7 @@ CODE_BANK = 0
 ROOMS_BANK = 1
 COPIED_BANK = 2
 WINDOW = 0xC000
+SOUND = 0xFF
 SGM_RAM = 0x53                  ; 1: the module's RAM at 0x2000 to 0x7FFF
 VDP_STATUS = 0xBF
 tms_data == 0xBE                ; for tms9918_draw.s
@@ -68,6 +69,14 @@ start:
         ld      a, #1
         out     (SGM_RAM), a
         ld      sp, #STACK
+        ld      a, #0x9F                ; the sound chip starts with a tone
+        out     (SOUND), a
+        ld      a, #0xBF
+        out     (SOUND), a
+        ld      a, #0xDF
+        out     (SOUND), a
+        ld      a, #0xFF
+        out     (SOUND), a
         in      a, (VDP_STATUS)
         ld      a, #NO_INTERRUPT
         out     (VDP_STATUS), a

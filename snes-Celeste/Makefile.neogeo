@@ -9,24 +9,25 @@ SDAS := $(NGDEVKIT)/z80-neogeo-ihx/bin/sdasz80
 # sdcc looks for its other parts here
 export PATH := $(NGDEVKIT)/z80-neogeo-ihx/bin:$(PATH)
 export COMPILER_PATH := $(firstword $(wildcard $(NGDEVKIT)/lib/sdcc/*/*))
-BUILD := build-neogeo
+include variant.mk
+BUILD := build-neogeo$(VARIANT)
 ROM := $(BUILD)/celeste.neo
 
-SRC := src/mainBankZero.c src/port/neogeo.c src/port/common.c src/assets/common/rooms.c src/assets/neogeo/tables.c
+SRC := src/mainBankZero.c src/port/neogeo.c src/port/common.c $(ASSETS)/common/rooms.c $(ASSETS)/neogeo/tables.c
 OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
-SOUND_SRC := src/port/neogeo_sound.c src/port/pico8_sound.c src/port/opn_sound.c src/assets/common/audio_data.c
+SOUND_SRC := src/port/neogeo_sound.c src/port/pico8_sound.c src/port/opn_sound.c $(ASSETS)/common/audio_data.c
 SOUND_OBJ := $(BUILD)/neogeo_sound_start.rel $(addprefix $(BUILD)/,$(notdir $(SOUND_SRC:.c=.rel)))
 VPATH := $(sort $(dir $(SRC) $(SOUND_SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h src/assets/data_banks.h
 
 CFLAGS := -O2 -std=gnu17 -fomit-frame-pointer -Wall -Wextra -Wno-unused-parameter \
-          -DPORT_USES_COMMON -D__NEOGEO__ -Isrc -Isrc/port -I$(NGDEVKIT)/m68k-neogeo-elf/include
-SOUND_CFLAGS := -mz80 --opt-code-speed -DPORT_USES_COMMON -D__NEOGEO__ -Isrc/port/basic_include -Isrc -Isrc/port
+          -DPORT_USES_COMMON $(VARIANT_FLAGS) -D__NEOGEO__ -Isrc -Isrc/port -I$(NGDEVKIT)/m68k-neogeo-elf/include
+SOUND_CFLAGS := -mz80 --opt-code-speed -DPORT_USES_COMMON $(VARIANT_FLAGS) -D__NEOGEO__ -Isrc/port/basic_include -Isrc -Isrc/port
 
 all: $(ROM)
 
-$(ROM): $(BUILD)/program.bin $(BUILD)/sound.bin src/assets/neogeo/text.bin src/assets/neogeo/sprites.bin python/makeNeoGeoRom.py
-	python3 python/makeNeoGeoRom.py $(wordlist 1,4,$^) $@
+$(ROM): $(BUILD)/program.bin $(BUILD)/sound.bin $(ASSETS)/neogeo/text.bin $(ASSETS)/neogeo/sprites.bin python/makeNeoGeoRom.py
+	python3 python/makeNeoGeoRom.py $(wordlist 1,4,$^) $@ "$(if $(VARIANT),Celeste Old Site,Celeste Classic)"
 
 $(BUILD)/program.bin: $(BUILD)/celeste.elf
 	$(OBJCOPY) -O binary -S -R .comment $< $@

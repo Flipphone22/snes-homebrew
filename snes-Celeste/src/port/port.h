@@ -4,6 +4,11 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+// Which game this is: Celeste Classic, or with OLD_SITE=1 the mod Celeste Old Site.
+#ifndef OLD_SITE
+#define OLD_SITE 0
+#endif
+
 #include "../fixedPointSNES.h"
 #ifdef PORT_USES_COMMON
 #include "console_settings.h"
@@ -75,7 +80,11 @@ typedef struct sOBJ_DATA {
         OBJ_MONUMENT = 70,
         OBJ_BIG_CHEST = 96,
         OBJ_BIG_CHEST_2 = 97,
-        OBJ_FLAG = 118
+        OBJ_FLAG = 118,
+#if OLD_SITE
+        OBJ_TOKEN = 74,
+        OBJ_MIRROR = 86
+#endif
     } eType;
     union sOBJData{
         struct sSmokeData{
@@ -160,6 +169,11 @@ typedef struct sOBJ_DATA {
             int16_t speedY;
             int16_t accelAccumulator;
         } doubleJumpOrb;
+#if OLD_SITE
+        struct sTokenData {
+            bool isCollected;
+        } token;
+#endif
     } data;
     
 } OBJ_DATA;
@@ -174,6 +188,13 @@ typedef struct sOBJ_DATA {
 #endif
 
 #define PORT_IS_PLATMOV(eType) ((uint8_t)((uint8_t)(eType) - (uint8_t)OBJ_PLATMOV_R) <= 1u)
+
+// The parts that follow each other; Old Site keeps only those that are drawn.
+#if OLD_SITE && defined(HAIR_DRAWN)
+#define PLAYER_HAIR_PARTS HAIR_DRAWN
+#else
+#define PLAYER_HAIR_PARTS 5
+#endif
 
 struct sPlayerData
 {
@@ -210,9 +231,30 @@ struct sPlayerData
     struct sHairParticle {
         int16_t x;
         int16_t y;
-    } hair[5];
+    } hair[PLAYER_HAIR_PARTS];
 #endif
 };
+
+// The title screen's secret. Off only where there is no space for it (console_settings.h).
+#ifndef PORT_ENABLE_DEDICATION
+#define PORT_ENABLE_DEDICATION 1
+#endif
+
+// The most in any room. Old Site has fewer (python/oldSite.py checks this).
+#if OLD_SITE
+#define ROOM_PLATFORMS_MAX 6
+#define ROOM_OBJECT_DATA_SIZE 33 // 11 objects * 3 bytes
+#else
+#define ROOM_PLATFORMS_MAX 12
+#define ROOM_OBJECT_DATA_SIZE 42 // 13 objects * 3 bytes + 3 padding
+#endif
+
+// The score, the time and the deaths at the end of the game: each on a line of its own.
+#if OLD_SITE
+#define FLAG_OVERLAY_LINE_SIZE 13 // deaths:65535
+#else
+#define FLAG_OVERLAY_LINE_SIZE 17
+#endif
 
 struct sActiveLevelData
 {
@@ -233,8 +275,8 @@ struct sActiveLevelData
     uint8_t collisionFlagsArr[256];
 
     uint8_t movingPlatformCount;
-    uint8_t movingPlatformDir[12];
-    uint8_t movingPlatformHitboxes[12 * 4];
+    uint8_t movingPlatformDir[ROOM_PLATFORMS_MAX];
+    uint8_t movingPlatformHitboxes[ROOM_PLATFORMS_MAX * 4];
 
     uint8_t shakeFrames;
     uint8_t textScrollOffsetX;
@@ -243,9 +285,28 @@ struct sActiveLevelData
     uint8_t playerSpawnX;
     uint8_t playerSpawnY;
     uint8_t objectCount;
-    uint8_t objectData[42]; // max 13 objects * 3 bytes + 3 padding
+    uint8_t objectData[ROOM_OBJECT_DATA_SIZE];
     bool isLevelLoadedVRAM;
 };
+
+#if OLD_SITE
+#define OLD_SITE_BERRIES 11u
+
+struct sBadeline {
+    int16_t x;
+    int16_t y;
+    uint8_t sprite; // the player's sprite, as numbered on the PICO-8
+    uint8_t timer;
+    bool isFlipped;
+    bool isHere;    // in this room
+    bool isVisible;
+    bool hasHair;
+};
+
+extern struct sBadeline GLOBAL_Badeline;
+extern uint8_t GLOBAL_TokenFrame;
+extern bool GLOBAL_AllTokensCollected;
+#endif
 
 #define OBJ_FLAG_DIRTY 0x80u
 #define PORT_EXTRA_SLOT_UNUSED 0xFFu

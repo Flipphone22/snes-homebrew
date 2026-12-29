@@ -15,7 +15,11 @@
 #include "common.h"
 #include "narrow_text.h"
 #include "pico8_sound.h"
+#if OLD_SITE
+#include "../assets/oldsite/pokemini/graphics.h"
+#else
 #include "../assets/pokemini/graphics.h"
+#endif
 
 extern const uint8_t pokeminiTiles[];
 extern const uint8_t pokeminiTileNumber[];
@@ -35,7 +39,9 @@ extern bool GLOBAL_MonumentTextDisplayed;
 #define TIMER3_SCALE REGISTER(0x201C)
 #define TIMER3_SOURCE REGISTER(0x201D)
 #define IRQ_PRIORITY_1 REGISTER(0x2020)
+#define IRQ_PRIORITY_2 REGISTER(0x2021)
 #define IRQ_ENABLE_1 REGISTER(0x2023)
+#define IRQ_ENABLE_3 REGISTER(0x2025)
 #define TIMER1_CONTROL REGISTER(0x2030)
 #define TIMER1_PRESET_LOW REGISTER(0x2032)
 #define TIMER1_PRESET_HIGH REGISTER(0x2033)
@@ -209,6 +215,9 @@ static uint8_t letterNumber(uint8_t character)
     if (character >= '0') return (uint8_t)(character - '0' + 3u);
     if (character == '+') return 1;
     if (character == '-') return 2;
+#if OLD_SITE
+    if (character == '/') return 40; // the last
+#endif
     return 0;
 }
 
@@ -370,6 +379,8 @@ void console_init(void)
     TIMER1_CONTROL = 0x86;
     IRQ_PRIORITY_1 = 0x0C;
     IRQ_ENABLE_1 = 0x08;
+    IRQ_PRIORITY_2 = 0x0C; // and the power key's (see pokemini_start.s)
+    IRQ_ENABLE_3 = 0x80;
     SYSTEM_CONTROL |= 0x20; // the BIOS passes interrupts on to the cartridge
 }
 

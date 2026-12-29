@@ -19,6 +19,7 @@ ENASLT = 0x0024                 ; the BIOS's
 RSLREG = 0x0138
 EXPTBL = 0xFCC1                 ; for each slot, 0x80 if it is expanded
 SLTTBL = 0xFCC5                 ; and the secondary slots chosen in it
+KEY_CLICK = 0xF3DB
 H_TIMI = 0xFD9F                 ; called by the BIOS's interrupt
 JP = 0xC3
 STACK = 0xF380                  ; below the BIOS's variables
@@ -97,6 +98,8 @@ start:
         ld      (H_TIMI), a
         ld      hl, #_msx_frameInterrupt
         ld      (H_TIMI + 1), hl
+        xor     a, a
+        ld      (KEY_CLICK), a          ; the BIOS makes no sound for a key
         ei
         call    _main
 2$:

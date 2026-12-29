@@ -119,6 +119,9 @@ static void loadColours(void)
     }
     WS_DISPLAY_COLOR_MEM(PAL_TEXT)[BLACK_IN_TILES] = wscPalette[0];
     WS_DISPLAY_COLOR_MEM(PAL_FRAME)[BLACK_IN_TILES] = wscPalette[0];
+#if OLD_SITE
+    WS_DISPLAY_COLOR_MEM(PAL_ROOM)[COLOUR_DREAM_BLACK] = wscPalette[0];
+#endif
 }
 
 static void loadShades(void)

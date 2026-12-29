@@ -37,6 +37,8 @@ extern const uint8_t a7800Pico8Colours[];
 #define LIST_LIST_LOW REG8(0x30)
 #define CHARACTERS REG8(0x34)
 #define MARIA_CONTROL REG8(0x3C)
+#define MARIA_STATUS REG8(0x28)
+#define IN_VBLANK 0x80u
 #define JOYSTICKS REG8(0x280) // low while pressed
 #define SWITCHES REG8(0x282)
 #define SWITCH_DIRECTIONS REG8(0x283)
@@ -82,7 +84,8 @@ extern const uint8_t a7800Pico8Colours[];
 // interrupt comes at the end of the room.
 #define TOP_ZONES 4u
 #define BOTTOM_ZONES 4u
-#define ALL_ZONES (TOP_ZONES + ZONES + BOTTOM_ZONES)
+#define EXTRA_ZONES 4u // a PAL console draws 50 more lines
+#define ALL_ZONES (TOP_ZONES + ZONES + BOTTOM_ZONES + EXTRA_ZONES)
 #define ZONE_LINES(lines) (uint8_t)((lines) - 1u)
 #define HOLEY 0x20u
 #define INTERRUPT 0x80u
@@ -232,8 +235,8 @@ static void makeListList(Lists *lists)
         out[2] = (uint8_t)(uint16_t)list;
         out += 3;
     }
-    for (zone = 0; zone < BOTTOM_ZONES; zone++) {
-        out[0] = ((zone == 0u) ? INTERRUPT : 0u) | ZONE_LINES(bottomLines[zone]);
+    for (zone = 0; zone < BOTTOM_ZONES + EXTRA_ZONES; zone++) {
+        out[0] = ((zone == 0u) ? INTERRUPT : 0u) | ZONE_LINES((zone < BOTTOM_ZONES) ? bottomLines[zone] : 16u);
         out[1] = (uint8_t)((uint16_t)noEntries >> 8);
         out[2] = (uint8_t)(uint16_t)noEntries;
         out += 3;
@@ -298,8 +301,11 @@ void console_init(void)
     LIST_LIST_HIGH = (uint8_t)((uint16_t)s_listsA.listList >> 8);
     LIST_LIST_LOW = (uint8_t)(uint16_t)s_listsA.listList;
     s_showNext = 0;
+    while (MARIA_STATUS & IN_VBLANK) { // a whole vertical blank, so as not to start half way down
+    }
+    while (!(MARIA_STATUS & IN_VBLANK)) {
+    }
     MARIA_CONTROL = DRAW_160;
-    __asm__ volatile("cli");
 }
 
 // ---------------------------------------------------------------- cartridge

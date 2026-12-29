@@ -42,6 +42,10 @@ void c64_copyUnderChips(uint8_t *buffer); // see c64_start.s
 #define VIC_MEMORY REG8(0xD018)
 #define VIC_INTERRUPTS REG8(0xD019)
 #define VIC_INTERRUPTS_ON REG8(0xD01A)
+#define SPRITES_TALL REG8(0xD017)
+#define SPRITES_BEHIND REG8(0xD01B)
+#define SPRITES_MULTICOLOUR REG8(0xD01C)
+#define SPRITES_WIDE REG8(0xD01D)
 #define BORDER_COLOUR REG8(0xD020)
 #define SPRITE_COLOUR(n) REG8(0xD027 + (n))
 #define SID_FREQUENCY_LOW(n) REG8(0xD400 + 7u * (n))
@@ -59,7 +63,10 @@ void c64_copyUnderChips(uint8_t *buffer); // see c64_start.s
 #define CIA1_INTERRUPTS REG8(0xDC0D)
 #define VIC_BANK REG8(0xDD00)
 #define VIC_BANK_OUT REG8(0xDD02)
+#define CIA2_TIMER_LOW REG8(0xDD04)
+#define CIA2_TIMER_HIGH REG8(0xDD05)
 #define CIA2_INTERRUPTS REG8(0xDD0D)
+#define CIA2_TIMER_CONTROL REG8(0xDD0E)
 #define IRQ_VECTOR (*(void (**)(void))0xFFFE)
 #define NMI_VECTOR (*(void (**)(void))0xFFFA)
 
@@ -75,6 +82,8 @@ void c64_copyUnderChips(uint8_t *buffer); // see c64_start.s
 #define LAST_16K 0x00u         // the graphics chip sees 0xC000 to 0xFFFF
 #define RASTER_INTERRUPT 0x01u
 #define ALL_SOURCES_OFF 0x7Fu
+#define TIMER_SOURCE_ON 0x81u
+#define TIMER_START_ONCE 0x19u
 #define FRAME_LINE 212u        // just below the room
 
 #define STICK_DIRECTIONS 0x0Fu
@@ -441,12 +450,33 @@ static bool isPal(void)
     return highest > 0x10u;
 }
 
+// The RESTORE key's interrupt cannot be turned off, and would crash the game while the
+// cartridge hides the RAM. It comes only when its line goes down, so this holds the line
+// down: an interrupt from the timer that is never acknowledged.
+static void disableRestoreKey(void)
+{
+    CIA2_INTERRUPTS = ALL_SOURCES_OFF;
+    (void)CIA2_INTERRUPTS;
+    NMI_VECTOR = c64_ignore;
+    CIA2_TIMER_LOW = 1;
+    CIA2_TIMER_HIGH = 0;
+    CIA2_INTERRUPTS = TIMER_SOURCE_ON;
+    CIA2_TIMER_CONTROL = TIMER_START_ONCE;
+}
+
 void console_init(void)
 {
     static const uint8_t playerColours[PLAYER_SPRITES] = {3, 15, 7, 1};
     uint16_t i;
     uint8_t n;
 
+    disableRestoreKey();
+    // These keep what the last program left in them, even after a reset.
+    SPRITES_ON = 0;
+    SPRITES_TALL = 0;
+    SPRITES_BEHIND = 0;
+    SPRITES_MULTICOLOUR = 0;
+    SPRITES_WIDE = 0;
     for (i = 0; i < SCREEN_CELLS; i++) {
         COLOURS[i] = OUTSIDE_COLOURS;
     }
@@ -480,11 +510,8 @@ void console_init(void)
     SID_VOLUME = SID_LOUDEST;
 
     CIA1_INTERRUPTS = ALL_SOURCES_OFF;
-    CIA2_INTERRUPTS = ALL_SOURCES_OFF;
     (void)CIA1_INTERRUPTS;
-    (void)CIA2_INTERRUPTS;
     IRQ_VECTOR = c64_frameStart;
-    NMI_VECTOR = c64_ignore;
     RASTER = FRAME_LINE;
     VIC_CONTROL = BITMAP_ON;
     VIC_INTERRUPTS = 0xFF;

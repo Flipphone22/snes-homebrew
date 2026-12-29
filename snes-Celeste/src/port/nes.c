@@ -208,13 +208,6 @@ void port_applyTitleFlash(int8_t flash);
 extern unsigned char PPUCTRL_VAR;
 extern unsigned char PPUMASK_VAR;
 
-static void nes_ppu_on_all_direct(void) {
-    PPUCTRL_VAR |= 0x80;
-    PPU_CTRL = PPUCTRL_VAR;
-    PPUMASK_VAR = 0x1e;
-    PPU_MASK = 0x1e;
-}
-
 static void nes_nmi_off_direct(void) {
     PPUCTRL_VAR &= (uint8_t)~0x80u;
     PPU_CTRL = PPUCTRL_VAR;
@@ -895,6 +888,22 @@ uint8_t s_delta_active;
 
 static void nes_set_oam_dma_enabled(uint8_t enabled) {
     NES_OAM_DMA_ENABLE = enabled ? 1u : 0u;
+}
+
+// Turns the screen on at the start of a frame, with the sprites up to date: the video
+// chip forgets them while it is off.
+static void nes_show_screen(uint8_t scrollY) {
+    nes_set_oam_dma_enabled(1u);
+    (void)PPU_STATUS;
+    PPUCTRL_VAR |= 0x80u;
+    PPU_CTRL = PPUCTRL_VAR;
+    ppu_wait_nmi();
+    (void)PPU_STATUS;
+    PPU_CTRL = PPUCTRL_VAR;
+    PPU_SCROLL = 0u;
+    PPU_SCROLL = scrollY;
+    PPUMASK_VAR = 0x1Eu;
+    PPU_MASK = PPUMASK_VAR;
 }
 
 static void nes_set_oam_dma_for_tile_frame(void) {
@@ -1667,12 +1676,7 @@ static void nes_title_begin(void) {
     nes_title_capture_base_palette();
     s_nesTitlePaletteDirty = 0u;
     PPUCTRL_VAR = 0x80u;
-    PPU_CTRL = PPUCTRL_VAR;
-    (void)PPU_STATUS;
-    PPU_SCROLL = 0u;
-    PPU_SCROLL = 0u;
-    PPUMASK_VAR = 0x1Eu;
-    PPU_MASK = PPUMASK_VAR;
+    nes_show_screen(0u);
     s_nesTitleMode = true;
     s_nesRendererActive = false;
 }
@@ -1702,8 +1706,8 @@ static void nes_title_vblank(void) {
         nes_title_capture_base_palette();
         nes_renderer_apply_deltas_full(NES_TITLE_RENDERER_LEVEL, s_nesArtVariant, s_nesTitleAnimFrame);
         set_prg_bank(0);
-        PPU_CTRL = 0x80u;
-        nes_ppu_on_all_direct();
+        PPUCTRL_VAR = 0x80u;
+        nes_show_screen(0u);
         nes_title_queue_text_fade(s_nesTitleAnimFrame);
     }
 
@@ -1783,12 +1787,7 @@ static void nes_renderer_load_room(uint16_t roomID) {
     }
 #endif
     PPUCTRL_VAR = NES_ENABLE_GAMEPLAY_SPRITE_LAYER ? 0x88u : 0x80u;
-    PPU_CTRL = PPUCTRL_VAR;
-    (void)PPU_STATUS;
-    PPU_SCROLL = 0u;
-    PPU_SCROLL = s_nesRendererScrollCurrent;
-    PPUMASK_VAR = 0x1Eu;
-    PPU_MASK = PPUMASK_VAR;
+    nes_show_screen(s_nesRendererScrollCurrent);
     set_prg_bank(0);
 }
 
@@ -1872,9 +1871,7 @@ void port_init(void) {
 
     bank_bg(0);
     bank_spr(0);  // Sprites use $0000 (all game sprite tiles are in BG pattern table)
-    nes_ppu_on_all_direct();
-    nes_set_oam_dma_enabled(1u);
-    ppu_wait_nmi();  // First NMI sets NTSC_MODE — must happen before music init
+    nes_show_screen(0u);  // First NMI sets NTSC_MODE — must happen before music init
 
     // Init FamiStudio engine (engine + data both in bank 7)
     port_audioInit();

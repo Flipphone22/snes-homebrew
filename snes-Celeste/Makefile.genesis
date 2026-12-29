@@ -3,17 +3,18 @@
 
 GDK ?= C:/sgdk
 CC := $(GDK)/bin/gcc -B$(GDK)/bin
-BUILD := build-genesis
+include variant.mk
+BUILD := build-genesis$(VARIANT)
 ROM := $(BUILD)/celeste.md
 
 SRC := src/mainBankZero.c src/port/genesis.c src/port/common.c src/port/pico8_sound.c src/port/opn_sound.c \
-       src/assets/common/rooms.c src/assets/common/audio_data.c src/assets/genesis/tiles.c
+       $(ASSETS)/common/rooms.c $(ASSETS)/common/audio_data.c $(ASSETS)/genesis/tiles.c
 OBJ := $(addprefix $(BUILD)/,$(notdir $(SRC:.c=.o)))
 VPATH := $(sort $(dir $(SRC)))
-HEADERS := $(wildcard src/port/*.h) src/fixedPointSNES.h src/fixedPointPlain.h
+HEADERS := $(wildcard src/port/*.h) $(VARIANT_HEADERS) src/fixedPointSNES.h src/fixedPointPlain.h
 
 CFLAGS := -m68000 -O2 -fomit-frame-pointer -fno-builtin -ffunction-sections -fdata-sections -fms-extensions \
-          -Wall -Wextra -Wno-unused-parameter -Wno-main -DPORT_USES_COMMON -D__GENESIS__ -DSGDK_GCC \
+          -Wall -Wextra -Wno-unused-parameter -Wno-main -DPORT_USES_COMMON $(VARIANT_FLAGS) -D__GENESIS__ -DSGDK_GCC \
           -Isrc/port/basic_include -Isrc -Isrc/port -I$(GDK)/inc -I$(GDK)/res
 
 all: $(ROM)
