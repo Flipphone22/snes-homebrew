@@ -1,0 +1,12 @@
+# level 3 frames 200
+# An Amp gives him a shock
+# expect any(x.action == 0x00020338 for x in s) and any(x.health < 0x880 for x in s)
+2 @ -5300 -96 1000 0
+20 @ -5170 -190 860 0
+22 30 B
+65 @ -5170 -190 860 0
+67 75 B
+110 @ -5170 -190 860 0
+112 120 B
+155 @ -5170 -190 860 0
+157 165 B

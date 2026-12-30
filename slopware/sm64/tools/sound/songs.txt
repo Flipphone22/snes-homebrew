@@ -1,0 +1,26 @@
+# the original's sequence, areas that have it (tools/levels.txt), or in capitals the game's name for it (SONG_...)
+3 bob wf thi thi2 ttm
+4 castle_inside castle_inside2 castle_inside3
+5 jrb jrb2 ddd ddd2 sa
+6 lll lll2 ssl
+7 bowser_1 bowser_2
+8 ccm sl
+9 SLIDE pss ccm2 rr totwc ttc ttm2 ttm3 ttm4 vcutm wmotr
+10 bbh
+12 hmc cotmc sl2 ssl2 ssl3 thi3 wdw wdw2
+17 bitdw bitfs bits
+25 bowser_3
+22 BOSS
+14 POWERUP
+15 METAL
+2 TITLE
+29 LETTER
+30 INTRO
+34 LAKITU
+33 FILES
+13 STARS
+28 TOADS
+19 CAROUSEL
+32 ENDING
+26 CREDITS
+31 VICTORY

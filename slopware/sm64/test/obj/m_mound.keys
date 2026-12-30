@@ -1,0 +1,4 @@
+# level 5 frames 500
+# MOUND: snow slides down (row 8)
+# expect reach(shapes, 8, 'x') > 2000
+4 @ 500 1100 2075 0

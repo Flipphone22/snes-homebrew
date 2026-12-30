@@ -1,0 +1,4 @@
+# level 26 frames 200
+# A bomb at Bowser's explodes when he touches it
+# expect any(x.health < 0x880 for x in s)
+2 @ 2949 700 0 0

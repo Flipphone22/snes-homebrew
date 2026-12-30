@@ -1,0 +1,4 @@
+# level 15 frames 200
+# A book flies at him
+# expect any(f.row == 255 for f in foes)
+4 @ -1000 819 200 0

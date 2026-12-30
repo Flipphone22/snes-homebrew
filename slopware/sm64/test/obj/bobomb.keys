@@ -1,0 +1,10 @@
+# level 0 frames 420
+# A Bob-omb is kicked over from below, crouching: it flies off and explodes, he is unhurt; it leaves a coin, and is back once he has been far away
+# expect {9, 10} <= states(118) and s[150].health == 0x880 and 11 not in states(118)
+# expect any(x.coins == 1 for x in s) or any(l.kind == 1 for l in loot)
+# expect not any(f.row == 118 and 150 < f.step < 260 for f in foes) and any(f.row == 118 and f.step > 330 for f in foes)
+2 @ -1750 0 -2600 32768
+16 30 A
+26 27 Y
+240 @ -7024 360 6929 0
+320 @ -1750 0 -2000 32768

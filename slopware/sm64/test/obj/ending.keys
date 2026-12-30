@@ -1,0 +1,3 @@
+# level 4 frames 3300: the ending: he falls before the castle, Peach comes out of the window, wakes, talks, kisses him and goes in; then the credits
+# expect any(x.action == 0x1918 for x in s) and any(x.action == 0x1319 for x in s)
+20 @ 32761 0 0 0

@@ -1,0 +1,4 @@
+# level 29 frames 300
+# A blue coin slides down
+# expect reach(foes, 46, "x") + reach(foes, 46, "z") > 300
+4 @ 1847 -961 4200 32768

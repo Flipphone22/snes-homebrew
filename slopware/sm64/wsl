@@ -1,0 +1,4 @@
+#!/bin/bash
+# From Git Bash: ./wsl script args: runs a script of this project in the WSL distribution with the tools
+set -o pipefail
+MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu --cd "$(cd "$(dirname "$0")" && pwd -W)" -- bash "$@" 2>&1 < /dev/null | cat

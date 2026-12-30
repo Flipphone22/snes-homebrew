@@ -1,0 +1,4 @@
+# level 23 frames 300
+# The whirlpool draws him in
+# expect s[-1].y < -4000 or any(x.health < 0x880 for x in s) or reach(foes, 10, "x") == 0
+4 @ -3174 -4200 400 0

@@ -1,0 +1,9 @@
+# level 30 frames 300
+# The cap switch, then the box that it fills: he puts the cap on
+# expect any(x.action == 0x133D for x in s)
+2 @ 0 -1940 10 0
+35 @ 0 -1700 10 0
+120 @ 0 -2047 -600 0
+150 162 B
+163 @ 300 -2047 -600 0
+200 @ 0 -2047 -600 0

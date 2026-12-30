@@ -1,0 +1,11 @@
+# level 0 frames 520
+# King Bob-omb: Mario comes to him from the front and is taken and thrown
+# expect any(x.action == 0x20370 for x in s) and any(x.action == 0x10208bd for x in s) and s[-1].z > -4200
+2 @ 1636 4242 -5250 32768
+30 31 Y
+60 61 Y
+90 91 Y
+120 121 Y
+150 151 Y
+180 181 Y
+240 @ 1636 4242 -5250 32768

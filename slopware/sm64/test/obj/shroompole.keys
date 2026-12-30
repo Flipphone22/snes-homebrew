@@ -1,0 +1,5 @@
+# level 0 frames 200
+# He slides down a pole: a mushroom comes out of it and after him
+# expect any(f.row == 255 and f.state == 3 for f in foes) and not any(f.row == 255 for f in foes if f.step > 190)
+2 @ 5444 1700 6016 0
+40 120 v

@@ -1,0 +1,4 @@
+# level 7 frames 150
+# He falls into the lava: one flame on him, dark smoke behind
+# expect any(x.health < 0x880 for x in s)
+2 @ -2600 500 5200 0

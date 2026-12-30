@@ -1,0 +1,10 @@
+# level 4 frames 240
+# He reads a sign: the game waits until he has read it all
+# expect s[24].z == s[60].z and s[-1].z != s[60].z
+4 @ -1566 260 3620 32768
+20 21 Y
+25 60 v
+70 71 Y
+100 101 Y
+130 131 Y
+160 200 v

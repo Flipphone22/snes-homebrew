@@ -1,0 +1,14 @@
+# level 2 frames 400
+# He brings a mother penguin her child; she gives him a star
+# expect any(x.stars == 1 for x in s)
+1 @ 32767 1 0 0
+4 @ -555 3471 -1060 0
+8 9 Y
+60 @ 3450 -4600 4700 32768
+90 91 Y
+120 121 Y
+150 151 Y
+180 181 Y
+210 211 Y
+240 241 Y
+300 @ 3167 -4300 5108 0

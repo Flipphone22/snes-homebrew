@@ -1,0 +1,2 @@
+. build/rc0/env.sh; N=$RC/web/home/sm64sa1; rm -f $N/ship/{mario,poses}.json; export SAME=1 MARIO_RECORD=$N/ship/mario.new POSES_RECORD=$N/ship/poses.new
+bash build/rc0/s123.sh mario rom talk titles > /dev/shm/sm64w/p154 2>&1; cut -c1-500 /dev/shm/sm64w/p154; cat $RC/profn/mario/log | tail -3 | cut -c1-300; tail -2 $RC/profn/rom/log | cut -c1-500; cd $N/ship; for q in mario poses; do mv $q.new $q.json; done; ls -la mario.json poses.json | cut -c20-90

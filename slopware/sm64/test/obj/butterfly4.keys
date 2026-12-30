@@ -1,0 +1,5 @@
+# level 8 frames 380
+# Three butterflies: they fly apart; the bomb
+# expect any(f.row == 86 and f.state == 1 for f in foes)
+4 @ 4844 -511 2166 0
+118 @ 4444 -511 2030 32768

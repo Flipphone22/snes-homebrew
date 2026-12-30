@@ -1,0 +1,4 @@
+# level 4 frames 300
+# A school of fish
+# expect any(f.row == 7 for f in foes)
+4 @ 5223 -900 1400 0

@@ -1,0 +1,5 @@
+# level 39 frames 200
+# The top of the tiny island, pounded: it falls in, and the pond dries out
+# expect any(x.action == 0x0080023C for x in s)
+4 @ 0 1500 -460 0
+7 8 A

@@ -1,0 +1,4 @@
+# level 0 frames 500
+# A bowling ball runs him over
+# expect any(x.health < 0x880 for x in s)
+2 @ 2145 3700 -6363 0

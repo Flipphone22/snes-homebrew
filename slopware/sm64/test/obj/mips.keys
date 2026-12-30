@@ -1,0 +1,6 @@
+# level 14 frames 500
+# Mips runs away from him; with fifteen stars he is there
+# expect reach(foes, 4, "x") + reach(foes, 4, "z") > 500
+1 @ 32767 1 15 0
+4 @ -1509 -1177 -1400 32768
+40 400 ^

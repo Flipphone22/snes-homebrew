@@ -1,0 +1,4 @@
+# level 17 frames 300
+# A Pokey hurts him
+# expect s[-1].health < 0x880
+2 @ 4602 60 5100 32768

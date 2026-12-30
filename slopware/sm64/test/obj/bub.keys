@@ -1,0 +1,4 @@
+# level 23 frames 400
+# Fish that bite
+# expect any(x.health < 0x880 for x in s) and any(f.row in (4, 5, 6) for f in foes)
+4 @ -3071 -2000 60 0

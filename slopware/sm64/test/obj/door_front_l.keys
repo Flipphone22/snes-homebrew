@@ -1,0 +1,6 @@
+# level 4 frames 260
+# front_l
+# expect s[-1].level == 12 and s[-1].z < 2150
+1 @ 32767 1 0 0
+4 @ -76 803 -2850 32768
+20 60 ^

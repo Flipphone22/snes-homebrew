@@ -1,0 +1,7 @@
+# level 4 frames 420
+# From the castle's grounds through the front door, and out again
+# expect s[0].level == 4 and any(x.level == 12 for x in s[60:220]) and s[-1].level == 4
+2 @ -76 803 -2700 32768
+10 80 ^
+220 @ -1023 0 1700 0
+230 330 ^

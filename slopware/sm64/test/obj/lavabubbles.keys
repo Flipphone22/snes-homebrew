@@ -1,0 +1,3 @@
+# level 7 frames 200
+# Bubbles on the lava
+# expect s[-1].x < 30000

@@ -1,0 +1,5 @@
+# level 0 frames 120
+# Along a row of coins
+# expect s[5].coins == 0 and s[-1].coins >= 4
+2 @ -900 0 5668 16384
+8 60 ^

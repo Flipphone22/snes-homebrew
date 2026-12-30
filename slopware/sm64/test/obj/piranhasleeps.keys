@@ -1,0 +1,5 @@
+# level 1 frames 200
+# A Piranha Plant sleeps, a bubble at its nose; he falls beside it and it wakes: the bubble bursts
+# expect s[-1].health == 0x880
+2 @ 2250 2560 500 32768
+120 @ 2250 2760 150 32768

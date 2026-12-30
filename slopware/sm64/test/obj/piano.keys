@@ -1,0 +1,5 @@
+# level 15 frames 200
+# The piano bites
+# expect any(x.health < 0x880 for x in s)
+4 @ -1300 10 1950 0
+60 120 ^

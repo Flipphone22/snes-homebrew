@@ -1,0 +1,7 @@
+# level 12 frames 200
+# Jumps into Bob-omb Battlefield's painting
+# expect s[8].level == 12 and s[-1].level == 0
+2 @ -4700 205 -255 49152
+6 60 ^
+18 24 B
+80 81 Y

@@ -1,0 +1,4 @@
+# level 7 frames 400
+# A fireball jumps out of the lava
+# expect max(x.enemies for x in s) >= 1
+2 @ 500 400 4600 0

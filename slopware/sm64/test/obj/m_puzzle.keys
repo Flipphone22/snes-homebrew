@@ -1,0 +1,4 @@
+# level 7 frames 300
+# PUZZLE: he stands on a piece (row 19)
+# expect any(x.ridden == 20 for x in s)
+4 @ -5920 172 702 0

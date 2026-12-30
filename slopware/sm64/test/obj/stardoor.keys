@@ -1,0 +1,6 @@
+# level 12 frames 300
+# The star door opens when he has enough stars
+# expect any(x.action == 0x1331 for x in s) and s[-1].z < -1900
+1 @ 32767 1 8 0
+4 @ -2500 512 -1260 40960
+20 100 ^

@@ -1,0 +1,6 @@
+# level 7 frames 620
+# The ring round the volcano: it stops under him, the volcano spits, he goes off, it turns again
+# expect sum(x.ridden == 8 for x in s) > 200
+2 @ 0 300 1300 0
+30 @ 0 300 1300 0
+430 @ 0 300 3600 0

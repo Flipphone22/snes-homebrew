@@ -1,0 +1,4 @@
+# level 9 frames 500
+# A diamond in Wet-Dry World: the water rises to it
+# expect max(x.y for x in s[60:]) > 1200
+4 @ 2048 1792 2176 0

@@ -1,0 +1,7 @@
+# level 9 frames 200
+# He swims in Wet-Dry World: from above the town below is seen through every other point of the water; then he stands on dry ground and it is opaque
+# expect all(x.action & 0x2000 for x in s[20:90])
+# expect not any(x.action & 0x2000 for x in s[130:])
+2 @ 0 -300 -3000 0
+30 60 ^
+100 @ 3390 384 384 0

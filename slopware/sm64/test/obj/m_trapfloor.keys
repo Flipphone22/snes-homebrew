@@ -1,0 +1,5 @@
+# level 12 frames 300
+# Bowser's trap: the floor tips, and he falls into the dark world
+# expect reach(shapes, 1, "roll") > 10000 and s[-1].level == 3
+4 @ -5272 717 -3720 32768
+50 @ -5272 1100 -4420 32768

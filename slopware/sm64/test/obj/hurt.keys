@@ -1,0 +1,4 @@
+# level 0 frames 300
+# Goombas run into him: he is knocked back and loses health
+# expect any(x.action & 0x20000 for x in s) and 0x100 < s[-1].health < 0x880
+2 @ 4140 768 6000 0

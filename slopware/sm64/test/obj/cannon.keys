@@ -1,0 +1,16 @@
+# level 0 frames 700
+# The Bob-omb Buddy opens the cannons and says so when they are open; one of them lifts him, he aims and is shot where it points: along -z (its byte, 0x40, and the quarter turn that it makes)
+# expect any(x.action == 0x1371 for x in s) and any(x.action == 0x00880898 for x in s) and {x.action for x in s[330:350]} == {x.action for x in s[300:310]}
+# expect max(x.x for x in s[645:695]) > s[630].x - 9999 and abs(s[665].x - s[630].x) < 300 and s[695].z < s[630].z - 3000 and max(x.y for x in s[645:695]) > s[630].y + 300
+1 @ 32767 2 0 0
+4 @ -5723 128 6150 32768
+20 21 Y
+50 51 Y
+80 81 Y
+110 111 Y
+330 331 Y
+350 351 Y
+370 371 Y
+390 391 Y
+470 @ 5376 1700 4610 0
+640 641 B

@@ -1,0 +1,7 @@
+# level 36 frames 900
+# The chests in the ship let the water out
+# expect any(p.lake == 3 for p in place) and place[-1].water < 0
+4 @ 400 -340 -2600 32768
+40 @ 580 -340 -1010 8191
+80 @ -480 -340 -840 57343
+120 @ 100 -340 -1600 32768

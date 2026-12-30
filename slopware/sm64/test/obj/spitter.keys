@@ -1,0 +1,4 @@
+# level 9 frames 300
+# Fire is spat at him: he burns
+# expect s[-1].health < 0x880
+2 @ 3140 1300 1700 0

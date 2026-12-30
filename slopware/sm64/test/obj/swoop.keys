@@ -1,0 +1,4 @@
+# level 16 frames 300
+# A Swoop comes down from the ceiling
+# expect max(x.enemies for x in s) >= 1
+2 @ -439 -200 -2900 0

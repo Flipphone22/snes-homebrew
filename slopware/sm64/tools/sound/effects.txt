@@ -1,0 +1,383 @@
+# name, the original's bank and number; TERRAIN: 8 of them, by the ground; LOOP: goes on until it is stopped; !n: how important (1 if not said);
+# @A, @B: its samples are not always there: they are sent to that slot when it is asked for (tools/sound/convert.py)
+JUMP 0 00 TERRAIN
+STEP 0 10 TERRAIN !0
+BODY_HIT 0 18 TERRAIN
+STUCK 0 48 TERRAIN
+HEAVY_LANDING 0 60 TERRAIN @B
+HANGING_STEP 0 2D
+QUICKSAND_STEP 0 2E
+SPLASH 0 30 @B
+SURFACE 0 31 @B
+PLUNGE 0 32 @B
+SWIM 0 33 @B
+THROW 0 35
+SPIN 0 37
+TWIRL 0 38
+CLIMB_TREE 0 3A @B
+CLIMB_POLE 0 41
+UNSTUCK 0 43 @B
+HIT 0 44
+BONK 0 45
+SWIM_FAST 0 47 @B
+TELEPORT 0 57
+BOUNCE 0 59
+SIDE_FLIP 0 5A
+SLIDE 1 00 TERRAIN LOOP !0 @B
+LAVA_BURN 1 10 LOOP !0 @B
+SLIDE_POLE 1 11 LOOP !0
+SLIDE_TREE 1 12 LOOP !0 @B
+QUICKSAND_DEATH 1 14 LOOP !0 @B
+FLYING 1 17 LOOP !0 @B
+DROWNING_BEEP 1 18 LOOP !0
+YAH 2 00 !3
+WAH 2 01 !3
+HOO 2 02 !3
+HOOHOO 2 03 !3 @A
+YAHOO 2 04 !3 @A
+UH 2 05 !3 @A
+HRMM 2 06 !3 @A
+WHOA 2 08 !3 @A
+EEUH 2 09 !3 @A
+ATTACKED 2 0A !3 @A
+OOOF 2 0B !3 @A
+HERE_WE_GO 2 0C !3 @A
+WAAAOOOW 2 10 !3 @A
+HAHA 2 11 !3 @A
+UH2 2 13 !3 @A
+ON_FIRE 2 14 !3 @A
+DYING 2 15 !3 @A
+PUNCH_YAH 2 1E !3
+PUNCH_HOO 2 1F !3 @A
+MAMA_MIA 2 20 !3 @A
+POUND_WAH 2 22 !3
+DROWNING 2 23 !3 @A
+PUNCH_WAH 2 24 !3
+WAHA2 2 2E !3 @A
+YIPPEE2 2 2F !3 @A
+DOH 2 30 !3 @A
+DOOR_OPEN 3 04 !2 @B
+DOOR_CLOSE 3 05 !2 @B
+IRON_OPEN 3 06 !2 @B
+IRON_CLOSE 3 07 !2 @B
+COIN 3 11 !2
+CHOMP1 3 39 !0 @B
+CHOMP2 3 3A !2 @B
+PLATFORM 3 3D !0 @B
+CAGE_OPEN 3 3F !2 @B
+BREAK_BOX 3 41 !2 @B
+STAR_APPEARS 3 57 !4 @B
+ONE_UP 3 58 !3 @B
+BUTTON 3 5A !2 @B
+POUND_POST 3 65 !2 @B
+HEART_SPIN 3 64 !2 @B
+RED_COIN 7 28 TERRAIN !2 @B
+WIND 4 10 LOOP !0 @B
+KING_STEP 5 15 !1 @B
+KING_HIT 5 16 !2 @B
+KING_GRAB 5 1D !2 @B
+KING_THROW 5 1E !2 @B
+GOOMBA_WALK 5 20 !0
+EXPLOSION 8 2E !3 @B
+DYING_ENEMY 5 24 !2
+BOBOMB_WALK 5 27 !0
+STOMPED 5 30 !2
+KING_JUMP 5 46 !2 @B
+KING_GONE 5 47 !3 @B
+FUSE 6 08 LOOP !0 @B
+PIPE_IN 7 16 !2 @B
+PIPE_OUT 7 17 !2 @B
+STAR_SOUND 7 1E !4 @B
+HOLE 7 19 !2 @B
+CASTLE_WARP 7 1D !4
+PURPLE_SWITCH 8 3E !2 @B
+BABY 9 45 !2 @B
+BIRD 5 51 !0 @B
+BIRD1 9 52 !0 @B
+BIRD2 8 50 !0 @B
+BOO_LAUGH 5 0B !2 @B
+THWOMP 5 0C !2 @B
+MRI_SHOOT 5 01 !2 @B
+MRI_DIES 5 14 !2 @B
+SNUFIT 5 4D !1 @B
+BLIZZARD 5 4C !2 @B
+LAKITU 5 22 !2 @B
+SWOOP 9 49 !2 @B
+BUBBA 5 73 !2 @B
+PLANT 5 54 !2 @B
+FLAME_BLOWN 5 55 !2 @B
+BLOW_FIRE 6 04 LOOP !0 @B
+SPIT_FIRE 6 00 LOOP !1 @B
+SKEETER 5 4E !0 @B
+SCUTTLE 9 43 !0 @B
+BULLY_WALK 5 1B !0 @B
+BULLY_HIT 9 1C !2 @B
+BULLY_DIES 5 18 !2 @B
+KOOPA_WALK 5 35 !0 @B
+KOOPA_RUN 5 34 !1 @B
+KOOPA_TALK 5 3D !2 @B
+UKIKI 5 39 !2 @B
+KLEPTO 5 3F !2 @B
+KLEPTO_HIT 5 40 !2 @B
+EEL 5 4A !2 @B
+SUSHI 5 00 !1 @B
+PENGUIN 5 2D !2 @B
+PENGUIN_STEP 5 09 !0 @B
+BABY_STEP 5 02 !0 @B
+MIPS 5 6A !2 @B
+PIANO 5 56 !2 @B
+CHAIR 3 5D !2 @B
+CHAIR_MOVE 3 5F !1 @B
+YOSHI_WALK 3 6E !0 @B
+YOSHI_TALK 3 70 !2 @B
+DORRIE 5 37 !2 @B
+WIGGLER_TALK 5 6F !2 @B
+WIGGLER_HIT 5 70 !2 @B
+WIGGLER_DIES 5 5E !3 @B
+EYE 5 4B !2 @B
+EYEROK 9 5A !2 @B
+BOWSER_WALK 5 03 !1 @B
+BOWSER_ROAR 9 04 !3 @B
+BOWSER_LAUGH 5 38 !3 @B
+BOWSER_INHALES 5 08 !2 @B
+BOWSER_DIES 5 06 !3 @B
+BOWSER_TELEPORT 9 66 !2 @B
+HEAVEHO 5 5D !2 @B
+GUN 3 4D !3 @B
+CANNON_UP 3 47 !2 @B
+CANNON_SHOT 5 25 !3 @B
+CANNON1 5 0D !2 @B
+CANNON2 5 0E !2 @B
+CANNON3 5 0F !2 @B
+TRAP 3 0E !2 @B
+ELEVATOR 3 5B !1 @B
+COFFIN 3 4A !2 @B
+GRINDEL 3 48 !1 @B
+PENDULUM 3 38 !1 @B
+CLOCK 3 17 !0 @B
+DONUT 3 2E !2 @B
+BLOCK 8 40 !1 @B
+SPINDEL 8 48 !1 @B
+PYRAMID_SPINS 8 4B !2 @B
+PYRAMID_BURSTS 8 4C !3 @B
+TICK 8 54 !1 @B CUT60          # one tick: the original has two effects, that go on with one every 120 or 60 ticks
+WATER_SWITCH 3 66 !2 @B
+WALL_BREAKS 3 0F !3 @B
+CHEST 3 20 !2 @B
+WATERFALL 4 01 LOOP !0 @B
+SAND 4 0E LOOP !0 @B
+DRONING 4 03 LOOP !0 @B
+OUTDOORS 6 10 !0 @B
+AMP 6 03 LOOP !0 @B
+PUZZLE_MOVES 9 19 !1 @B
+MOLE 9 67 !2 @B
+SNOW_BREAKS 5 65 !2 @B
+WATER_BOMB 5 2E !1 @B
+BUDDY 5 58 !2 @A
+GRUNT 9 69 !3 @B
+PAUSE 7 02 !3 @B
+SELECT 7 00 !2 @B
+MESSAGE 7 04 !2 @B
+MESSAGE_GONE 7 05 !2 @B
+NEXT_PAGE 7 13 !2 @B
+CAMERA_TURN 7 0F !1 @B
+FILE_CLICK 7 11 !2 @B
+ITS_A_ME 7 14 !4 @A
+LETS_A_GO 7 24 !4 @B
+HELLO 2 32 !4 @A
+PRESS_START 2 33 !4 @A
+GAME_OVER 2 31 !4 @A
+DEAR_MARIO 2 28 !4 @A
+SO_LONGA 2 36 !3 @A
+YAWN 2 0D !1 @A
+SNORE1 2 0E !1 @A
+SNORE2 2 0F !1 @A
+TWIRL_BOUNCE 2 34 !3 @A
+METAL_JUMP 0 28 @B
+METAL_LANDING 0 29 @B
+METAL_STEP 0 2A !0 @B
+READ_SIGN 0 5B !2 @A
+GOOMBA_ALERT 5 2F !1 @B
+GOOMBA_DIES 5 60 !2 @B
+FLY_DIES 5 63 !2 @B
+SHRINKS 5 74 !2 @B
+LAKITU_FLY 6 02 LOOP !0 @B
+CAP_SWITCH 3 00 !3 @B
+COIN_DROP 3 36 !1 @B
+BIG_BOMB 3 2F !4 @B
+BALL_ROLLS 4 0A LOOP !0 @B
+LIFT 4 08 LOOP !0 @B
+STAR_HUM 4 14 LOOP !0 @B
+# playtest 14: the rest of what the original plays
+CLAP_HANDS_COLD          0 2C !1 @B
+FLYING_FAST              0 56 !1 @B
+KEY_SWISH                0 36 !1 @B
+METAL_BONK               0 42 !1 @B
+METAL_HEAVY_LANDING      0 2B !1 @B
+METAL_JUMP_WATER         0 50 !1 @B
+METAL_LAND_WATER         0 51 !1 @B
+METAL_STEP_TIPTOE        0 2F !0 @B
+METAL_STEP_WATER         0 52 !0 @B
+PAT_BACK                 0 3F !1 @B
+SHRINK_INTO_BBH          0 46 !1 @B
+LANDING                  0 08 TERRAIN !1 @B
+TIPTOE                   0 20 TERRAIN !1 @B
+SWIM_KICK                0 34 !1 @B
+HIT_OBJECT               0 58 !1 @B
+CHUCKYA_MOVE             6 0A LOOP !0 @B
+HEAVEHO_MOVE             6 06 LOOP !0 @B
+HOWLING_WIND             6 09 LOOP !0 @B
+ROUGH_SLIDE              6 05 LOOP !0 @B
+BOAT_ROCKING1            4 0B LOOP !0 @B
+DRONING2                 4 04 LOOP !0 @B
+ELEVATOR1                4 02 LOOP !0 @B
+ELEVATOR3                4 0C LOOP !0 @B
+ELEVATOR4                4 0D LOOP !0 @B
+MERRY_GO_ROUND_CREAKING  4 0F LOOP !0 @B
+METAL_BOX_PUSH           4 17 LOOP !0 @B
+MOVING_BIG_PLATFORM      4 15 LOOP !0 @B
+SINK_QUICKSAND           4 18 LOOP !0 @B
+SLIDING                  4 13 LOOP !0 @B
+WATER                    4 09 LOOP !0 @B
+WATERFALL1               4 00 LOOP !0 @B
+WATER_DRAIN              4 16 LOOP !0 @B
+WIND1                    4 05 LOOP !0 @B
+1UP_APPEAR               8 63 !1 @B
+BOWSER_EXPLODE           8 60 !1 @B
+BOWSER_KEY               8 61 !1 @B
+RIGHT_ANSWER             8 6A !1 @B
+ROTATING_BLOCK_ALERT     8 59 !1 @B
+STAR_APPEARS2            8 57 !1 @B
+SWITCH_TICK_SLOW         8 55 !1 @B
+BIG_POUND                3 44 !1 @B
+BIRDS_FLY_AWAY           3 69 !1 @B CUT400
+BOAT_ROCK                3 75 !1 @B
+BOAT_TILT1               3 34 !1 @B
+BOAT_TILT2               3 35 !1 @B
+BOING1                   3 6C !1 @B
+BOING2                   3 6D !1 @B
+BOWSER_PLATFORM_2        3 62 !1 @B
+BOX_LANDING_2            3 24 !1 @B
+CLAM_SHELL1              3 22 !1 @B
+CLAM_SHELL2              3 26 !1 @B
+CLAM_SHELL3              3 27 !1 @B
+COIN_SPURT               3 30 !1 @B
+COIN_WATER               3 12 !1 @B
+DOOR_INSERT_KEY          3 42 !1 @B
+DOOR_TURN_KEY            3 3B !1 @B
+ENEMY_ALERT1             3 6F !1 @B
+FLAME_OUT                3 03 !1 @B
+GRAND_STAR               3 73 !1 @B
+GRAND_STAR_JUMP          3 74 !1 @B
+METAL_POUND              3 6B !1 @B
+MOVING_IN_SAND           3 3C !1 @B
+MOVING_PLATFORM_SWITCH   3 3E !1 @B
+MOVING_WATER             3 09 !1 @B
+PLATFORM_                3 2D !1 @B
+POUND_ROCK               3 56 !1 @B
+QUIET_BUBBLE             3 0B !1 @B
+QUIET_BUBBLE2            3 0D !1 @B
+QUIET_POUND1             3 40 !1 @B
+QUIET_POUND2             3 43 !1 @B
+RED_COIN_                3 68 !1 @B
+SHORT_STAR               3 16 !1 @B
+SOFT_LANDING             3 5E !1 @B
+SPLATTERING              3 71 !1 @B
+STAR_DOOR_CLOSE          3 4F !1 @B
+STAR_DOOR_OPEN           3 4E !1 @B
+SWISH_AIR_2              3 5C !1 @B
+SWISH_WATER              3 0A !1 @B
+SWITCH_DOOR_OPEN         3 67 !1 @B
+UNK45                    3 45 !1 @B
+UNK46                    3 46 !1 @B
+UNKNOWN1_2               3 25 !1 @B
+KEY_FALLS                3 37 !1 @B
+VANISH_SFX               3 76 !1 @B
+VOLCANO_EXPLOSION        3 0C !1 @B
+COUGHING1                2 1B !1 @A
+COUGHING2                2 1C !1 @A
+COUGHING3                2 1D !1 @A
+IMA_TIRED                2 37 !1 @A
+PANTING                  2 18 !1 @A
+PANTING_COLD             2 16 !1 @A
+SNORING3                 2 35 !1 @A
+WAH2                     2 07 !1 @B
+YAHOO2                   2 2B !1 @A
+BOWSER_LAUGH2            7 18 !1 @B
+CAMERA_BUZZ              7 0E !1 @B
+CAMERA_ZOOM_IN           7 06 !1 @B
+CAMERA_ZOOM_OUT          7 07 !1 @B
+CLICK_CHANGE_VIEW        7 1A !1 @B
+COLLECT_SECRET 7 30 !1 @B
+COLLECT_SECRET2 7 31 !1 @B
+COLLECT_SECRET3 7 32 !1 @B
+COLLECT_SECRET4 7 33 !1 @B
+COLLECT_SECRET5 7 34 !1 @B
+HAND_APPEAR              7 0A !1 @B
+HAND_DISAPPEAR           7 0B !1 @B
+LET_GO_MARIO_FACE        7 09 !1 @B
+MARIO_CASTLE_WARP2       7 22 !1 @B
+PAUSE_2                  7 03 !1 @B
+PINCH_MARIO_FACE         7 08 !1 @B
+POWER_METER              7 0D !1 @B
+STAR_SOUND_OKEY_DOKEY    7 23 !1 @B
+UNK0C                    7 0C !1 @B
+YOSHI_GAIN_LIVES         7 15 !1 @B
+AIM_CANNON               1 19 LOOP !0 @B
+RIDING_SHELL_LAVA        1 28 LOOP !0 @B
+SHOCKED                  1 16 LOOP !0 @B
+SHELL                    1 20 TERRAIN LOOP !0 @B
+EYEROK_SOUND_LONG        9 5B !1 @B
+KING_BOBOMB_DAMAGE       9 42 !1 @B
+LARGE_BULLY_ATTACKED     9 57 !1 @B
+MRI_SPINNING             9 6B !1 @B
+PIRANHA_PLANT_BITE       9 10 !1 @B
+PIRANHA_PLANT_DYING      9 11 !1 @B
+SCUTTLEBUG_ALERT         9 44 !1 @B
+BABY_PENGUIN_DIVE        5 1F !1 @B
+BOO_BOUNCE_TOP           5 0A !1 @B
+BOO_LAUGH_LONG           5 48 !1 @B
+BOWSER_SPINNING          5 07 !1 @B
+BOWSER_TAIL_PICKUP       5 05 !1 @B
+BULLY_METAL              5 17 !1 @B
+BULLY_WALKING            5 36 !1 @B
+CHUCKYA_DEATH            5 6E !1 @B -80050
+DEFAULT_DEATH            5 2C !1 @B
+DIVING_INTO_WATER        5 32 !1 @B
+DIVING_IN_WATER          5 29 !1 @B
+ENEMY_DEATH_LOW          5 61 !1 @B
+EYEROK_EXPLODE           5 6D !1 @B CUT360
+KOOPA_DAMAGE             5 3E !1 @B
+MIPS_RABBIT_WATER        5 6C !1 @B
+PIRANHA_PLANT_SHRINK     5 33 !1 @B
+POUNDING_CANNON          5 1A !1 @B
+POUNDING_LOUD            5 68 !1 @B
+SNOWMAN_BOUNCE           5 64 !1 @B
+SNOW_SAND1               5 2A !1 @B
+SNOW_SAND2               5 2B !1 @B
+SNUFIT_SKEETER_DEATH     5 72 !1 @B
+SOMETHING_LANDING        5 28 !1 @B
+SPINY_UNK59              5 59 !1 @B
+SWOOP_DEATH              5 62 !1 @B
+UKIKI_CHATTER_IDLE       5 3A !1 @B
+UKIKI_CHATTER_LONG       5 21 !1 @B
+UKIKI_STEP_DEFAULT       5 3B !0 @B
+UKIKI_STEP_LEAVES        5 3C !0 @B
+BOMP                     5 13 !1 @B
+SWOOP_DIVES              5 31 !1 @B
+WALKING_WATER            5 4F !1 @B
+WIGGLER_HIGH_PITCH       5 5C !1 @B
+WIGGLER_LOW_PITCH        5 71 !1 @B
+WIGGLER_JUMP             5 2F !1 @B
+PEACH_MARIO              2 38 !4 @A
+PEACH_POWER              2 39 !4 @A
+PEACH_THANKS_TO_YOU      2 3A !4 @A
+PEACH_THANK_YOU          2 3B !4 @A
+PEACH_SPECIAL            2 3C !4 @A
+PEACH_CAKE               2 3D !4 @A
+PEACH_FOR_MARIO          2 3E !4 @A
+PEACH_MARIO2             2 3F !4 @A
+PEACH_TWINKLE            6 0B LOOP !0 @B
+THANK_YOU                7 1F !4 @A
+INTRO_UNK45E             0 5E !1 @B
+INTRO_UNK45F             0 5F !1 @B

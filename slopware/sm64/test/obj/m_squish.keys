@@ -1,0 +1,9 @@
+# level 25 frames 300
+# SQUISH: he stands on it (row 12)
+# expect any(x.ridden == 13 for x in s)
+4 @ -6091 3092 1 0
+30 @ -6091 3092 1 0
+60 @ -6091 3092 1 0
+100 @ -6091 3092 1 0
+150 @ -6091 3092 1 0
+200 @ -6091 3092 1 0

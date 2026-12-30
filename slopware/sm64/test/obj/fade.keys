@@ -1,0 +1,5 @@
+# level 0 frames 201
+# Walks onto a place that takes him elsewhere, stands still, and stays there
+# expect all(x.x > 1400 and x.y > 3500 for x in s[-100:])
+4 @ 383 2700 -5387 16384
+20 34 ^

@@ -1,0 +1,6 @@
+# level 0 frames 140
+# He dives at a Bob-omb and gets up with it in his hands
+# expect 11 in states(118) and any(x.action == 0x385 for x in s)
+2 @ -1655 0 -1235 32768
+3 70 ^
+37 38 Y

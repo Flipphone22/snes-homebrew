@@ -1,0 +1,5 @@
+# level 7 frames 200
+# The turning block with its two arms of flames: they burn him
+# expect any(x.health < 0x880 for x in s)
+2 @ -5119 700 -4095 0
+30 @ -5119 700 -3700 0

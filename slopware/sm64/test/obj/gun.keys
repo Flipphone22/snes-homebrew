@@ -1,0 +1,5 @@
+# level 0 frames 420
+# The cannon on the mountain turns and shoots water bombs: the first flies straight on, the second to the side
+# expect any(f.row == 1000 and f.z > 1000 and f.y > 6000 for f in foes) and any(f.row == 1000 and f.x < -1000 and f.y > 6000 for f in foes)
+# expect s[-1].health == 0x880
+2 @ 1388 2950 -2900 0

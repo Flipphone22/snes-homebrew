@@ -1,0 +1,28 @@
+# level 40 frames 960
+# Wiggler is angry: three jumps on its head, it falls through the floor and goes on below, and the star
+# expect any(x.stars == 1 for x in s) and {0, 1, 3, 4, 5, 6} <= states(3) and max(f.step for f in foes if f.row == 3 and f.state == 6) > 860 and not any(f.row == 3 and f.state == 0 and f.step > 800 for f in foes)
+4 @ 17 1843 400 32768
+60 61 Y
+90 91 Y
+120 121 Y
+155 @ -282 2172 272 0
+157 158 A
+196 @ 32765 0 0 0
+236 237 Y
+266 267 Y
+296 297 Y
+351 @ -226 2171 -361 0
+353 354 A
+392 @ 32765 0 0 0
+432 433 Y
+462 463 Y
+517 @ -204 2171 -346 0
+519 520 A
+558 @ 32765 0 0 0
+598 599 Y
+628 629 Y
+658 659 Y
+688 689 Y
+718 719 Y
+886 @ 0 2100 0 0
+900 915 B

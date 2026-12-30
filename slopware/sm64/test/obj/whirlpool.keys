@@ -1,0 +1,5 @@
+# level 23 frames 260
+# The whirlpool with its bubbles, and 20 fish
+# expect any(f.row >= 0 for f in foes)
+0 @ -3174 -3600 2200 32768
+1 @ -3174 -3600 2200 32768

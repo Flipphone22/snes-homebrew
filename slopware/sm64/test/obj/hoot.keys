@@ -1,0 +1,11 @@
+# level 1 frames 400
+# The owl comes out of his tree, and carries him
+# expect any(x.action == 0x000004A8 for x in s) and reach(foes, 59, "y") > 1000
+1 @ 32767 3 0 0
+4 @ 2560 700 4608 0
+8 @ 2600 256 5120 0
+30 31 Y
+60 61 Y
+90 91 Y
+168 400 B
+170 @ 3126 649 4897 0

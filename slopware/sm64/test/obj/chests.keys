@@ -1,0 +1,8 @@
+# level 6 frames 700
+# Four chests in their order: a star
+# expect any(x.stars == 1 for x in s)
+4 @ -1700 -2790 -1270 0
+70 @ -1150 -2790 -1670 0
+140 @ -2400 -2790 -1920 0
+210 @ -1800 -2790 -2220 0
+330 @ -1800 -2500 -1700 0

@@ -1,0 +1,12 @@
+# level 22 frames 330
+# The bridge over the rainbow turns and carries him; from its lower point it blows blue fire: that burns who falls through it
+# expect sum(x.ridden > 0 for x in s) > 60 and any(x.health < 0x880 for x in s[150:])
+2 @ 5043 2200 1300 0
+24 @ 5043 2050 300 0
+150 @ 5043 1500 1300 32768
+160 @ 5043 1500 700 32768
+170 @ 5043 1500 700 32768
+180 @ 5043 1500 700 32768
+190 @ 5043 1500 0 32768
+200 @ 5043 1500 0 32768
+210 @ 5043 1500 0 32768

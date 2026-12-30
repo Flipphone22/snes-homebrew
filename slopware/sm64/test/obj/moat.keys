@@ -1,0 +1,8 @@
+# level 14 frames 500
+# Both pillars of the moat, pounded into the ground: the water goes
+# expect reach(shapes, 0, "y") > 50 and s[40].y > -1300 and s[-1].action == 0x0C400201 and s[-1].y == -1586
+4 @ 7066 -900 -205 0
+7 8 A
+80 @ 7066 -900 -819 0
+83 84 A
+470 @ 7066 -1580 300 0

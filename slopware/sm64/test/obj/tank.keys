@@ -1,0 +1,6 @@
+# level 12 frames 200
+# The castle's tanks: 15 fish in each, and a stream of bubbles
+# expect any(f.row >= 0 for f in foes)
+0 @ 2300 307 -300 16384
+1 @ 2300 307 -300 16384
+40 100 >

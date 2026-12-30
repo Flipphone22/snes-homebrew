@@ -1,0 +1,13 @@
+# level 10 frames 404
+# The large boo in the courtyard: pounded, it leaves its cage, which leads into the haunted house
+# expect s[-1].level == 15
+1 @ 32767 1 12 0
+5 @ -2360 -100 -2012 0
+41 @ -2360 -100 -2212 0
+81 @ -2360 226 -2199 32768
+83 84 A
+156 @ -2200 -100 -3327 0
+184 185 Y
+214 215 Y
+244 245 Y
+274 275 Y

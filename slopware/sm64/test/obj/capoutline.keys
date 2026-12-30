@@ -1,0 +1,5 @@
+# level 0 frames 120
+# A box whose cap he has not found yet: seen through, a mark turns in it
+# expect len(s) > 100
+2 @ 3789 3100 2700 32768
+60 @ 3789 3100 2350 32768

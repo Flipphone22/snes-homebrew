@@ -1,0 +1,5 @@
+# level 3 frames 200
+# On a seesaw, off its middle: it tips, and he slides
+# expect sum(x.ridden > 0 for x in s) > 20
+2 @ 1641 1700 512 0
+30 @ 1641 1420 512 0

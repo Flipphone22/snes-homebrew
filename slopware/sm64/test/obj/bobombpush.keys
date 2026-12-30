@@ -1,0 +1,11 @@
+# level 0 frames 200
+# He runs against a Bob-omb that has seen him: he cannot go through it, it pushes him; then through a Buddy, a sign and a tree: none lets him
+# expect 1 in states(118) and all((f.x - s[f.step].x) ** 2 + (f.z - s[f.step].z) ** 2 > 90 ** 2 for f in foes if f.row == 118 and 10 < f.step < 90 and f.state == 1)
+# expect min((s[i].x + 6250) ** 2 + (s[i].z - 6680) ** 2 for i in range(96, 130)) >= 120 ** 2
+# expect all(not (abs(s[i].z - 6050) < 50 and s[i].x < -3985) for i in range(136, 160))
+2 @ -1750 0 -2450 32768
+3 90 ^
+92 @ -6250 0 6950 32768
+96 130 ^
+132 @ -3800 0 6050 49152
+136 165 ^

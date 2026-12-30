@@ -1,0 +1,9 @@
+# level 18 frames 300
+# THWOMP: he stands on it (row 4)
+# expect any(x.ridden == 5 for x in s)
+4 @ 3371 470 169 0
+30 @ 3371 470 169 0
+60 @ 3371 470 169 0
+100 @ 3371 470 169 0
+150 @ 3371 470 169 0
+200 @ 3371 470 169 0

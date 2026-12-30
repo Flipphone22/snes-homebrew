@@ -1,0 +1,5 @@
+# level 0 frames 260
+# He keeps hold of a Bob-omb until its fuse has burnt down
+# expect {11, 10} <= states(118) and 9 not in states(118) and any(x.health < 0x880 for x in s)
+2 @ -1750 0 -2600 32768
+20 21 Y

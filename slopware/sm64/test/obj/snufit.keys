@@ -1,0 +1,4 @@
+# level 16 frames 300
+# A Snufit shoots at him
+# expect s[-1].health < 0x880
+2 @ 2260 -767 -2110 0

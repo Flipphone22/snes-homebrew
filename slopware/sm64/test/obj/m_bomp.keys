@@ -1,0 +1,9 @@
+# level 1 frames 300
+# BOMP: a block that pushes out of the tower (row 4)
+# expect reach(shapes, 4, 'x') > 300
+4 @ 3324 1351 1274 0
+30 @ 3324 1351 1274 0
+60 @ 3324 1351 1274 0
+100 @ 3324 1351 1274 0
+150 @ 3324 1351 1274 0
+200 @ 3324 1351 1274 0

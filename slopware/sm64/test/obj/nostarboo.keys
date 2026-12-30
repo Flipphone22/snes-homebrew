@@ -1,0 +1,5 @@
+# level 10 frames 200
+# With fewer than 12 stars there are no Boos in the courtyard
+# expect max(x.enemies for x in s) == 0
+1 @ 32767 1 11 0
+2 @ -3007 600 -51 0

@@ -1,0 +1,5 @@
+# level 22 frames 340
+# On a platform that turns: it carries him round, he presses nothing
+# expect sum(x.ridden > 0 for x in s) > 250 and max(x.x for x in s[80:]) - min(x.x for x in s[80:]) > 300 and max(x.z for x in s[80:]) - min(x.z for x in s[80:]) > 300
+2 @ 1144 -900 -1301 0
+24 @ 1144 -1000 -1301 0

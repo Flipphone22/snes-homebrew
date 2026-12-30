@@ -1,0 +1,4 @@
+# level 6 frames 200
+# A shell under water pulls him along
+# expect any(x.action == 0x300024e1 or x.action & 0x2000 for x in s)
+2 @ -1480 -950 4820 0

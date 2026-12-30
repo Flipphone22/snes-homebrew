@@ -1,0 +1,5 @@
+# level 21 frames 200
+# The clock stands still
+# expect reach(shapes, 76, "y") == 0 and reach(shapes, 16, "roll") == 0
+1 @ 32767 1 0 6
+5 @ -1179 700 700 0

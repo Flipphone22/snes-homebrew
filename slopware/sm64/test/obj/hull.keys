@@ -1,0 +1,6 @@
+# level 6 frames 300
+# He stands on the ship that rocks: it takes him along
+# expect max(x.y for x in s[60:]) - min(x.y for x in s[60:]) > 20
+1 @ 32767 2 0 0
+4 @ 4634 1608 2942 0
+30 @ 4634 1608 2942 0

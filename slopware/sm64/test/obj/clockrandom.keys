@@ -1,0 +1,8 @@
+# level 21 frames 420
+# The clock as it likes: a lift
+# expect reach(shapes, 76, "y") > 50
+1 @ 32767 1 0 4
+5 @ -1179 700 700 0
+100 @ -1179 700 700 0
+200 @ -1179 700 700 0
+300 @ -1179 700 700 0

@@ -1,0 +1,5 @@
+# level 7 frames 700
+# Lava burns him until he has no health: he is thrown out of the painting, and well again
+# expect any(0x100 < x.health < 0x880 for x in s) and any(x.health < 0x100 for x in s) and s[-1].health == 0x880
+# expect s[0].level == 7 and s[-1].level == 14
+2 @ 4000 300 4000 0

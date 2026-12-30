@@ -1,0 +1,12 @@
+# level 30 frames 420
+# The wing cap: its wings beat, seen from all round
+# expect any(x.action == 0x133D for x in s)
+2 @ 0 -1940 10 0
+35 @ 0 -1700 10 0
+120 @ 0 -2047 -600 0
+150 162 B
+163 @ 300 -2047 -600 0
+200 @ 0 -2047 -600 0
+260 300 >
+300 340 v
+340 380 <

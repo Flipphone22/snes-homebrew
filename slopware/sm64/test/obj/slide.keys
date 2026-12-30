@@ -1,0 +1,6 @@
+# level 29 frames 260
+# The secret slide's clock: it runs from its first floor on to its last one; in less than 21 seconds, and the second star is there
+# expect any(x.stars == 1 for x in s) and any(c.timing == 1 and 50 < c.time < 60 for c in clock)
+4 @ 2770 6076 -5600 49152
+60 @ -6300 -4500 3150 0
+140 @ -6358 -4200 4700 0

@@ -1,0 +1,10 @@
+# level 21 frames 200
+# The belts in the clock carry him: 4.2 units a step
+# expect any(x.ridden == 22 for x in s) and abs(s[70].x - s[40].x) + abs(s[70].z - s[40].z) > 100
+1 @ 32767 1 0 0
+5 @ 618 3700 148 0
+9 @ 618 3700 148 0
+13 @ 618 3700 148 0
+17 @ 618 3700 148 0
+21 @ 618 3700 148 0
+25 @ 618 3700 148 0

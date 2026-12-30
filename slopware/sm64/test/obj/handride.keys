@@ -1,0 +1,5 @@
+# level 19 frames 300
+# He stands on one of Eyerok's sleeping hands
+# expect any(x.y > -1450 for x in s[40:80])
+4 @ 500 -900 -3393 0
+30 @ 500 -900 -3393 0

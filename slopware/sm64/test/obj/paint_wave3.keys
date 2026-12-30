@@ -1,0 +1,9 @@
+# level 14 frames 300
+# The pictures of the basement: Lethal Lava Land, and the Docks', which never stop
+# expect s[-1].level == 14
+2 @ -1380 -1100 -3500 32768
+4 @ 32760 4 0 0
+100 @ 3000 -1000 2000 16384
+102 @ 32760 7 0 0
+200 @ 2500 -1300 -2600 0
+202 @ 32760 6 0 0

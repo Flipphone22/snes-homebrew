@@ -1,0 +1,9 @@
+# level 7 frames 300
+# WAVE: he stands on it (row 10)
+# expect any(x.ridden == 11 for x in s)
+4 @ 2475 47 636 0
+30 @ 2475 47 636 0
+60 @ 2475 47 636 0
+100 @ 2475 47 636 0
+150 @ 2475 47 636 0
+200 @ 2475 47 636 0

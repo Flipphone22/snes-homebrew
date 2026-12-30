@@ -1,0 +1,15 @@
+# level 0 frames 520
+# He talks to a Buddy with either button, from where he stops beside him: the game waits until all is read
+# expect s[77].z == s[100].z and s[77].x == s[100].x and s[100].action & 0xFFFF != 0x440 and s[-1].x != s[100].x
+1 @ 32767 2 0 0
+4 @ -6380 0 6680 16384
+75 76 B
+80 100 v
+110 111 B
+130 131 B
+150 151 B
+350 351 B
+375 376 B
+400 401 B
+425 426 B
+470 500 v

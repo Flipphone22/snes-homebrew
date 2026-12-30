@@ -1,0 +1,4 @@
+# level 4 frames 300
+# Birds fly off
+# expect any(f.row == 8 for f in foes)
+4 @ -5069 300 3000 0

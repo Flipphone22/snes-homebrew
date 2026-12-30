@@ -1,0 +1,8 @@
+# level 0 frames 200
+# He punches a box: it breaks, coins fly out and he takes some
+# expect s[20].solids >= 1 and s[-1].coins >= 1 and s[-1].solids < s[20].solids
+2 @ -3979 0 6465 0
+30 31 Y
+70 @ -4128 0 6940 0
+90 @ -4370 0 6540 0
+110 @ -3661 0 6780 0

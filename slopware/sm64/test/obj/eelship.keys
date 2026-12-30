@@ -1,0 +1,10 @@
+# level 6 frames 260
+# The eel looks out of the ship: its head comes and goes
+# expect any(f.row == 10 for f in foes)
+1 @ 32767 1 0 0
+4 @ 5300 -4700 3300 2000
+30 @ 5300 -4700 3300 2000
+60 @ 4600 -4900 3000 61000
+90 @ 4600 -4900 3000 61000
+120 @ 5740 -4300 3300 0
+150 @ 5740 -4300 3300 0

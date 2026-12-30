@@ -1,0 +1,5 @@
+# level 15 frames 260
+# On the merry-go-round in the haunted house's cellar: it carries him round
+# expect sum(x.ridden == 19 for x in s) > 150 and max(x.x for x in s[60:]) - min(x.x for x in s[60:]) > 60
+4 @ 300 -1900 205 0
+5 @ 300 -1900 205 0

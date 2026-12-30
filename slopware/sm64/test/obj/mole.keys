@@ -1,0 +1,4 @@
+# level 16 frames 400
+# Monty Mole throws stones
+# expect max(x.enemies for x in s) >= 1 and s[60].x > 2000
+2 @ 3011 -760 -1500 0

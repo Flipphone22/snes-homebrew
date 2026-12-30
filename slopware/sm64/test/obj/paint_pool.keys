@@ -1,0 +1,6 @@
+# level 14 frames 120
+# The pool that leads to the Hazy Maze Cave waves for ever
+# expect s[-1].level == 14
+2 @ 2480 -1380 -1300 32768
+40 @ 2100 -1300 -2600 49152
+80 @ 3300 -1300 -1900 16384

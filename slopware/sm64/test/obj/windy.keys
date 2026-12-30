@@ -1,0 +1,4 @@
+# level 5 frames 300
+# The snowman blows
+# expect any(f.row == 12 for f in foes)
+4 @ 1100 3428 900 0

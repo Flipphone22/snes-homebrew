@@ -1,0 +1,7 @@
+# level 1 frames 200
+# Shot at the wall: it breaks (row 19)
+# expect 19 in {f.row for f in shapes if f.step == 93} and 19 not in {f.row for f in shapes if f.step > 110}
+4 @ 512 922 3400 32768
+50 @ 512 1300 3400 32768
+91 @ 512 2300 3500 32768
+92 @ 32766 60 10 32768

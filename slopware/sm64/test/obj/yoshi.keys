@@ -1,0 +1,11 @@
+# level 4 frames 500
+# On the roof with 120 stars: Yoshi
+# expect any(f.row == 25 for f in foes)
+1 @ 32767 1 120 0
+4 @ 0 3174 -5450 32768
+40 41 Y
+70 71 Y
+100 101 Y
+130 131 Y
+160 161 Y
+190 191 Y

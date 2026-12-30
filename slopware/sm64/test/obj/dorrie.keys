@@ -1,0 +1,9 @@
+# level 16 frames 420
+# On Dorrie's back (row 29); pounded near her neck she lowers her head, he walks onto it, and she lifts him up
+# expect any(x.ridden == 30 for x in s)
+# expect max(x.y for x in s[250:]) > max(x.y for x in s[45:55]) + 250
+4 @ -1486 -4600 3583 0
+40 @ -1533 -4700 3658 0
+60 62 B
+72 75 A
+140 200 ^

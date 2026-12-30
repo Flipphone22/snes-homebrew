@@ -1,0 +1,4 @@
+# level 16 frames 300
+# The toxic maze: the gas takes his health, and he coughs
+# expect s[-1].health < s[60].health - 200 and any(x.action == 0x0C40020A for x in s)
+4 @ 3806 -1000 -3788 0

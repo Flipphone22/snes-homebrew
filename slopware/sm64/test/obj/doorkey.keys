@@ -1,0 +1,7 @@
+# level 12 frames 420
+# The door upstairs with its key: he turns it in the lock, and then goes through
+# expect any(a == 0x0000132E or a & 0x1FF == 0x12E for a in acts) and s[-1].level == 13
+1 @ 32767 1 0 8
+4 @ -1100 512 -800 32768
+20 60 ^
+190 330 ^

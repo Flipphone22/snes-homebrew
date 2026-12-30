@@ -1,0 +1,9 @@
+# level 13 frames 200
+# The mirror: Mario and Lakitu in it
+# expect s[-1].x > 3520
+0 @ 3500 1408 2300 16384
+1 @ 3500 1408 2300 16384
+30 46 ^
+60 66 Y
+90 96 B
+130 150 A

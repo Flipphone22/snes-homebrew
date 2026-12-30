@@ -1,0 +1,7 @@
+$G/sm64/src/game/mario.c
+$G/sm64/src/game/mario_step.c
+$G/sm64/src/game/mario_actions_*.c
+$G/sm64/src/engine/math_util.c
+$G/src/stubs.c
+$G/src/anim.c
+$G/src/bhv_dummies.c

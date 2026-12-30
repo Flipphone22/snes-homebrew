@@ -1,0 +1,9 @@
+# level 2 frames 600
+# The snowman's body rolls down
+# expect reach(foes, 8, "z") + reach(foes, 8, "x") > 1000
+1 @ 32767 5 0 0
+4 @ 2560 2662 -800 32768
+30 31 Y
+60 61 Y
+90 91 Y
+120 121 Y

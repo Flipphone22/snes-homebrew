@@ -1,0 +1,4 @@
+# level 5 frames 300
+# The large penguin goes to and fro on the ledge
+# expect reach(foes, 11, 'x') + reach(foes, 11, 'z') > 100
+4 @ 1715 3328 900 0

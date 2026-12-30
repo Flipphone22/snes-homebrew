@@ -1,0 +1,4 @@
+# level 1 frames 400
+# He falls to his death: he is thrown out of the painting, and has a life less
+# expect s[-1].level == 12 and s[-1].z < -3000 and s[-1].health == 0x880
+2 @ -6500 2000 -6500 0

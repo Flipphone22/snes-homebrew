@@ -1,0 +1,9 @@
+# level 12 frames 260
+# A door in the castle's hall, there and back: it opens, he goes through, it closes behind him
+# expect any(x.action == 0x1321 or x.action == 0x1320 for x in s)
+# expect any(x.door for x in s) and not s[-1].door
+# expect len({x.room for x in s if x.room}) >= 2
+2 @ -60 0 -600 40960
+10 120 ^
+130 @ -482 0 -1035 8192
+140 250 ^

@@ -1,0 +1,9 @@
+# level 1 frames 300
+# CHECKER: a plate that goes up and turns over (row 44)
+# expect reach(shapes, 44, 'y') > 600 and reach(shapes, 44, 'pitch') > 20000
+4 @ 865 2939 -986 0
+30 @ 865 2939 -986 0
+60 @ 865 2939 -986 0
+100 @ 865 2939 -986 0
+150 @ 865 2939 -986 0
+200 @ 865 2939 -986 0

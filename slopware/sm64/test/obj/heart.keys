@@ -1,0 +1,9 @@
+# level 0 frames 420
+# A long fall hurts, the heart heals
+# expect min(x.health for x in s) < 0x880 and s[-1].health > min(x.health for x in s)
+2 @ 3603 5500 -7300 0
+200 @ 3603 3659 -7200 0
+215 260 ^
+270 @ 3603 3659 -7200 0
+280 320 ^
+330 @ 3603 3659 -7070 0

@@ -1,0 +1,5 @@
+# level 1 frames 420
+# Butterflies
+# expect any(f.row in (34, 35, 36) for f in foes)
+4 @ 4650 256 4800 0
+200 @ 4650 256 2800 0

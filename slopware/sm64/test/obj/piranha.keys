@@ -1,0 +1,5 @@
+# level 1 frames 200
+# A Piranha Plant bites him when he is near
+# expect s[-1].health < 0x880
+2 @ 2250 2560 -101 49152
+12 40 ^

@@ -1,0 +1,4 @@
+# level 7 frames 300
+# Mr. I looks at him and shoots
+# expect any(x.health < 0x880 for x in s)
+2 @ -3199 307 2956 0

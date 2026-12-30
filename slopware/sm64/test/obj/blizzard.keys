@@ -1,0 +1,4 @@
+# level 2 frames 400
+# Mr. Blizzard throws snowballs
+# expect s[-1].health < 0x880
+2 @ 3054 -2800 1872 0

@@ -1,0 +1,5 @@
+# level 16 frames 700
+# Boulders roll down the hill, turning, and bounce
+# expect any(f.row == 255 for f in foes)
+4 @ -6093 1900 -5600 32768
+5 @ -6093 1900 -5600 32768

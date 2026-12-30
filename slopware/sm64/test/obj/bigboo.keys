@@ -1,0 +1,15 @@
+# level 15 frames 800
+# Big Boo on the balcony: three ground pounds, and the star
+# expect any(x.stars == 1 for x in s)
+4 @ 1030 1922 2200 32768
+70 @ 1030 1922 2200 25352
+76 84 B
+86 87 A
+147 @ 1030 1922 2200 58126
+347 355 B
+357 358 A
+409 @ 1030 1922 2200 25041
+538 546 B
+548 549 A
+640 @ 700 3200 1900 0
+690 @ 700 3200 1900 0

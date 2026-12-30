@@ -1,0 +1,5 @@
+# level 5 frames 500
+# A moneybag that looked like a coin
+# expect len(states(64)) > 1
+4 @ 2440 1024 4600 0
+40 200 ^

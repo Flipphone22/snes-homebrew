@@ -1,0 +1,7 @@
+# level 15 frames 200
+# A Scuttlebug bumps into him and is thrown back; then he punches it
+# expect any(f.row == 87 and f.state == 3 for f in foes)
+# expect s[-1].coins >= 1
+2 @ 1146 -100 -2280 0
+52 @ 1146 -200 -2325 32768
+56 57 Y

@@ -1,0 +1,5 @@
+. build/rc0/env.sh; N=$RC/web/home/sm64sa1; W=$RC/web; sed -i 's#{lists.c,accel.c,brr.c}#{lists.c,accel.c,brr.c}#' build/rc0/s61.sh
+gcc -O3 -w build/rc0/csrc/crunch.c -o $W/bin/crunch -lm -lpthread || exit 1; X=/dev/shm/sm64w/cr; mkdir -p $X/a $X/b; cp $N/data/*.parts $X/a/; cp $N/data/*.parts $X/b/; cd $X/a
+all=$(ls *.parts | sed 's/.parts//'); names="$(python3 -c "
+import re,sys; s=open('$W/jobs.py').read(); print(re.search(r\"ORDER = '([^']*)'\", s)[1])") $(for i in 0 1 2 3 4 5 6 7 8 9; do echo sky$i; done) $(ls textures?.parts | sed 's/.parts//') screens0 screens1 screens2 cake title"; time TELL_LENGTHS=$N/ship/lengths.bin $W/bin/crunch $X/a $names
+time (for n in $names; do LENGTHS=$N/ship/lengths.bin $W/bin/crunch $X/b $n > /dev/null 2>&1 || echo $n bad; cmp $X/b/codes.bin $X/a/codes.bin; done); for n in $names; do cmp $X/a/$n.pack $X/b/$n.pack; cmp $X/a/$n.pack $N/data/$n.pack; done; cmp $X/a/codes.bin $N/data/codes.bin; ls -la $N/ship/lengths.bin | cut -c20-50; echo $names | wc -w; rm -r /dev/shm/sm64w/cr

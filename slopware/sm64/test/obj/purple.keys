@@ -1,0 +1,6 @@
+# level 6 frames 560
+# Boxes that are there only while the switch counts: he stands on one, and falls when they go
+# expect s[90].y > 1300 and s[-1].y < s[90].y - 100
+2 @ 2260 1640 6854 0
+60 @ 3400 1580 5155 0
+75 @ 3400 1560 5155 0

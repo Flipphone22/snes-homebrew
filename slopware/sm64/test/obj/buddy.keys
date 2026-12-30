@@ -1,0 +1,12 @@
+# level 0 frames 400
+# The Bob-omb Buddy opens the cannons: Mario stands still until all is read, then walks off
+# expect s[26].z == s[45].z and s[26].x == s[45].x and s[-1].z != s[45].z
+1 @ 32767 1 0 0
+4 @ -5723 128 6150 32768
+20 21 Y
+25 45 v
+50 51 Y
+70 71 Y
+90 91 Y
+110 111 Y
+250 300 v

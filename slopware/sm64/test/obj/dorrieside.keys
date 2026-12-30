@@ -1,0 +1,5 @@
+# level 16 frames 200
+# Dorrie from the shore: she swims, her head up
+# expect len(s) == 200
+4 @ 400 -4600 3583 49152
+5 @ 400 -4600 3583 49152

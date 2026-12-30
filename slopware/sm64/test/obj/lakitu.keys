@@ -1,0 +1,4 @@
+# level 8 frames 500
+# Lakitu follows and throws a Spiny
+# expect max(x.enemies for x in s) >= 2
+2 @ -1905 -2500 6000 0

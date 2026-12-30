@@ -1,0 +1,5 @@
+# level 24 frames 200
+# The jet of water: its bubbles
+# expect any(f.row >= 0 for f in foes)
+0 @ 3404 -3000 1200 32768
+1 @ 3404 -3000 1200 32768

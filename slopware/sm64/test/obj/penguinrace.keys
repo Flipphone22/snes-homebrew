@@ -1,0 +1,11 @@
+# level 35 frames 500
+# The racing penguin asks, and slides
+# expect reach(foes, 1, 'y') > 500
+1 @ 32767 2 0 0
+4 @ -4952 6656 -6250 0
+30 31 Y
+60 61 Y
+90 91 Y
+120 121 Y
+150 151 Y
+180 181 Y

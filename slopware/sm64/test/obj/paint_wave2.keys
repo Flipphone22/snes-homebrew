@@ -1,0 +1,11 @@
+# level 13 frames 400
+# The camera flies to the paintings of the Huge Island, the Tiny Island, the mountain and the clock
+# expect s[-1].level == 13
+2 @ -4800 1500 -2300 32768
+4 @ 32760 13 0 0
+100 @ -4400 1300 2700 0
+102 @ 32760 9 0 0
+200 @ -400 1300 3500 0
+202 @ 32760 10 0 0
+300 @ 200 2700 6900 0
+302 @ 32760 11 0 0

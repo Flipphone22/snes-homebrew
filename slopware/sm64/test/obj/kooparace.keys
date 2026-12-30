@@ -1,0 +1,12 @@
+# level 0 frames 600
+# Koopa the Quick runs to the flag
+# expect any('foe' for x in s) and reach(foes, 30, 'x') + reach(foes, 30, 'z') > 1000
+1 @ 32767 2 0 0
+4 @ -4004 0 5500 32768
+30 31 Y
+60 61 Y
+90 91 Y
+120 121 Y
+150 151 Y
+180 181 Y
+210 211 Y

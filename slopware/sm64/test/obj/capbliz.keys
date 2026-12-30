@@ -1,0 +1,4 @@
+# level 5 frames 300
+# Mr. Blizzard by the bridge comes out of the snow
+# expect any(f.row == 16 for f in foes)
+2 @ 2954 1000 1350 32768

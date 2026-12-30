@@ -1,0 +1,6 @@
+# level 34 frames 300
+# 40 fish, which come after him and flee
+# expect any(f.row >= 0 for f in foes)
+0 @ 0 -1500 1500 32768
+1 @ 0 -1500 1500 32768
+60 200 B

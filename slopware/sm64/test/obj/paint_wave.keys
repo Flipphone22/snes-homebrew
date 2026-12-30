@@ -1,0 +1,5 @@
+# level 12 frames 200
+# In front of Bob-omb Battlefield's painting: it waves; then the camera flies to it, as when he goes in
+# expect s[-1].level == 12
+2 @ -4700 205 -255 49152
+100 @ 32760 0 0 0

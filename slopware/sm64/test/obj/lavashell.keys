@@ -1,0 +1,9 @@
+# level 7 frames 140
+# The box with the shell: he rides it over the lava, and it burns under him; then he comes to rest
+# expect sum((x.action >> 16) == 0x2081 for x in s) > 20
+1 @ 32767 5 0 0
+3 @ 1050 200 6200 0
+20 32 B
+50 @ 1050 200 6000 0
+60 420 ^
+66 72 B

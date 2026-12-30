@@ -1,0 +1,5 @@
+# level 7 frames 720
+# the puzzle seen from afar: all pieces slide where they belong
+# expect len(s) > 0
+4 @ -3000 330 2900 40960
+60 @ -3000 330 2900 40960

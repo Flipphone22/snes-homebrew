@@ -1,0 +1,6 @@
+# level 15 frames 420
+# The box on the roof: a mushroom spins out of it, walks about and goes out
+# expect {2, 3} <= {f.state for f in foes if f.row == 255}
+2 @ 660 3260 1160 0
+30 40 B
+60 70 B

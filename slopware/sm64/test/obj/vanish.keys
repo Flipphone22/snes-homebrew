@@ -1,0 +1,9 @@
+# level 32 frames 420
+# The vanish cap's switch, then its box: he can be seen through
+# expect any(x.action == 0x133D for x in s)
+2 @ 4506 160 -6246 0
+35 @ 4506 420 -6246 0
+120 @ 3980 0 -6220 0
+150 162 B
+163 @ 4280 0 -6220 0
+200 @ 3980 0 -6220 0

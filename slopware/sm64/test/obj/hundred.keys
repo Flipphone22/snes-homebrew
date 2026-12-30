@@ -1,0 +1,10 @@
+# level 0 frames 420
+# A hundred coins: their star appears above him; he takes it and stays in the course
+# expect any(x.action & 0xFFFF == 0x1307 for x in s) and s[-1].stars == 1 and s[-1].level == 0 and s[-1].coins >= 100
+2 @ 32764 99 0 0
+10 @ -7024 360 6929 0
+30 @ 32764 1 0 0
+150 151 B
+200 201 B
+250 251 B
+300 301 B

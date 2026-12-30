@@ -1,0 +1,13 @@
+# level 0 frames 260
+# A small box is taken and thrown: it breaks, coins
+# expect any(x.action == 0x383 for x in s) and s[-1].coins >= 1
+2 @ -3740 0 6272 32768
+20 21 Y
+60 61 Y
+125 @ -3740 330 4702 0
+129 131 A
+160 @ -3740 20 4850 0
+175 @ -3590 20 4702 0
+190 @ -3890 20 4702 0
+205 @ -3740 20 4550 0
+220 @ -3740 26 4980 0

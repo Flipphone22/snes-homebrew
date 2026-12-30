@@ -1,0 +1,6 @@
+# level 29 frames 840
+# The same, but it takes him longer: no star
+# expect not any(x.stars == 1 for x in s)
+4 @ 2770 6076 -5600 49152
+700 @ -6300 -4500 3150 0
+760 @ -6358 -4200 4700 0

@@ -1,0 +1,4 @@
+# level 14 frames 120
+# A flame burns him
+# expect s[-1].health < 0x880
+2 @ -2037 -770 -716 0

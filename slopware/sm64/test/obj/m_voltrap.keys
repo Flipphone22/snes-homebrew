@@ -1,0 +1,4 @@
+# level 37 frames 300
+# VOLTRAP: a slab of the volcano falls when he comes, and rises (row 9)
+# expect reach(shapes, 9, 'pitch') > 16000
+4 @ -400 1250 2100 0

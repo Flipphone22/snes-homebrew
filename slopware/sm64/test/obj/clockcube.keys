@@ -1,0 +1,5 @@
+# level 21 frames 420
+# The clock at its fast speed: the cube dips and turns on by a quarter
+# expect reach(shapes, 9, "roll") > 16000 and reach(shapes, 9, "y") > 20
+1 @ 32767 1 0 2
+5 @ -1650 1900 -446 0

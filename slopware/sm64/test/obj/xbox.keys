@@ -1,0 +1,6 @@
+# level 0 frames 260
+# He jumps against the box on the island from below: a star comes out, and he takes it
+# expect s[-1].stars == 1
+2 @ 5540 3080 1200 0
+30 40 B
+90 @ 5540 3460 1200 0

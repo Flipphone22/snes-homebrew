@@ -1,0 +1,7 @@
+# level 24 frames 320
+# Rings come up out of the stream, grow, wobble and fade; he sinks through one: the first number
+# expect any(f.row == 15 for f in foes)
+0 @ 3404 -3000 1200 32768
+1 @ 3404 -3000 1200 32768
+200 @ 3404 -1000 -489 0
+201 @ 3404 -1000 -489 0

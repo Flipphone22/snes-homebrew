@@ -1,0 +1,6 @@
+# level 2 frames 200
+# A Spindrift from above: he bounces high (twirls), it is gone and leaves coins
+# expect any(x.action == 0x108008a4 for x in s) and s[-1].coins >= 1
+2 @ 2542 3100 -1714 0
+120 @ 2860 2560 -1463 0
+135 @ 2393 2560 -1292 0

@@ -1,0 +1,6 @@
+# level 1 frames 520
+# A star he has already is there again, blue: he takes it, is out of the course, and it does not count twice
+# expect s[215].stars == 1 and s[215].level == 12 and s[-1].stars == 1 and s[-1].level == 12 and any(x.level == 1 for x in s[260:]) and any(x.action & 0xFFFF == 0x1302 for x in s[280:])
+2 @ 590 2570 2650 0
+240 @ 32763 1 0 0
+280 @ 590 2570 2650 0

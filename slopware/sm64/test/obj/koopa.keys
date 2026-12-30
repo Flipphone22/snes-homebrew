@@ -1,0 +1,6 @@
+# level 8 frames 200
+# A small Koopa: jumped upon it loses its shell, he rides that
+# expect any(x.action & 0xFFFF == 0x0446 and x.action >> 28 == 2 for x in s)
+2 @ -800 -1750 3080 0
+60 @ -800 -2380 2960 0
+62 80 ^

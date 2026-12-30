@@ -1,0 +1,31 @@
+# level 0 frames 1409
+# Mario takes King Bob-omb from behind and throws him, three times; the king is gone and leaves his star
+# expect s[-1].stars == 1 and any(x.action == 0x80000589 for x in s) and any(x.action & 0xFFFF == 0x1307 or x.action == 0x1904 for x in s)
+2 @ 1636 4242 -5250 32768
+30 31 Y
+60 61 Y
+90 91 Y
+120 121 Y
+150 151 Y
+180 181 Y
+215 @ 1672 4242 -5607 49527
+218 220 Y
+275 @ 1636 4242 -5700 0
+290 292 Y
+408 @ 1636 4242 -4987 32768
+411 413 Y
+468 @ 1636 4242 -5700 0
+483 485 Y
+601 @ 1636 4242 -4987 32768
+604 606 Y
+661 @ 1636 4242 -5700 0
+676 678 Y
+749 750 Y
+779 780 Y
+809 810 Y
+839 840 Y
+869 870 Y
+1109 @ 2000 4430 -4500 0
+1129 1135 B
+1159 @ 2000 4430 -4500 0
+1179 1185 B

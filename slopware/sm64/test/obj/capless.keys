@@ -1,0 +1,13 @@
+# level 5 frames 700
+# The wind of the snowman takes his cap; it lies far below, he picks it up
+# expect any(x.action == 0x133D for x in s)
+4 @ 1100 3428 900 0
+60 64 B
+90 94 B
+120 124 B
+150 154 B
+180 184 B
+210 214 B
+630 @ 5650 1024 3577 16384
+632 @ 5650 1024 3577 16384
+655 @ 5939 1024 3577 16384

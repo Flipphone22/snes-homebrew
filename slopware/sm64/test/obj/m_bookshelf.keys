@@ -1,0 +1,12 @@
+# level 15 frames 600
+# BOOKSHELF: the three books in the right order, and the shelf slides away (row 16)
+# expect reach(shapes, 16, "x") > 400
+4 @ -1950 819 -300 0
+60 @ -1950 819 -300 0
+150 @ -1975 819 -110 0
+152 159 B
+158 160 Y
+210 @ -2095 819 -110 0
+218 220 Y
+270 @ -1865 819 -110 0
+278 280 Y

@@ -1,0 +1,8 @@
+# level 0 frames 400
+# The bars stop him; the purple switch takes them away, and he walks through
+# expect any(x.solids for x in s[20:100]) and s[-1].solids == 0
+2 @ -2200 0 -3350 4550
+10 110 ^
+130 @ -2283 60 -3682 0
+180 @ -2200 0 -3350 4550
+190 300 ^

@@ -1,0 +1,5 @@
+# level 20 frames 500
+# The monkey that takes his cap runs from him
+# expect any(f.row == 20 for f in foes)
+4 @ 1992 -1548 2700 0
+30 200 ^

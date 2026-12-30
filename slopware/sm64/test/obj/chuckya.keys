@@ -1,0 +1,4 @@
+# level 8 frames 300
+# Chuckya takes him and throws him
+# expect any(x.action == 0x20370 for x in s)
+2 @ -1800 2202 -700 32768

@@ -1,0 +1,9 @@
+# level 15 frames 300
+# The switch pounded: blue coins for a while
+# expect max(x.coins for x in s) >= 10
+4 @ 640 1741 760 0
+50 @ 640 2250 760 0
+52 53 A
+120 @ 1400 1840 1100 0
+135 @ 1700 1840 1100 0
+150 @ 0 1840 1100 0

@@ -1,0 +1,4 @@
+# level 18 frames 400
+# The other Grindel jumps along its way: he is run over
+# expect any(x.health < 0x880 for x in s)
+2 @ -3362 0 -1100 0

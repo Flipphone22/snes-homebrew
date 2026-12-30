@@ -1,0 +1,2 @@
+. build/rc0/env.sh; export P=/path/to/sm64; W=$RC/web; N=$W/home/sm64sa1; pgrep -fa "pc.py" | grep -v "pgrep" | head -4 | cut -c1-100; python3 build/rc0/e3.py $W/tree.new $N/gba && for q in tools game snd warm.py; do cp -r $W/tree.new/$q $W/tree/; done; [ -n "$1" ] && for q in "$@"; do sed -i "/^$q\$/d" $W/done.txt; done; wc -l < $W/done.txt
+gcc -O2 -w $W/tree.new/tools/lists.c -o $W/bin/lists -lm; cp $W/tree.new/tools/{lists.c,accel.c,brr.c} build/rc0/csrc/

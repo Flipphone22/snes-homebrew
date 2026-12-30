@@ -1,0 +1,4 @@
+# level 16 frames 420
+# Out of this hole comes a Scuttlebug
+# expect len([1 for f in foes if f.row == 74 and f.state == 1]) > 10 and reach(foes, 74, 'x') > 300
+2 @ 2600 -4700 2360 0

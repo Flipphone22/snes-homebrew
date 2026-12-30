@@ -1,0 +1,16 @@
+# level 4 frames 500
+# Lakitu greets him before the castle
+# expect states(12) == {0, 1, 2, 3} or states(12) == {1, 2, 3}
+4 @ 11 803 -1500 32768
+60 61 Y
+90 91 Y
+120 121 Y
+150 151 Y
+180 181 Y
+210 211 Y
+240 241 Y
+270 271 Y
+300 301 Y
+330 331 Y
+360 361 Y
+390 391 Y

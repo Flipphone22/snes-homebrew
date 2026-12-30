@@ -1,0 +1,6 @@
+# level 10 frames 300
+# A Boo is only near while he looks away; pounded from above it is gone
+# expect max(x.enemies for x in s) >= 1
+1 @ 32767 1 12 0
+2 @ -3007 600 -51 0
+10 12 Y

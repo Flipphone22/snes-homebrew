@@ -1,0 +1,5 @@
+# level 17 frames 200
+# TOX: it rolls, and he stands on it when it rests (row 10)
+# expect any(x.ridden == 11 for x in s) and reach(shapes, 10, 'x') > 900
+4 @ 1198 276 -4949 0
+66 @ 1283 460 -3857 0

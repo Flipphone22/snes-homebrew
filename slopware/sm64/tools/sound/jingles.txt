@@ -1,0 +1,6 @@
+# what plays over the song: name (SND_...), the original's sequence, bytes for its samples (tools/sound/convert.py jingle)
+JINGLE_STAR 1 7900
+JINGLE_APPEARS 21 4000
+JINGLE_PUZZLE 27 2000
+JINGLE_KEY 23 6000
+JINGLE_RACE 20 4000

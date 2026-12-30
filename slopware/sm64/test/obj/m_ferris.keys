@@ -1,0 +1,9 @@
+# level 3 frames 300
+# FERRIS: four plates on a wheel; he stands on one
+# expect any(x.ridden in (13, 14, 15, 16) for x in s) and reach(shapes, 14, 'y') > 300
+4 @ -271 -1802 3279 0
+30 @ -271 -1802 3279 0
+60 @ -271 -1802 3279 0
+100 @ -271 -1802 3279 0
+150 @ -271 -1802 3279 0
+200 @ -271 -1802 3279 0

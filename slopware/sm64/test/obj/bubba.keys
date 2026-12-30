@@ -1,0 +1,4 @@
+# level 8 frames 500
+# Bubba swims after him and bites, or swallows him
+# expect any(x.health < 0x880 for x in s)
+2 @ 1624 -2900 8142 0

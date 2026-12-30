@@ -1,0 +1,3 @@
+# level 4 frames 4700: the credits: twenty places, 200 steps each, then all three wave before the castle
+# expect sum(x.action == 0x1319 for x in s) > 3800 and any(x.action == 0x131A for x in s)
+20 @ 32761 1 0 0

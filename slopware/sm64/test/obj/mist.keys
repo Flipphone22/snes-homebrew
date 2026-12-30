@@ -1,0 +1,4 @@
+# level 4 frames 120
+# The mist where the waterfall comes down into the moat
+# expect len(s) == 120
+4 @ -3600 260 -4300 40000

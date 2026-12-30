@@ -1,0 +1,6 @@
+# level 0 frames 160
+# Punched: it flies away from him, then a cloud and its coin
+# expect any(x.action == 0x800380 for x in s)
+2 @ 3390 768 6590 0
+10 12 Y
+18 20 Y

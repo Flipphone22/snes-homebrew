@@ -1,0 +1,4 @@
+# level 9 frames 240
+# A Skeeter comes for him
+# expect max(x.enemies for x in s) >= 1
+2 @ 2956 600 -468 0

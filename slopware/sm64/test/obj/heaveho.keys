@@ -1,0 +1,4 @@
+# level 9 frames 300
+# Heave-Ho throws him high
+# expect max(x.y for x in s[60:]) > 1500
+2 @ -2909 1152 700 0

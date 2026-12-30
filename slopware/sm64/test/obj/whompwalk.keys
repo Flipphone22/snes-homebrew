@@ -1,0 +1,5 @@
+# level 1 frames 160
+# A Whomp from the side: it walks to and fro (what counts are the pictures, the same on the console and the PC)
+# expect len(s) == 160
+4 @ -1545 2560 700 32768
+5 @ -1545 2560 700 32768

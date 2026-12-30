@@ -1,0 +1,4 @@
+# level 7 frames 140
+# A flamethrower burns him
+# expect any(x.health < 0x880 for x in s)
+2 @ 1400 360 3720 0

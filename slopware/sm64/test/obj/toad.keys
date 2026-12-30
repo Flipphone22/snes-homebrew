@@ -1,0 +1,13 @@
+# level 14 frames 400
+# A Toad gives him a star when he has twelve
+# expect any(x.stars == 13 for x in s)
+1 @ 32767 1 12 0
+4 @ 1900 -1381 -2040 55700
+20 21 Y
+50 51 Y
+80 81 Y
+110 111 Y
+140 141 Y
+170 171 Y
+200 201 Y
+320 @ 1787 -1068 -1957 0

@@ -1,0 +1,22 @@
+/* goes before "if (sCam.hold) {" in game_camera_place, with u8 probe in sCam. Keeps Mario visible behind walls; cost 13 areas over +3% (31, 43: +19%) */
+    {   /* A wall between him and the camera's full distance: nearer. One of three places on the way each picture */
+        static const u8 kPart[3] = { 88, 152, 216 };
+        u8 part = kPart[sCam.probe];
+        s16 dx = (s16) ((s32) hd * sine(sCam.yaw) >> 15), dz = (s16) ((s32) hd * cosine(sCam.yaw) >> 15);
+        int i;
+        if (++sCam.probe == 3) sCam.probe = 0;
+        wall.x = (s16) (mx + (s16) ((s32) dx * part >> 8)); wall.y = (s16) (fy + (s16) ((s32) vd * part >> 8)); wall.z = (s16) (mz + (s16) ((s32) dz * part >> 8));
+        wall.offsetY = 0.0f; wall.radius = 90.0f;
+        if (find_wall_collisions(&wall) > 0)
+            for (i = 0; i < wall.numWalls; i++) {
+                const struct Surface *w = wall.walls[i];
+                f32 here = w->normal.x * (f32) mx + w->normal.y * (f32) fy + w->normal.z * (f32) mz + w->originOffset;
+                f32 away = w->normal.x * (f32) dx + w->normal.y * (f32) vd + w->normal.z * (f32) dz;
+                if (here > 0.0f && here + away < 0.0f) {        /* he is before it, the camera would be behind it */
+                    u8 need = part > 160 ? 1 : 2;
+                    if (sCam.shorter < need || !sCam.hold) sCam.shorter = need;
+                    sCam.hold = 30;
+                    break;
+                }
+            }
+    }

@@ -1,0 +1,8 @@
+# first frame, last frame (30 a second), buttons: ^ v < > B Y A X L R S(tart)
+15 185 ^
+55 185 >
+95 97 B
+140 145 A
+185 255 ^
+185 255 <
+215 217 B

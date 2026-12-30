@@ -1,0 +1,7 @@
+# level 23 frames 300
+# The shark goes round, and bites him
+# expect reach(foes, 0, "x") > 800 and any(x.health < 0x800 for x in s)
+4 @ -1371 -270 0 0
+60 @ -1371 -270 0 0
+90 @ -1371 -270 0 0
+120 @ -1433 32 453 0

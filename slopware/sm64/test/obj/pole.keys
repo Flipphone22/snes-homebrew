@@ -1,0 +1,9 @@
+# level 1 frames 320
+# Jumps at a pole, holds on, climbs, and jumps off it
+# expect any(x.action in (0x00100341, 0x00100342) for x in s) and any(x.action == 0x08100340 for x in s) and any(x.action == 0x00100343 for x in s)
+# expect max(x.y for x in s) > s[36].y + 200 and s[-1].action not in (0x08100340, 0x00100343)
+2 @ -2495 1331 -175 32768
+40 60 ^
+40 46 B
+90 170 ^
+200 204 B

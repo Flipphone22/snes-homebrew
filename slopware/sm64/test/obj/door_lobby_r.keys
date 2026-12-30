@@ -1,0 +1,6 @@
+# level 12 frames 260
+# lobby_r
+# expect s[-1].level == 4 and s[-1].z > -3100
+1 @ 32767 1 0 0
+4 @ -946 0 1950 0
+20 60 ^

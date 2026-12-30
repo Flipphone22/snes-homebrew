@@ -1,0 +1,18 @@
+# level 0 frames 1000
+# Three times he comes down on the chain chomp's post: it is driven in, the chomp gets free, breaks the gate and is gone; then he walks through
+# expect s[-1].z < 300 and s[-1].solids == 0 and any(x.solids for x in s[500:700])
+2 @ 1300 768 1000 0
+95 97 B
+100 @ 260 1130 1920 0
+103 106 A
+145 @ 1300 768 1000 0
+255 257 B
+260 @ 260 1130 1920 0
+263 266 A
+305 @ 1300 768 1000 0
+415 417 B
+420 @ 260 1130 1920 0
+423 426 A
+465 @ 1300 768 1000 0
+890 @ 1456 768 900 32768
+895 985 ^

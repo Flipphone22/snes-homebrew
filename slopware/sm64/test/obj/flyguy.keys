@@ -1,0 +1,5 @@
+# level 5 frames 250
+# A Fly Guy from above: he twirls upwards, coins
+# expect s[-1].coins >= 1
+2 @ 2873 1660 -3506 0
+40 @ 2969 1720 -3476 0

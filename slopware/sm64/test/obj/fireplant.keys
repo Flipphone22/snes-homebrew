@@ -1,0 +1,4 @@
+# level 8 frames 400
+# A fire-spitting Piranha Plant
+# expect s[-1].health < 0x880
+2 @ -6336 -2000 -3300 32768

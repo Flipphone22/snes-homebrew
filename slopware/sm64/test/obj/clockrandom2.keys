@@ -1,0 +1,8 @@
+# level 21 frames 420
+# The clock as it likes: a hand and a pendulum
+# expect reach(shapes, 16, "roll") > 8000 and reach(shapes, 65, "yaw") > 3000
+1 @ 32767 1 0 4
+5 @ -1420 1100 -1100 0
+100 @ -1420 1100 -1100 0
+200 @ -1420 1100 -1100 0
+300 @ -1420 1100 -1100 0

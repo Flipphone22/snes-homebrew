@@ -1,0 +1,6 @@
+# level 0 frames 160
+# He takes hold of a Bob-omb and throws it: it goes off where it lands
+# expect {11, 9, 10} <= states(118) and any(x.action == 0x383 for x in s) and s[-1].health == 0x880
+2 @ -1750 0 -2600 32768
+20 21 Y
+60 61 Y

@@ -1,0 +1,6 @@
+# level 12 frames 260
+# key_down
+# expect s[-1].level == 12
+1 @ 32767 1 0 0
+4 @ -1100 -1074 700 0
+20 60 ^

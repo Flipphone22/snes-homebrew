@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SM64 SA-1 RC0 – ROM builder</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --ink: #e6e6e6; --dim: #9a9a9a; --bad: #ff8a80; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--ink); font: 18px/1.5 Consolas, Menlo, "DejaVu Sans Mono", monospace; }
+main { width: 100%; max-width: 440px; }
+h1 { font: inherit; margin: 0 0 1.5em; }
+.pick { font: inherit; display: block; width: 100%; padding: 6px 10px; text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer; text-decoration: none; }
+.pick::before { content: "> "; } .pick:hover, .pick:focus-visible, .pick:focus-within, .over .pick { background: var(--ink); color: var(--bg); outline: none; }
+#file { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#track { height: 24px; border: 2px solid var(--ink); padding: 2px; margin: 8px 0; }
+#fill { height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 calc(var(--cell) - 2px), transparent calc(var(--cell) - 2px) var(--cell)); --cell: calc((min(440px, 100vw - 32px) - 8px) / 25); }
+#percent { font-variant-numeric: tabular-nums; color: var(--dim); margin-bottom: 1.5em; }
+#bad { color: var(--bad); margin: 1em 0 0; overflow-wrap: anywhere; } #bad:empty { display: none; }
+[hidden] { display: none !important; }
+</style>
+<!-- Software in this page: Pyodide (MPL-2.0) with CPython, NumPy and Pillow; Emscripten's runtime (MIT); parts of the Super Mario 64 decompilation project,
+with the game's data taken out; a table read from snes_spc's SPC_DSP.cpp by Shay Green (LGPL-2.1). page.html?workers=N sets the number of workers. -->
+</head>
+<body>
+<main>
+<h1>SM64 SNES RC0</h1>
+<label class="pick" id="pick"><input type="file" id="file" accept=".z64,.n64,.v64,.rom,.bin"><span id="go">Choose SM64 USA ROM</span></label>
+<div id="work" hidden><div id="now"></div><div id="track" role="progressbar" aria-label="Building" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div><div id="percent"></div><button class="pick" id="stop">Cancel</button></div>
+<a class="pick" id="save" hidden>Save SNES ROM</a>
+<p id="bad" role="alert"></p>
+</main>
+<script>
+//ENGINE
+</script>
+<script id="workercode" type="text/plain">
+//WORKER
+</script>
+<script>
+//PAGE
+</script>
+<script id="pack" type="application/octet-stream">//PACK</script>
+</body>
+</html>

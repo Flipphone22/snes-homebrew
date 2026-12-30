@@ -1,0 +1,6 @@
+# level 17 frames 500
+# A whirlwind throws him up
+# expect max(x.y for x in s) > 800
+4 @ -3600 60 3950 32768
+60 @ -3600 60 3950 32768
+200 @ -3733 68 4581 0

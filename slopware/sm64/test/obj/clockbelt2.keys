@@ -1,0 +1,5 @@
+# level 21 frames 60
+# The large belt: its plates and arrows move with him
+# expect any(x.ridden for x in s)
+1 @ 32767 1 0 0
+5 @ -139 -4390 -1056 32768

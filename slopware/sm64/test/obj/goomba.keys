@@ -1,0 +1,4 @@
+# level 0 frames 160
+# A Goomba, from above: it is flat, he bounces off it, is not hurt, and gets its coin
+# expect max(x.enemies for x in s[4:22]) > min(x.enemies for x in s[22:]) and s[-1].coins >= 1 and all(x.health == 0x880 for x in s)
+2 @ 3390 1200 6713 0

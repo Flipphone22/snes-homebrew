@@ -1,0 +1,4 @@
+# level 0 frames 230
+# The chain chomp leaps at him: he loses health and is knocked back; its chain keeps it within 900 of its post
+# expect max(x.enemies for x in s) >= 1 and s[-1].health < 0x880
+2 @ 760 768 1500 0

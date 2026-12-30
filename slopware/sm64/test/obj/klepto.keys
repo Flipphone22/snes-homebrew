@@ -1,0 +1,5 @@
+# level 17 frames 600
+# The vulture with the star flies round
+# expect reach(foes, 16, "x") > 300
+1 @ 32767 1 0 0
+4 @ 1881 896 -2501 32768

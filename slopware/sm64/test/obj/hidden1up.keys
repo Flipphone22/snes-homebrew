@@ -1,0 +1,9 @@
+# level 0 frames 230
+# Four places on the way bring the mushroom out
+# expect any(f.row == 255 and f.state == 3 for f in foes)
+2 @ -5760 1060 -5340 0
+20 @ -6360 1060 -5340 0
+40 @ -6060 1060 -5640 0
+60 @ -6060 1060 -5040 0
+90 @ -6060 1060 -5540 0
+100 130 ^

@@ -1,0 +1,9 @@
+# level 31 frames 420
+# The metal cap's switch, then its box: he is of metal
+# expect any(x.action == 0x133D for x in s)
+2 @ 0 500 -6144 0
+35 @ 0 760 -6144 0
+120 @ -360 0 -200 0
+150 162 B
+163 @ 0 0 -200 0
+200 @ -360 0 -200 0
