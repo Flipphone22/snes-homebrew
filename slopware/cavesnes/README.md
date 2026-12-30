@@ -34,8 +34,8 @@ from [CSE2](https://github.com/gameblabla/CSE2). The build makes `src/native_*_d
 ## Building
 
 Python 3, [wla-dx](https://github.com/vhelin/wla-dx) for the sound driver, and llvm-mos with a native 65816 back end:
-[llvm-mos-spc700, branch snes-65816](https://github.com/Flipphone22/llvm-mos-spc700/tree/snes-65816). That branch is version 329 of the compiler. The ROMs measured
-here were built with a later one, 340, and the branch has not been tried on this game.
+[llvm-mos-spc700, branch snes-65816-v340](https://github.com/Flipphone22/llvm-mos-spc700/tree/snes-65816-v340). Its `NATIVE-65816.md` has the build steps, and the SDK is
+in `snes-sdk/`. It is experimental. The ROMs measured here were built with v340 before the branch was made; the branch itself has not been tried on this game.
 
 wla-dx's programs are expected in `../reference/wla-build/binaries`. In Linux or WSL, sound first, then the game:
 
@@ -53,7 +53,7 @@ python3 tools/audio/build_game_integration.py --resident-audio --audio-directory
 `TOOLS.txt` has three lines, `build = NAME`, `toolchain = C:/...` and `snes_sdk_prefix = C:/...`. The paths are Windows ones, which the scripts turn into `/mnt/c/...`.
 The ROMs are `out/GAME/game-asm.sfc` (NTSC) and `game-pal-asm.sfc` (PAL).
 
-A bug in the compiler's `mos-copy-opt` pass can read half of a register after it has been overwritten. It froze the game when the Sisters were beaten.
+A bug in the compiler's `mos-copy-opt` pass, also in v340, can read half of a register after it has been overwritten. It froze the game when the Sisters were beaten.
 `src/ai/sisters.c` is now written so that it does not happen. Check a new build with [`tools/overlap.py`](../sm64/tools/overlap.py) of sm64.
 
 ## Where things are
