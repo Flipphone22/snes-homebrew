@@ -3,7 +3,6 @@ CELESTE OLD SITE
 Celeste Old Site is Amegpo's mod of the PICO-8 game Celeste Classic. It is built from the
 same C as Celeste Classic, with its own rules (src/oldsite), data (src/assets/oldsite) and
 build folders (build-CONSOLE-oldsite). Without OLD_SITE=1 every Makefile builds Classic.
-The built ROMs are in docs/roms-oldsite, numbered like Classic's in docs/roms (05_oldsite_nes.nes).
 
 
 BUILDING
