@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/tilderain/cave-story-gba",
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "path": "src/window.c",
+  "sha256": "b610ea8fd62ea36c7284a3a8c8a2ccccc2a25d9a5be027d58d609a6b4be41ea3",
+  "function": "uint8_t window_tick() {\n\tif(textMode > 0) return TRUE;\n\twindowTextTick++;\n\tif(windowTextTick > 2 || (windowTextTick > 1 && ((joystate&btn[cfg_btn_jump]) || (joystate&btn[cfg_btn_shoot])))) {\n\t\twindowTextTick = 0;\n\t\treturn TRUE;\n\t} else {\n\t\treturn FALSE;\n\t}\n}",
+  "policy": "Preserve normal three-update cadence and two-update cadence for either configured Jump or Shoot. Preserve non-normal text modes. No SNES gameplay timing or assembly shortcut."
+}

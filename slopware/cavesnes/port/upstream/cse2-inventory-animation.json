@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/gameblabla/CSE2",
+  "commit": "f957b05ad29dd19e30c53c99fb312f444d769149",
+  "path": "src/ArmsItem.cpp",
+  "source_sha256": "7e31ffd675b1e94692f6e8d25ca7fa834b2be85d77fdd891d1c3827289a210b6",
+  "url": "https://raw.githubusercontent.com/gameblabla/CSE2/f957b05ad29dd19e30c53c99fb312f444d769149/src/ArmsItem.cpp",
+  "functions": [
+    "CampLoop",
+    "PutCampObject"
+  ],
+  "animation": {
+    "initial_title_y": "WINDOW_HEIGHT/2 - 96",
+    "target_title_y": "WINDOW_HEIGHT/2 - 104",
+    "step": -1,
+    "step_trigger": "Each PutCampObject call before drawing titles",
+    "second_title_y_delta": 52,
+    "full_panel_translation": false
+  },
+  "native_status": "Implemented in native_inventory.c with staged-pose/OAM acknowledgement. Actual native v209 NTSC and PAL runs verify English source pixels at offsets 7,6,5,4,3,2,1,0 and reopening; PAL also exercises item redraws. Japanese and clock-offset pause coverage remain unqualified. The full default NTSC route separately fails its existing song-load SFX queue regression."
+}

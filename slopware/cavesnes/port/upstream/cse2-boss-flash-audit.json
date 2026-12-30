@@ -1,0 +1,185 @@
+{
+  "repository": "https://github.com/gameblabla/CSE2",
+  "commit": "f957b05ad29dd19e30c53c99fb312f444d769149",
+  "files": [
+    {
+      "path": "src/NpcAct000.cpp",
+      "sha256": "a2e9a59ca1f8dfad4f02dc55f3edfb0377c9b699441301fdbd2eca388ec45b1e",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct020.cpp",
+      "sha256": "4de64a53f2e5d577aef97f357f622b961f4f23517636b9b838f869946aa336db",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct040.cpp",
+      "sha256": "f4ad5f24beab475d4cc19a576fdc2a38eb800cd597507384bb3c79f61d8907ab",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct060.cpp",
+      "sha256": "41f3ddc837c3dc5cba37ab76a1352c3e1f42a5ddaf284f1bcbc9b1a749cd9c47",
+      "calls": [
+        {
+          "function": "ActNpc067",
+          "line": 1011,
+          "call": "SetFlash(0, 0, FLASH_MODE_FLASH);"
+        }
+      ]
+    },
+    {
+      "path": "src/NpcAct080.cpp",
+      "sha256": "58abea450588892ba217dc82ae60bffc7c14abcd3e4f7058f49ce58644d22429",
+      "calls": [
+        {
+          "function": "ActNpc082",
+          "line": 399,
+          "call": "SetFlash(0, 0, FLASH_MODE_FLASH);"
+        }
+      ]
+    },
+    {
+      "path": "src/NpcAct100.cpp",
+      "sha256": "cf315d74775194f7e7a7c2f530dfaf22d8081fe910735620bdb641866a7f236a",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct120.cpp",
+      "sha256": "2a62c296474b0f3d921f35f40de6d537368bb1aa305bc5e7529acde792d8f65c",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct140.cpp",
+      "sha256": "0742820e9e7f2eb6f5d0ac79895cda7bcdc3cd2eecf99fa5c185e99469f0253b",
+      "calls": [
+        {
+          "function": "ActNpc146",
+          "line": 738,
+          "call": "SetFlash(0, 0, FLASH_MODE_FLASH);"
+        }
+      ]
+    },
+    {
+      "path": "src/NpcAct160.cpp",
+      "sha256": "c7c11c49ecb223592752df50b5056f08cb716e6e95e99aca7a61344b463af38c",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct180.cpp",
+      "sha256": "043e53a5933964e5112ee2da7038bb7bef65b0d460c636d16f79f0c0cbf21d86",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct200.cpp",
+      "sha256": "ab0658bff46fe6197f0fc92706b29d010c742e37839ec526f1f50c8240e75601",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct220.cpp",
+      "sha256": "66e9af8c1f912afb0b1c3aa2be957a0c863769668108b7cb15595c4d76c16514",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct240.cpp",
+      "sha256": "52ebecc24706b8bf7736def8311f56e303bf94d34af2369bbb6fd4ba344833a7",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct260.cpp",
+      "sha256": "5b3913ff6678c6cdf89e810ab902a66c992a0f0e2097f05d6ab49b63ed630461",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct280.cpp",
+      "sha256": "ea0b2db3614dd72d068c9b6471713387b8d2ab6941f31b4ffbfdbfc7387ecae4",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct300.cpp",
+      "sha256": "3740a6edc470b026900876de7576c8a31d7fab25f405276db3d0e37acaf0f054",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct320.cpp",
+      "sha256": "4a9930c561e99b767f0dd031e2de12c4b334f68a5cfafc4062c7f39993ff4cf9",
+      "calls": []
+    },
+    {
+      "path": "src/NpcAct340.cpp",
+      "sha256": "338cb6565587938d70a910dbbc5a5a3badc78df9590892d6a149dd4cc5856144",
+      "calls": [
+        {
+          "function": "ActNpc340",
+          "line": 442,
+          "call": "SetFlash(0, 0, FLASH_MODE_FLASH);"
+        },
+        {
+          "function": "ActNpc340",
+          "line": 523,
+          "call": "SetFlash(0, 0, FLASH_MODE_FLASH);"
+        }
+      ]
+    },
+    {
+      "path": "src/BossAlmo2.cpp",
+      "sha256": "847c07110558863ca8c3352e6a05bb2a9581475f489f34e997f8abfccac0bda0",
+      "calls": [
+        {
+          "function": "ActBossChar_Undead",
+          "line": 659,
+          "call": "SetFlash(gBoss[0].x, gBoss[0].y, FLASH_MODE_EXPLOSION);"
+        }
+      ]
+    },
+    {
+      "path": "src/BossBallos.cpp",
+      "sha256": "362c21c55cb575114d7604e622331807118de8618f83a911fc532cb01b5a5c34",
+      "calls": [
+        {
+          "function": "ActBossChar_Ballos",
+          "line": 666,
+          "call": "SetFlash(gBoss[0].x, gBoss[0].y, FLASH_MODE_EXPLOSION);"
+        }
+      ]
+    },
+    {
+      "path": "src/BossIronH.cpp",
+      "sha256": "bd18ffd4c8d5cc0baea6a5e3f2042c584b7ab3d242359584dc8e0031295d89dc",
+      "calls": []
+    },
+    {
+      "path": "src/BossOhm.cpp",
+      "sha256": "89f86b63075ede7302a062e71beb16d86c709fd4fc750e4f2660c08bfe8bf85d",
+      "calls": [
+        {
+          "function": "ActBossChar_Omega",
+          "line": 480,
+          "call": "SetFlash(gBoss[0].x, gBoss[0].y, FLASH_MODE_EXPLOSION);"
+        }
+      ]
+    },
+    {
+      "path": "src/BossTwinD.cpp",
+      "sha256": "5214554802222eea7495f9c10b890b1de57b6e2cbf7979059d285cd6b4335085",
+      "calls": [
+        {
+          "function": "ActBossChar_Twin",
+          "line": 527,
+          "call": "SetFlash(gBoss[0].x, gBoss[0].y, FLASH_MODE_EXPLOSION);"
+        }
+      ]
+    },
+    {
+      "path": "src/BossX.cpp",
+      "sha256": "6848ec581d5ba205f55a67203467ef53ab01838324fcdd36626c44f7ca9487e9",
+      "calls": [
+        {
+          "function": "ActBossChar_MonstX",
+          "line": 854,
+          "call": "SetFlash(npc->x, npc->y, FLASH_MODE_EXPLOSION);"
+        }
+      ]
+    }
+  ]
+}

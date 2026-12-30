@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/tilderain/cave-story-gba",
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "path": "src/entity.c",
+  "functions": [
+    "collide_stage_slope_grounded",
+    "collide_stage_floor_grounded"
+  ],
+  "sha256": "6aed0f1748ccb067fddf34579e0706df4cb85734ba1afe2bb5a74b05a8a29fe3",
+  "function_fixture_sha256": "f1082d0105cd4584bfcd2cd0bf5e885fb4cf69e8225cea5e0636cc518135a83f",
+  "data": [
+    "heightmap"
+  ]
+}

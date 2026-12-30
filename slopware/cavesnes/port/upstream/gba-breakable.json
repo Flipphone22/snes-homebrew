@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/tilderain/cave-story-gba",
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "png_sha256": "d370f7b3e504c423d2f1680f757254070386f1ee29b9a11a8e488ae46b1ef6f7",
+  "stage_sha256": "1dd9e1abdcea7ba9c1da60a2b5f28372f458b3d2c011553b27b49c50f6ea9e56",
+  "policy": "Restore original TS_Break substitution for every PXA0x43 block; use independent BG1 palette3 without changing collision data."
+}

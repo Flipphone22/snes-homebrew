@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/tilderain/cave-story-gba",
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "files": {
+    "src/game.c": "604d646fc473cac362414e3bec70514377612c94879410d893f85c0c94b67672",
+    "src/player.c": "4beb7ee05ff4cac17ca9015ea0d8c7318d5161b95a89e1b10dc96b06f74153c4",
+    "src/system.c": "82394d952c82eccc0c6bb2d756848376111fdcce81300625aa5fe210322f0252",
+    "src/joy.h": "3273cf4fb53e90584b193efc0a06beace2aeb0bba06c78db46d53f53a0569f6d"
+  },
+  "policy": "Restore opening script/new-game/retry state, unarmed inventory and actual defeated/drowned event calls. Map directions to SNES bits. Return through the native caller on ESC; title frontend remains unfinished. Native UI/OAM commits precede background work under existing VBlank bounds."
+}

@@ -1,0 +1,12 @@
+{
+  "upstream_spc_repository": "https://github.com/alekmaul/pvsneslib",
+  "upstream_spc_path": "pvsneslib/snesmod/sm_spc_wla.asm",
+  "upstream_spc_commit": "df062883a212d1722bbadcb3e8892bb397f3cf19",
+  "original_blob_bytes": 5522,
+  "original_blob_sha256": "d0221a0965a8562bfc8e36e2f02c2e2c3a3b17d99dce07b563c34fd4bdf4a265",
+  "upstream_rebuild_matches_original_blob": true,
+  "original_source_sha256": "dd7a602f2c99c7f35d396f12b7d2f4258dd8a2c477a85549e848a0f465c9f0ac",
+  "converter_origin": "tools/smconv in cave-story-snes a7c31ba5ebd2e26708188d9911dc2ba1ed03a8b6",
+  "wla_revision": "7ae11df1657dafab1f5fa662889d005709fec15e",
+  "spc_reference_core_revision": "f68963b1de0633149b05732113d3c3113c6f63a1"
+}

@@ -1,0 +1,87 @@
+const uint8_t heightmap[4][16] = {
+	{ 0x0,0x0,0x1,0x1,0x2,0x2,0x3,0x3,0x4,0x4,0x5,0x5,0x6,0x6,0x7,0x7 },
+	{ 0x8,0x8,0x9,0x9,0xA,0xA,0xB,0xB,0xC,0xC,0xD,0xD,0xE,0xE,0xF,0xF },
+	{ 0xF,0xF,0xE,0xE,0xD,0xD,0xC,0xC,0xB,0xB,0xA,0xA,0x9,0x9,0x8,0x8 },
+	{ 0x7,0x7,0x6,0x6,0x5,0x5,0x4,0x4,0x3,0x3,0x2,0x2,0x1,0x1,0x0,0x0 },
+};
+
+uint8_t collide_stage_slope_grounded(Entity *e) {
+	uint16_t pixel_x1, pixel_x2, pixel_x3, pixel_y;
+	uint8_t pxa1, pxa2, pxa3;
+	uint8_t result = FALSE;
+	pixel_x1 = sub_to_pixel(e->x_next) - e->hit_box.left + 1;
+	pixel_x2 = sub_to_pixel(e->x_next) + e->hit_box.right - 1;
+	pixel_x3 = sub_to_pixel(e->x_next);
+	// If we are on flat ground and run up to a slope
+	pixel_y = sub_to_pixel(e->y_next) + e->hit_box.bottom - 1;
+	pxa1 = stage_get_block_type(pixel_to_block(pixel_x1), pixel_to_block(pixel_y));
+	pxa2 = stage_get_block_type(pixel_to_block(pixel_x2), pixel_to_block(pixel_y));
+	if((pxa1&0x10) && (pxa1&0xF) >= 4 && (pxa1&0xF) < 6 &&
+			(pixel_y&15) >= heightmap[pxa1&3][pixel_x1&15]) {
+		e->y_next = pixel_to_sub((pixel_y&0xFFF0) + 1 +
+				heightmap[pxa1&3][pixel_x1&15] - e->hit_box.bottom);
+		e->y_speed = 0;
+		result = TRUE;
+	}
+	if((pxa2&0x10) && (pxa2&0xF) >= 6 && (pxa2&0xF) < 8 &&
+			(pixel_y&15) >= heightmap[pxa2&3][pixel_x2&15]) {
+		e->y_next = pixel_to_sub((pixel_y&0xFFF0) + 1 +
+				heightmap[pxa2&3][pixel_x2&15] - e->hit_box.bottom);
+		e->y_speed = 0;
+		result = TRUE;
+	}
+	if(result) return TRUE;
+	// If we're already on a slope
+	pixel_y = sub_to_pixel(e->y_next) + e->hit_box.bottom + 1;
+	pxa1 = stage_get_block_type(pixel_to_block(pixel_x1), pixel_to_block(pixel_y));
+	pxa2 = stage_get_block_type(pixel_to_block(pixel_x2), pixel_to_block(pixel_y));
+	pxa3 = stage_get_block_type(pixel_to_block(pixel_x3), pixel_to_block(pixel_y + 2));
+	if((pxa1&0x10) && (pxa1&0xF) >= 4 && (pxa1&0xF) < 6 &&
+			(pixel_y&15) >= heightmap[pxa1&3][pixel_x1&15]) {
+		e->y_next = pixel_to_sub((pixel_y&0xFFF0) + 1 +
+				heightmap[pxa1&3][pixel_x1&15] - e->hit_box.bottom);
+		e->y_speed = 0;
+		result = TRUE;
+	}
+	if((pxa2&0x10) && (pxa2&0xF) >= 6 && (pxa2&0xF) < 8 &&
+			(pixel_y&15) >= heightmap[pxa2&3][pixel_x2&15]) {
+		e->y_next = pixel_to_sub((pixel_y&0xFFF0) + 1 +
+				heightmap[pxa2&3][pixel_x2&15] - e->hit_box.bottom);
+		e->y_speed = 0;
+		result = TRUE;
+	}
+	// Extra check in the center
+	if(!result && (pxa3 & 0x10)) {
+		if((pxa3 & 0xF) >= 4 && ((pixel_y + 2) & 15) >= heightmap[pxa3&3][pixel_x3&15]) {
+			e->y_next = e->y;
+			e->y_speed = 0;
+			result = TRUE;
+		}
+	}
+	return result;
+}
+
+uint8_t collide_stage_floor_grounded(Entity *e) {
+	uint8_t result = FALSE;
+	// First see if we are still standing on a flat block
+	uint8_t pxa1 = stage_get_block_type(pixel_to_block(sub_to_pixel(e->x_next) - e->hit_box.left),
+			pixel_to_block(sub_to_pixel(e->y_next) + e->hit_box.bottom + 1));
+	uint8_t pxa2 = stage_get_block_type(pixel_to_block(sub_to_pixel(e->x_next) + e->hit_box.right),
+			pixel_to_block(sub_to_pixel(e->y_next) + e->hit_box.bottom + 1));
+	if(pxa1 == 0x41 || pxa2 == 0x41 || pxa1 == 0x43 || pxa2 == 0x43 ||
+		(!((e->flags)&NPC_IGNORE44) && (pxa1 == 0x44 || pxa2 == 0x44))) {
+		// After going up a slope and returning to flat land, we are one or
+		// two pixels too low. This causes the player to ignore new upward slopes
+		// which is bad, so this is a dumb hack to push us back up if we are
+		// a bit too low
+		if(((sub_to_pixel(e->y_next) + e->hit_box.bottom) & 15) < 4) {
+			e->y_next = pixel_to_sub(((sub_to_pixel(e->y_next) + e->hit_box.bottom)&~0xF) -
+				e->hit_box.bottom);
+		}
+		result = TRUE;
+	}
+	if(e->enableSlopes && collide_stage_slope_grounded(e)) {
+		result = TRUE;
+	}
+	return result;
+}

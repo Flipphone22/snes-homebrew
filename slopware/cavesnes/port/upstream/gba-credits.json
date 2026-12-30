@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/tilderain/cave-story-gba",
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "inputs": {
+    "port/upstream/gba-credits.c.txt": "a0d4ea0b7a165036de93a517992853394421db7b530b1591bca1f2a8e5ce0a01",
+    "port/upstream/gba-creditsdb.c.txt": "248e8b99f4462b859fcaf7dfd0689d3418ac8f66e2cfcbb1abaafb5c4d69c5c4"
+  }
+}

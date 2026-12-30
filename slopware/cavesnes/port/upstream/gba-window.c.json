@@ -1,0 +1,14 @@
+{
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "path": "src/window.c",
+  "sha256": "d1ef026cf32338428fd2f3c2a9aae01ac83332a0770a71aa807925a039052eb3",
+  "art_sha256": {
+    "res/sprite/pointer.png": "c69c961a8b68c695a8c1d964bc035faf74c065c5601d734675e62c079929a040",
+    "res/sprite/itemimage.png": "83be056f784fcd6ce0f0222234e8be1c717d5352e0c1af2c6cd1a666c02e864c",
+    "res/sprite/itemimage_g.png": "f7437706670875ab36a26d25d8da972d30a310c38bc415941285a609efa60c20",
+    "res/sprite/armsimage.png": "7170f95609f4a77fd0dba4c5109e0728f939ba90679abdd41748dceb66bb94cf",
+    "res/itemwindow.png": "71f12025dba5cc67a83dd3d76e9d4002d60947f56e1bc7fbc31cd8aa7d936a94",
+    "res/prompt.png": "4255567e7a044edd94412169087b73aa1692448bc4668232baf7d0dac00ee511",
+    "res/prompt_ja.png": "2559f55f527df8ef2c84276e3026488e289639d0a1f540b92e1e5c5eb881f35a"
+  }
+}

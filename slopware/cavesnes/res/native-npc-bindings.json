@@ -1,0 +1,4099 @@
+{
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "source": "https://github.com/tilderain/cave-story-gba",
+  "path": "src/db/npc.c",
+  "sha256": "d2a08192fb3f7deec3185ca145d339d581e2077076f4a519baabc0ba5eac7508",
+  "configuration": "Upstream TRUE splash branch; native Sega splash intentionally disabled",
+  "rows": [
+    {
+      "id": 0,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_op2snap",
+      "update": "&ai_nothing",
+      "death": "&ai_null"
+    },
+    {
+      "id": 1,
+      "sprite": "NULL",
+      "sheet": "SHEET_ENERGY",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_energy",
+      "update": "&ai_energy",
+      "death": "&ai_null"
+    },
+    {
+      "id": 2,
+      "sprite": "NULL",
+      "sheet": "SHEET_BEHEM",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_behemoth",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 3,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 4,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 5,
+      "sprite": "NULL",
+      "sheet": "SHEET_CRITTER",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_critter",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 6,
+      "sprite": "NULL",
+      "sheet": "SHEET_BEETLE",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_op2flip",
+      "update": "&ai_beetle",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 7,
+      "sprite": "NULL",
+      "sheet": "SHEET_BASIL",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_basil",
+      "update": "&ai_basil",
+      "death": "&ai_null"
+    },
+    {
+      "id": 8,
+      "sprite": "NULL",
+      "sheet": "SHEET_BEETLE",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_beetleFollow",
+      "update": "&ai_beetleFollow",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 9,
+      "sprite": "&SPR_Balrog",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_balrog_drop_in",
+      "death": "&ai_null"
+    },
+    {
+      "id": 10,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 11,
+      "sprite": "NULL",
+      "sheet": "SHEET_IGORSHOT",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_genericproj",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 12,
+      "sprite": "&SPR_Balrog",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_balrog",
+      "death": "&ai_null"
+    },
+    {
+      "id": 13,
+      "sprite": "NULL",
+      "sheet": "SHEET_FFIELD",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_forcefield",
+      "death": "&ai_null"
+    },
+    {
+      "id": 14,
+      "sprite": "&SPR_Key",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_lifeup",
+      "death": "&ai_null"
+    },
+    {
+      "id": 15,
+      "sprite": "&SPR_Chest",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_chest",
+      "death": "&ai_null"
+    },
+    {
+      "id": 16,
+      "sprite": "&SPR_Save",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_interactive",
+      "update": "&ai_savepoint",
+      "death": "&ai_null"
+    },
+    {
+      "id": 17,
+      "sprite": "&SPR_Refill",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_refill",
+      "death": "&ai_null"
+    },
+    {
+      "id": 18,
+      "sprite": "&SPR_Door",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_door",
+      "update": "&ai_door",
+      "death": "&ai_null"
+    },
+    {
+      "id": 19,
+      "sprite": "&SPR_Balrog",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_balrog_bust_in",
+      "death": "&ai_null"
+    },
+    {
+      "id": 20,
+      "sprite": "&SPR_Computer",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_computer",
+      "death": "&ai_null"
+    },
+    {
+      "id": 21,
+      "sprite": "&SPR_Chest2",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 22,
+      "sprite": "&SPR_Tele",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 23,
+      "sprite": "&SPR_TeleLight",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_teleLight",
+      "update": "&ai_teleLight",
+      "death": "&ai_null"
+    },
+    {
+      "id": 24,
+      "sprite": "NULL",
+      "sheet": "SHEET_PCRITTER",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_critter",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 25,
+      "sprite": "&SPR_Platform",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_lift",
+      "update": "&ai_lift",
+      "death": "&ai_null"
+    },
+    {
+      "id": 26,
+      "sprite": "NULL",
+      "sheet": "SHEET_BAT",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_batCircle",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 27,
+      "sprite": "NULL",
+      "sheet": "SHEET_TRAP",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_trap",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 28,
+      "sprite": "NULL",
+      "sheet": "SHEET_CRITTER",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_critter",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 29,
+      "sprite": "&SPR_Cthu",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 30,
+      "sprite": "&SPR_Gunsmith",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_op2snap",
+      "update": "&ai_gunsmith",
+      "death": "&ai_null"
+    },
+    {
+      "id": 31,
+      "sprite": "NULL",
+      "sheet": "SHEET_BAT",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_batHang",
+      "update": "&ai_batHang",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 32,
+      "sprite": "&SPR_LifeUp",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_lifeup",
+      "death": "&ai_null"
+    },
+    {
+      "id": 33,
+      "sprite": "NULL",
+      "sheet": "SHEET_IGORSHOT",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_balrogShot",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 34,
+      "sprite": "&SPR_Bed",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_op2frame",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 35,
+      "sprite": "NULL",
+      "sheet": "SHEET_MANNAN",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_op2flip",
+      "update": "&ai_mannan",
+      "death": "&ai_null"
+    },
+    {
+      "id": 36,
+      "sprite": "&SPR_Balrog",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_balrogFlying",
+      "death": "&ondeath_balrogFlying"
+    },
+    {
+      "id": 37,
+      "sprite": "&SPR_Sign",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 38,
+      "sprite": "&SPR_Fire",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_fireplace",
+      "death": "&ai_null"
+    },
+    {
+      "id": 39,
+      "sprite": "&SPR_SaveSign",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_op2frame",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 40,
+      "sprite": "&SPR_Santa",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_santa",
+      "death": "&ai_null"
+    },
+    {
+      "id": 41,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_door",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 42,
+      "sprite": "&SPR_Sue",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_sue",
+      "update": "&ai_sue",
+      "death": "&ai_null"
+    },
+    {
+      "id": 43,
+      "sprite": "&SPR_Board",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_blackboard",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 44,
+      "sprite": "NULL",
+      "sheet": "SHEET_POLISH",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_polish",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 45,
+      "sprite": "NULL",
+      "sheet": "SHEET_BABY",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_baby",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 46,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_trigger",
+      "update": "&ai_trigger",
+      "death": "&ai_null"
+    },
+    {
+      "id": 47,
+      "sprite": "&SPR_Sandcroc",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_sandcroc",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 48,
+      "sprite": "NULL",
+      "sheet": "SHEET_OMGSHOT",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_omega_shot",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 49,
+      "sprite": "NULL",
+      "sheet": "SHEET_SKULLH",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_skullhead",
+      "death": "&ondeath_crowskull"
+    },
+    {
+      "id": 50,
+      "sprite": "&SPR_Bone",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_skeleton_shot",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 51,
+      "sprite": "NULL",
+      "sheet": "SHEET_CROW",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_crow_with_skull",
+      "death": "&ondeath_crowskull"
+    },
+    {
+      "id": 52,
+      "sprite": "&SPR_Robot",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 53,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 54,
+      "sprite": "NULL",
+      "sheet": "SHEET_SKULLH",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_skullhead",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 55,
+      "sprite": "&SPR_Kazuma",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_kazuma",
+      "death": "&ai_null"
+    },
+    {
+      "id": 56,
+      "sprite": "NULL",
+      "sheet": "SHEET_BEETLE",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_beetle",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 57,
+      "sprite": "NULL",
+      "sheet": "SHEET_CROW",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_crow",
+      "death": "&ondeath_crowskull"
+    },
+    {
+      "id": 58,
+      "sprite": "&SPR_Basu",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_basu",
+      "update": "&ai_basu",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 59,
+      "sprite": "&SPR_DoorE",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_theDoor",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 60,
+      "sprite": "&SPR_Toroko",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_op2flip",
+      "update": "&ai_toroko",
+      "death": "&ai_null"
+    },
+    {
+      "id": 61,
+      "sprite": "&SPR_King",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_op2flip",
+      "update": "&ai_king",
+      "death": "&ai_null"
+    },
+    {
+      "id": 62,
+      "sprite": "&SPR_KazuCom",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_npc_at_computer",
+      "death": "&ai_null"
+    },
+    {
+      "id": 63,
+      "sprite": "&SPR_Toroko",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_torokoAtk",
+      "update": "&ai_torokoAtk",
+      "death": "&ai_null"
+    },
+    {
+      "id": 64,
+      "sprite": "NULL",
+      "sheet": "SHEET_CRITTER",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_critter",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 65,
+      "sprite": "NULL",
+      "sheet": "SHEET_BAT",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_batVertical",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 66,
+      "sprite": "&SPR_Bubble",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_misery_bubble",
+      "death": "&ai_null"
+    },
+    {
+      "id": 67,
+      "sprite": "&SPR_Misery",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_misery_float",
+      "death": "&ai_null"
+    },
+    {
+      "id": 68,
+      "sprite": "&SPR_Balrog",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_balrogRunning",
+      "death": "&ondeath_balrogRunning"
+    },
+    {
+      "id": 69,
+      "sprite": "NULL",
+      "sheet": "SHEET_PIGNON",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_pignon",
+      "death": "&ondeath_pignon"
+    },
+    {
+      "id": 70,
+      "sprite": "&SPR_Sparkle",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_sparkle",
+      "death": "&ai_null"
+    },
+    {
+      "id": 71,
+      "sprite": "&SPR_Fish",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_chinfish",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 72,
+      "sprite": "&SPR_Sprinkler",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_sprinkler",
+      "death": "&ai_null"
+    },
+    {
+      "id": 73,
+      "sprite": "NULL",
+      "sheet": "SHEET_DROP",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_water_droplet",
+      "death": "&ai_null"
+    },
+    {
+      "id": 74,
+      "sprite": "&SPR_Jack",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_jack",
+      "death": "&ai_null"
+    },
+    {
+      "id": 75,
+      "sprite": "&SPR_Kanpachi",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_kanpachi_fish",
+      "death": "&ai_null"
+    },
+    {
+      "id": 76,
+      "sprite": "NULL",
+      "sheet": "SHEET_FLOWER",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_flower",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 77,
+      "sprite": "&SPR_Sanda",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_sanda",
+      "death": "&ai_null"
+    },
+    {
+      "id": 78,
+      "sprite": "&SPR_Pot",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_op2frame",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 79,
+      "sprite": "&SPR_Mahin",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_mahin",
+      "death": "&ai_null"
+    },
+    {
+      "id": 80,
+      "sprite": "&SPR_Keeper",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_gkeeper",
+      "update": "&ai_gkeeper",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 81,
+      "sprite": "NULL",
+      "sheet": "SHEET_PIGNONB",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_pignon",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 82,
+      "sprite": "&SPR_Misery",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_misery_stand",
+      "death": "&ai_null"
+    },
+    {
+      "id": 83,
+      "sprite": "&SPR_Igor",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 4,
+      "spawn": "&onspawn_igor",
+      "update": "&ai_igorscene",
+      "death": "&ai_null"
+    },
+    {
+      "id": 84,
+      "sprite": "NULL",
+      "sheet": "SHEET_BASUSHOT",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_genericproj",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 85,
+      "sprite": "NULL",
+      "sheet": "SHEET_TERM",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_terminal",
+      "death": "&ai_null"
+    },
+    {
+      "id": 86,
+      "sprite": "NULL",
+      "sheet": "SHEET_MISSILE",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_powerup",
+      "update": "&ai_missile",
+      "death": "&ai_null"
+    },
+    {
+      "id": 87,
+      "sprite": "NULL",
+      "sheet": "SHEET_HEART",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_powerup",
+      "update": "&ai_heart",
+      "death": "&ai_null"
+    },
+    {
+      "id": 88,
+      "sprite": "&SPR_Igor",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 4,
+      "spawn": "&onspawn_igor",
+      "update": "&ai_igor",
+      "death": "&ondeath_igor"
+    },
+    {
+      "id": 89,
+      "sprite": "&SPR_Igor",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 4,
+      "spawn": "&onspawn_igor",
+      "update": "&ai_igordead",
+      "death": "&ai_null"
+    },
+    {
+      "id": 90,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 91,
+      "sprite": "&SPR_Cage",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 92,
+      "sprite": "&SPR_SueCom",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_npc_at_computer",
+      "death": "&ai_null"
+    },
+    {
+      "id": 93,
+      "sprite": "&SPR_Chaco",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_chaco",
+      "death": "&ai_null"
+    },
+    {
+      "id": 94,
+      "sprite": "&SPR_Kulala",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_kulala",
+      "death": "&ondeath_kulala"
+    },
+    {
+      "id": 95,
+      "sprite": "NULL",
+      "sheet": "SHEET_JELLY",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_jelly",
+      "update": "&ai_jelly",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 96,
+      "sprite": "NULL",
+      "sheet": "SHEET_FAN",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_fan",
+      "update": "&ai_fan",
+      "death": "&ai_null"
+    },
+    {
+      "id": 97,
+      "sprite": "NULL",
+      "sheet": "SHEET_FAN",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_fan",
+      "update": "&ai_fan",
+      "death": "&ai_null"
+    },
+    {
+      "id": 98,
+      "sprite": "NULL",
+      "sheet": "SHEET_FAN",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_fan",
+      "update": "&ai_fan",
+      "death": "&ai_null"
+    },
+    {
+      "id": 99,
+      "sprite": "NULL",
+      "sheet": "SHEET_FAN",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_fan",
+      "update": "&ai_fan",
+      "death": "&ai_null"
+    },
+    {
+      "id": 100,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 101,
+      "sprite": "NULL",
+      "sheet": "SHEET_POWERS",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_powers",
+      "death": "&ai_null"
+    },
+    {
+      "id": 102,
+      "sprite": "NULL",
+      "sheet": "SHEET_POWERF",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_powerf",
+      "update": "&ai_powerf",
+      "death": "&ai_null"
+    },
+    {
+      "id": 103,
+      "sprite": "&SPR_ManShot",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_mannanShot",
+      "death": "&ai_null"
+    },
+    {
+      "id": 104,
+      "sprite": "NULL",
+      "sheet": "SHEET_FROG",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_frog",
+      "update": "&ai_frog",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 105,
+      "sprite": "&SPR_Hey",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_hey",
+      "death": "&ai_null"
+    },
+    {
+      "id": 106,
+      "sprite": "&SPR_Hey",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_hey",
+      "update": "&ai_hey",
+      "death": "&ai_null"
+    },
+    {
+      "id": 107,
+      "sprite": "&SPR_Malco",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_malco",
+      "death": "&ai_null"
+    },
+    {
+      "id": 108,
+      "sprite": "NULL",
+      "sheet": "SHEET_REDSHOT",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_genericproj",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 109,
+      "sprite": "&SPR_Malco",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_malcoBroken",
+      "death": "&ai_null"
+    },
+    {
+      "id": 110,
+      "sprite": "NULL",
+      "sheet": "SHEET_PUCHI",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_frog",
+      "update": "&ai_frog",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 111,
+      "sprite": "&SPR_Quotele",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_teleOut",
+      "update": "&ai_teleOut",
+      "death": "&ai_null"
+    },
+    {
+      "id": 112,
+      "sprite": "&SPR_Quotele",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_teleIn",
+      "update": "&ai_teleIn",
+      "death": "&ai_null"
+    },
+    {
+      "id": 113,
+      "sprite": "&SPR_Booster",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_booster",
+      "death": "&ai_null"
+    },
+    {
+      "id": 114,
+      "sprite": "&SPR_Press",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_press",
+      "update": "&ai_press",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 115,
+      "sprite": "NULL",
+      "sheet": "SHEET_RAVIL",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ravil",
+      "death": "&ondeath_ravil"
+    },
+    {
+      "id": 116,
+      "sprite": "&SPR_RedFl2",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 117,
+      "sprite": "&SPR_Curly",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_curly",
+      "death": "&ai_null"
+    },
+    {
+      "id": 118,
+      "sprite": "NULL",
+      "sheet": "SHEET_CURLYB",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_curlyBoss",
+      "update": "&ai_curlyBoss",
+      "death": "&ondeath_curlyBoss"
+    },
+    {
+      "id": 119,
+      "sprite": "&SPR_Table",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 120,
+      "sprite": "NULL",
+      "sheet": "SHEET_BARMIMI",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_curlys_mimigas",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 121,
+      "sprite": "NULL",
+      "sheet": "SHEET_BARMIMI",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_curlys_mimigas",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 122,
+      "sprite": "NULL",
+      "sheet": "SHEET_BARMIMI",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_curlys_mimigas",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 123,
+      "sprite": "NULL",
+      "sheet": "SHEET_MGUN",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_curlyBossShot",
+      "death": "&ai_null"
+    },
+    {
+      "id": 124,
+      "sprite": "&SPR_Sunstone",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_sunstone",
+      "update": "&ai_sunstone",
+      "death": "&ai_null"
+    },
+    {
+      "id": 125,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_hiddenPowerup",
+      "update": "&ai_hiddenPowerup",
+      "death": "&ai_null"
+    },
+    {
+      "id": 126,
+      "sprite": "&SPR_Puppy",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_puppy",
+      "update": "&ai_puppy_run",
+      "death": "&ai_null"
+    },
+    {
+      "id": 127,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 128,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 129,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 130,
+      "sprite": "&SPR_Puppy",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_puppy",
+      "update": "&ai_puppy_wag",
+      "death": "&ai_null"
+    },
+    {
+      "id": 131,
+      "sprite": "&SPR_Puppy",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_puppy",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 132,
+      "sprite": "&SPR_Puppy",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_puppy",
+      "update": "&ai_puppy_bark",
+      "death": "&ai_null"
+    },
+    {
+      "id": 133,
+      "sprite": "&SPR_Jenka",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_jenka",
+      "death": "&ai_null"
+    },
+    {
+      "id": 134,
+      "sprite": "&SPR_Armadl",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_armadillo",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 135,
+      "sprite": "&SPR_Skeleton",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_skeleton",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 136,
+      "sprite": "&SPR_Puppy",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_puppyCarry",
+      "update": "&ai_puppyCarry",
+      "death": "&ai_null"
+    },
+    {
+      "id": 137,
+      "sprite": "&SPR_BigDoorFrame",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 138,
+      "sprite": "&SPR_BigDoor",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_doorway",
+      "update": "&ai_doorway",
+      "death": "&ai_null"
+    },
+    {
+      "id": 139,
+      "sprite": "&SPR_Doctor",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_doctor",
+      "death": "&ai_null"
+    },
+    {
+      "id": 140,
+      "sprite": "&SPR_ToroBoss",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_torokoBoss",
+      "update": "&ai_torokoBoss",
+      "death": "&ondeath_torokoBoss"
+    },
+    {
+      "id": 141,
+      "sprite": "NULL",
+      "sheet": "SHEET_BLOCK",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_torokoBlock",
+      "death": "&ai_null"
+    },
+    {
+      "id": 142,
+      "sprite": "NULL",
+      "sheet": "SHEET_FLOWER",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_torokoFlower",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 143,
+      "sprite": "&SPR_Jenka",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_jenka",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 144,
+      "sprite": "&SPR_Toroko",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_toroko_tele_in",
+      "death": "&ai_null"
+    },
+    {
+      "id": 145,
+      "sprite": "&SPR_King",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 146,
+      "sprite": "&SPR_Lightning",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 6,
+      "spawn": "&onspawn_lightning",
+      "update": "&ai_lightning",
+      "death": "&ai_null"
+    },
+    {
+      "id": 147,
+      "sprite": "NULL",
+      "sheet": "SHEET_CRITTER",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_critter",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 148,
+      "sprite": "&SPR_LabShot",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_dzfire",
+      "update": "&ai_genericproj",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 149,
+      "sprite": "&SPR_MazeBlock",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_block",
+      "update": "&ai_blockh",
+      "death": "&ai_null"
+    },
+    {
+      "id": 150,
+      "sprite": "&SPR_Quote",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_player",
+      "death": "&ai_null"
+    },
+    {
+      "id": 151,
+      "sprite": "&SPR_Robot",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_blue_robot",
+      "death": "&ai_null"
+    },
+    {
+      "id": 152,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_shutter_stuck",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 153,
+      "sprite": "NULL",
+      "sheet": "SHEET_GAUDI",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_gaudi",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 154,
+      "sprite": "NULL",
+      "sheet": "SHEET_GAUDI",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_gaudiDying",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 155,
+      "sprite": "NULL",
+      "sheet": "SHEET_GAUDI",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_gaudiFlying",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 156,
+      "sprite": "&SPR_LabShot",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_genericproj",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 157,
+      "sprite": "&SPR_MazeBlock",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_block",
+      "update": "&ai_blockv",
+      "death": "&ai_null"
+    },
+    {
+      "id": 158,
+      "sprite": "NULL",
+      "sheet": "SHEET_XFISHY",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_x_fishy_missile",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 159,
+      "sprite": "&SPR_XCat",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 6,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_x_defeated",
+      "death": "&ai_null"
+    },
+    {
+      "id": 160,
+      "sprite": "&SPR_Dark",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_pooh_black",
+      "death": "&ondeath_pooh_black"
+    },
+    {
+      "id": 161,
+      "sprite": "NULL",
+      "sheet": "SHEET_DARKBUB",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_poohblk_bubble",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 162,
+      "sprite": "&SPR_DarkDie",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_poohblk_dying",
+      "death": "&ai_null"
+    },
+    {
+      "id": 163,
+      "sprite": "&SPR_DrGero",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_gero",
+      "update": "&ai_gero",
+      "death": "&ai_null"
+    },
+    {
+      "id": 164,
+      "sprite": "&SPR_Nurse",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_gero",
+      "update": "&ai_gero",
+      "death": "&ai_null"
+    },
+    {
+      "id": 165,
+      "sprite": "&SPR_Curly",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_curly_down",
+      "update": "&ai_curly_down",
+      "death": "&ai_null"
+    },
+    {
+      "id": 166,
+      "sprite": "&SPR_GaudiMerch",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 167,
+      "sprite": "&SPR_Booster",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_booster_falling",
+      "death": "&ai_null"
+    },
+    {
+      "id": 168,
+      "sprite": "&SPR_Boulder",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 4,
+      "spawn": "&ai_null",
+      "update": "&ai_boulder",
+      "death": "&ai_null"
+    },
+    {
+      "id": 169,
+      "sprite": "&SPR_Balrog",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_balrog_boss_msl",
+      "death": "&ondeath_balrogFlying"
+    },
+    {
+      "id": 170,
+      "sprite": "NULL",
+      "sheet": "SHEET_BLGMISL",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_balrog_missile",
+      "death": "&ai_null"
+    },
+    {
+      "id": 171,
+      "sprite": "&SPR_FireWhir",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_firewhirr",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 172,
+      "sprite": "NULL",
+      "sheet": "SHEET_FIREWSHOT",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_firewhirr_shot",
+      "death": "&ai_null"
+    },
+    {
+      "id": 173,
+      "sprite": "NULL",
+      "sheet": "SHEET_GAUDI",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_gaudiArmor",
+      "death": "&ai_null"
+    },
+    {
+      "id": 174,
+      "sprite": "NULL",
+      "sheet": "SHEET_GAUDISHOT",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_gaudiArmorShot",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 175,
+      "sprite": "NULL",
+      "sheet": "SHEET_GAUDIEGG",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_gaudi_egg",
+      "death": "&ai_null"
+    },
+    {
+      "id": 176,
+      "sprite": "NULL",
+      "sheet": "SHEET_BUYOB",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_buyobuyo_base",
+      "death": "&ai_null"
+    },
+    {
+      "id": 177,
+      "sprite": "NULL",
+      "sheet": "SHEET_BUYO",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_buyobuyo",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 178,
+      "sprite": "NULL",
+      "sheet": "SHEET_CORES1",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_minicore_shot",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 179,
+      "sprite": "NULL",
+      "sheet": "SHEET_CORES3",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_core_ghostie",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 180,
+      "sprite": "&SPR_Curly",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_curly_ai",
+      "death": "&ai_null"
+    },
+    {
+      "id": 181,
+      "sprite": "NULL",
+      "sheet": "SHEET_CGUN",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_cai_gun",
+      "death": "&ai_null"
+    },
+    {
+      "id": 182,
+      "sprite": "NULL",
+      "sheet": "SHEET_CGUN",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_cai_gun",
+      "death": "&ai_null"
+    },
+    {
+      "id": 183,
+      "sprite": "&SPR_Bubble",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_cai_watershield",
+      "death": "&ai_null"
+    },
+    {
+      "id": 184,
+      "sprite": "&SPR_BigShutter",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_shutter",
+      "update": "&ai_shutter",
+      "death": "&ai_null"
+    },
+    {
+      "id": 185,
+      "sprite": "&SPR_Shutter",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_shutter",
+      "update": "&ai_shutter",
+      "death": "&ai_null"
+    },
+    {
+      "id": 186,
+      "sprite": "&SPR_CoreLift",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_shutter",
+      "death": "&ai_null"
+    },
+    {
+      "id": 187,
+      "sprite": "&SPR_FuzzCore",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_fuzz_core",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 188,
+      "sprite": "&SPR_Fuzz",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_fuzz",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 189,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 190,
+      "sprite": "&SPR_Robot3",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_almond_robot",
+      "death": "&ai_null"
+    },
+    {
+      "id": 191,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_waterlevel",
+      "update": "&ai_waterlevel",
+      "death": "&ai_null"
+    },
+    {
+      "id": 192,
+      "sprite": "&SPR_Buggy",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_pushup",
+      "update": "&ai_motorbike",
+      "death": "&ai_null"
+    },
+    {
+      "id": 193,
+      "sprite": "&SPR_Buggy2",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 194,
+      "sprite": "&SPR_Robot",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 195,
+      "sprite": "&SPR_GrateMouth",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 196,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 197,
+      "sprite": "NULL",
+      "sheet": "SHEET_BLOWFISH",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ironh_fishy",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 198,
+      "sprite": "&SPR_ManShot",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ironh_shot",
+      "death": "&ai_null"
+    },
+    {
+      "id": 199,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 200,
+      "sprite": "&SPR_BabyDragon",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_dragon_zombie",
+      "death": "&ai_null"
+    },
+    {
+      "id": 201,
+      "sprite": "&SPR_BabyDragon",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&onspawn_deaddragon",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 202,
+      "sprite": "NULL",
+      "sheet": "SHEET_FIRE",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_dzfire",
+      "update": "&ai_genericproj",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 203,
+      "sprite": "NULL",
+      "sheet": "SHEET_CRITTER",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_critter",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 204,
+      "sprite": "NULL",
+      "sheet": "SHEET_SMSTAL",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_fallingspike_sm",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 205,
+      "sprite": "NULL",
+      "sheet": "SHEET_LGSTAL",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_fallingspike_lg",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 206,
+      "sprite": "&SPR_Cloud",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 4,
+      "spawn": "&ai_null",
+      "update": "&ai_counterbomb",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 207,
+      "sprite": "&SPR_Countdown",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_counterbomb_num",
+      "death": "&ai_null"
+    },
+    {
+      "id": 208,
+      "sprite": "NULL",
+      "sheet": "SHEET_BASU",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_basu",
+      "update": "&ai_basu",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 209,
+      "sprite": "NULL",
+      "sheet": "SHEET_BASUSHOT",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_genericproj",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 210,
+      "sprite": "NULL",
+      "sheet": "SHEET_BEETLE",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_beetleFollow",
+      "update": "&ai_beetleFollow",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 211,
+      "sprite": "&SPR_Spikes",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_spike",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 212,
+      "sprite": "&SPR_SkyDragon",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 4,
+      "spawn": "&onspawn_skydragon",
+      "update": "&ai_sky_dragon",
+      "death": "&ai_null"
+    },
+    {
+      "id": 213,
+      "sprite": "&SPR_NightSpirit",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 4,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_night_spirit",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 214,
+      "sprite": "NULL",
+      "sheet": "SHEET_NIGHTSHOT",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_night_spirit_sh",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 215,
+      "sprite": "&SPR_Croc2",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_sandcroc",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 216,
+      "sprite": "&SPR_Cat",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 217,
+      "sprite": "&SPR_Itoh",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_npc_itoh",
+      "death": "&ai_null"
+    },
+    {
+      "id": 218,
+      "sprite": "NULL",
+      "sheet": "SHEET_CORES4",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_core_blast",
+      "death": "&ai_null"
+    },
+    {
+      "id": 219,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 220,
+      "sprite": "&SPR_ShovelMimi",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_mimiga_farmer",
+      "death": "&ai_null"
+    },
+    {
+      "id": 221,
+      "sprite": "&SPR_ShovelMimi",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_mimiga_farmer",
+      "death": "&ai_null"
+    },
+    {
+      "id": 222,
+      "sprite": "&SPR_JailBars",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_jailbars",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 223,
+      "sprite": "&SPR_Momo",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_npc_momorin",
+      "death": "&ai_null"
+    },
+    {
+      "id": 224,
+      "sprite": "&SPR_Chie",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 225,
+      "sprite": "&SPR_Megane",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 226,
+      "sprite": "&SPR_Kanpachi2",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_kanpachi_stand",
+      "death": "&ai_null"
+    },
+    {
+      "id": 227,
+      "sprite": "&SPR_Bucket",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 228,
+      "sprite": "&SPR_Droll",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_droll_guard",
+      "death": "&ai_null"
+    },
+    {
+      "id": 229,
+      "sprite": "&SPR_RedFl",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 2,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 230,
+      "sprite": "&SPR_RedFl3",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 2,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 231,
+      "sprite": "&SPR_Rocket",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_rocket",
+      "death": "&ai_null"
+    },
+    {
+      "id": 232,
+      "sprite": "&SPR_BigBat",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_orangebell",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 233,
+      "sprite": "NULL",
+      "sheet": "SHEET_BAT",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_orangebell_baby",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 234,
+      "sprite": "&SPR_RedFl",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 2,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 235,
+      "sprite": "NULL",
+      "sheet": "SHEET_MIDO",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_midorin",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 236,
+      "sprite": "&SPR_Gunfish",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_gunfish",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 237,
+      "sprite": "NULL",
+      "sheet": "SHEET_GUNFSHOT",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_gunfish_shot",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 238,
+      "sprite": "NULL",
+      "sheet": "SHEET_PRESS",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_prox_press_hoz",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 239,
+      "sprite": "&SPR_JailBars2",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 2,
+      "spawn": "&onspawn_cent_cage",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 240,
+      "sprite": "&SPR_JailedMimi",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_mimiga_farmer",
+      "death": "&ai_null"
+    },
+    {
+      "id": 241,
+      "sprite": "NULL",
+      "sheet": "SHEET_CRITTER",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_snap",
+      "update": "&ai_critter",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 242,
+      "sprite": "NULL",
+      "sheet": "SHEET_BAT",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_red_bat",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 243,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_red_bat_spawner",
+      "death": "&ai_null"
+    },
+    {
+      "id": 244,
+      "sprite": "NULL",
+      "sheet": "SHEET_ACID",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_lava_drip",
+      "death": "&ai_null"
+    },
+    {
+      "id": 245,
+      "sprite": "NULL",
+      "sheet": "SHEET_ACID",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_lava_spawner",
+      "death": "&ai_null"
+    },
+    {
+      "id": 246,
+      "sprite": "NULL",
+      "sheet": "SHEET_PRESS",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_press",
+      "update": "&ai_prox_press_vert",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 247,
+      "sprite": "&SPR_Misery2",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_boss_misery",
+      "death": "&ondeath_boss_misery"
+    },
+    {
+      "id": 248,
+      "sprite": "NULL",
+      "sheet": "SHEET_IGORSHOT",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_genericproj",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 249,
+      "sprite": "&SPR_Misery2",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 250,
+      "sprite": "NULL",
+      "sheet": "SHEET_RING",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_misery_ball",
+      "death": "&ai_null"
+    },
+    {
+      "id": 251,
+      "sprite": "NULL",
+      "sheet": "SHEET_SHOCK",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_black_lightning",
+      "death": "&ai_null"
+    },
+    {
+      "id": 252,
+      "sprite": "NULL",
+      "sheet": "SHEET_RING",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_misery_ring",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 253,
+      "sprite": "&SPR_EnCap",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_xp_capsule",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 254,
+      "sprite": "&SPR_Heli",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 8,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_heli",
+      "death": "&ai_null"
+    },
+    {
+      "id": 255,
+      "sprite": "&SPR_HeliBlade",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 4,
+      "spawn": "&onspawn_heliblade1",
+      "update": "&ai_heli_blade",
+      "death": "&ai_null"
+    },
+    {
+      "id": 256,
+      "sprite": "&SPR_Doctor",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_doctor_crowned",
+      "death": "&ai_null"
+    },
+    {
+      "id": 257,
+      "sprite": "NULL",
+      "sheet": "SHEET_CRYSTAL",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_red_crystal",
+      "update": "&ai_red_crystal",
+      "death": "&ai_null"
+    },
+    {
+      "id": 258,
+      "sprite": "&SPR_MimiSleep",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 259,
+      "sprite": "&SPR_Curly",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_curly_carried",
+      "death": "&ai_null"
+    },
+    {
+      "id": 260,
+      "sprite": "NULL",
+      "sheet": "SHEET_MIMI",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_mimiga_caged",
+      "death": "&ai_null"
+    },
+    {
+      "id": 261,
+      "sprite": "&SPR_Chie",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_mimiga_caged",
+      "death": "&ai_null"
+    },
+    {
+      "id": 262,
+      "sprite": "&SPR_Chaco2",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_mimiga_caged",
+      "death": "&ai_null"
+    },
+    {
+      "id": 263,
+      "sprite": "&SPR_DoctorB",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_boss_doctor",
+      "death": "&ondeath_event"
+    },
+    {
+      "id": 264,
+      "sprite": "NULL",
+      "sheet": "SHEET_DOCSHOT",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_doctor_shot",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 265,
+      "sprite": "NULL",
+      "sheet": "SHEET_DOCSHOT",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_doctor_shot_trail",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 266,
+      "sprite": "NULL",
+      "sheet": "SHEET_DOCSHOT",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_doctor_blast",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 267,
+      "sprite": "&SPR_DoctorM",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 4,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_muscle_doctor",
+      "death": "&ondeath_event"
+    },
+    {
+      "id": 268,
+      "sprite": "&SPR_Igor",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 4,
+      "spawn": "&ai_null",
+      "update": "&ai_igor_balcony",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 269,
+      "sprite": "NULL",
+      "sheet": "SHEET_BAT",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_doctor_bat",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 270,
+      "sprite": "NULL",
+      "sheet": "SHEET_REDDOT",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_red_energy",
+      "death": "&ai_null"
+    },
+    {
+      "id": 271,
+      "sprite": "NULL",
+      "sheet": "SHEET_IRONHBLK",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ironh_brick",
+      "death": "&ai_null"
+    },
+    {
+      "id": 272,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_brick_spawner",
+      "death": "&ai_null"
+    },
+    {
+      "id": 273,
+      "sprite": "&SPR_DrollShot",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_droll_shot",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 274,
+      "sprite": "&SPR_Droll",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_droll",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 275,
+      "sprite": "&SPR_Puppy",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_puppy",
+      "update": "&ai_puppy_wag",
+      "death": "&ai_null"
+    },
+    {
+      "id": 276,
+      "sprite": "&SPR_DrollRed",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_red_demon",
+      "death": "&ondeath_red_demon"
+    },
+    {
+      "id": 277,
+      "sprite": "&SPR_DrollShot",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_droll_shot",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 278,
+      "sprite": "&SPR_Littles",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_little_family",
+      "death": "&ai_null"
+    },
+    {
+      "id": 279,
+      "sprite": "NULL",
+      "sheet": "SHEET_BLOCK",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_falling_block",
+      "death": "&ai_null"
+    },
+    {
+      "id": 280,
+      "sprite": "&SPR_Sue",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_sue_teleport_in",
+      "death": "&ai_null"
+    },
+    {
+      "id": 281,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_doctor_ghost",
+      "death": "&ai_null"
+    },
+    {
+      "id": 282,
+      "sprite": "NULL",
+      "sheet": "SHEET_MUCORE",
+      "palette": "PAL2",
+      "objects": 3,
+      "spawn": "&onspawn_ud_minicore",
+      "update": "&ai_udmini_platform",
+      "death": "&ai_null"
+    },
+    {
+      "id": 283,
+      "sprite": "&SPR_MizaMisery",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_misery_frenzied",
+      "death": "&ai_null"
+    },
+    {
+      "id": 284,
+      "sprite": "&SPR_MizaSue",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_sue_frenzied",
+      "death": "&ai_null"
+    },
+    {
+      "id": 285,
+      "sprite": "NULL",
+      "sheet": "SHEET_CORES4",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ud_spinner",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 286,
+      "sprite": "NULL",
+      "sheet": "SHEET_CORES4",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ud_spinner_trail",
+      "death": "&ai_null"
+    },
+    {
+      "id": 287,
+      "sprite": "NULL",
+      "sheet": "SHEET_CORES4",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ud_smoke",
+      "death": "&ai_null"
+    },
+    {
+      "id": 288,
+      "sprite": "NULL",
+      "sheet": "SHEET_ROCK",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ud_pellet",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 289,
+      "sprite": "NULL",
+      "sheet": "SHEET_CRITTER",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_misery_critter",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 290,
+      "sprite": "NULL",
+      "sheet": "SHEET_BAT",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_misery_bat",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 291,
+      "sprite": "NULL",
+      "sheet": "SHEET_MUCORE",
+      "palette": "PAL2",
+      "objects": 3,
+      "spawn": "&onspawn_ud_minicore",
+      "update": "&ai_udmini_idle",
+      "death": "&ai_null"
+    },
+    {
+      "id": 292,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_quake",
+      "death": "&ai_null"
+    },
+    {
+      "id": 293,
+      "sprite": "NULL",
+      "sheet": "SHEET_CORES4",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ud_blast",
+      "death": "&ai_null"
+    },
+    {
+      "id": 294,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_block_spawner",
+      "death": "&ai_null"
+    },
+    {
+      "id": 295,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 296,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_cloud_spawner",
+      "update": "&ai_cloud_spawner",
+      "death": "&ai_null"
+    },
+    {
+      "id": 297,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 298,
+      "sprite": "&SPR_DoctorIntro",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_intro_doctor",
+      "death": "&ai_null"
+    },
+    {
+      "id": 299,
+      "sprite": "&SPR_BubbleIntro",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 4,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_intro_kings",
+      "death": "&ai_null"
+    },
+    {
+      "id": 300,
+      "sprite": "&SPR_CrownIntro",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_intro_crown",
+      "death": "&ai_null"
+    },
+    {
+      "id": 301,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_null",
+      "death": "&ondeath_nodrop"
+    },
+    {
+      "id": 302,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_scroll_ctrl",
+      "death": "&ai_null"
+    },
+    {
+      "id": 303,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 304,
+      "sprite": "NULL",
+      "sheet": "SHEET_GAUDI",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_gaudi_patient",
+      "update": "&ai_gaudi_patient",
+      "death": "&ai_null"
+    },
+    {
+      "id": 305,
+      "sprite": "&SPR_BabyPuppy",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_baby_puppy",
+      "update": "&ai_baby_puppy",
+      "death": "&ai_null"
+    },
+    {
+      "id": 306,
+      "sprite": "&SPR_BalrogMedic",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_balrog_medic",
+      "update": "&ai_balrog_medic",
+      "death": "&ai_null"
+    },
+    {
+      "id": 307,
+      "sprite": "&SPR_Santa",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_mimiga_caged",
+      "death": "&ai_null"
+    },
+    {
+      "id": 308,
+      "sprite": "NULL",
+      "sheet": "SHEET_STUMPY",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_stumpy",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 309,
+      "sprite": "NULL",
+      "sheet": "SHEET_BUTE",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_bute_flying",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 310,
+      "sprite": "NULL",
+      "sheet": "SHEET_BUTE",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_bute_sword",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 311,
+      "sprite": "NULL",
+      "sheet": "SHEET_BUTE",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_bute_archer",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 312,
+      "sprite": "NULL",
+      "sheet": "SHEET_BUTEARW",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_bute_arrow",
+      "death": "&ai_null"
+    },
+    {
+      "id": 313,
+      "sprite": "NULL",
+      "sheet": "SHEET_MAPI",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ma_pignon",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 314,
+      "sprite": "NULL",
+      "sheet": "SHEET_ROCK",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ma_pignon_rock",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 315,
+      "sprite": "NULL",
+      "sheet": "SHEET_MAPI",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ma_pignon_clone",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 316,
+      "sprite": "NULL",
+      "sheet": "SHEET_BUTEDIE",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_bute_dying",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 317,
+      "sprite": "&SPR_Mesa",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_mesa",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 318,
+      "sprite": "&SPR_Mesa",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_bute_dying",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 319,
+      "sprite": "&SPR_ToroBlock",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_mesa_block",
+      "death": "&ai_null"
+    },
+    {
+      "id": 320,
+      "sprite": "&SPR_Curly",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_curly_hell",
+      "update": "&ai_curly_hell",
+      "death": "&ai_null"
+    },
+    {
+      "id": 321,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 322,
+      "sprite": "NULL",
+      "sheet": "SHEET_DELEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_deleet",
+      "update": "&ai_deleet",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 323,
+      "sprite": "NULL",
+      "sheet": "SHEET_BUTE",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_bute_falling",
+      "update": "&ai_bute_falling",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 324,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_bute_spawner",
+      "update": "&ai_bute_spawner",
+      "death": "&ai_null"
+    },
+    {
+      "id": 325,
+      "sprite": "NULL",
+      "sheet": "SHEET_HPLIT",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_hp_lightning",
+      "update": "&ai_hp_lightning",
+      "death": "&ai_null"
+    },
+    {
+      "id": 326,
+      "sprite": "&SPR_TurnHuman",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_turning_human",
+      "death": "&ai_null"
+    },
+    {
+      "id": 327,
+      "sprite": "NULL",
+      "sheet": "SHEET_AHCHOO",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ahchoo",
+      "death": "&ai_null"
+    },
+    {
+      "id": 328,
+      "sprite": "&SPR_Transmg",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 329,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 330,
+      "sprite": "NULL",
+      "sheet": "SHEET_ROLLING",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_rolling",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 331,
+      "sprite": "NULL",
+      "sheet": "SHEET_BONE",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ballos_bone",
+      "death": "&ai_null"
+    },
+    {
+      "id": 332,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ballos_bone_spawner",
+      "death": "&ai_null"
+    },
+    {
+      "id": 333,
+      "sprite": "NULL",
+      "sheet": "SHEET_TARGET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ballos_target",
+      "death": "&ai_null"
+    },
+    {
+      "id": 334,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 335,
+      "sprite": "NULL",
+      "sheet": "SHEET_IKACHAN",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ikachan",
+      "death": "&ai_null"
+    },
+    {
+      "id": 336,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ikachan_spawner",
+      "death": "&ai_null"
+    },
+    {
+      "id": 337,
+      "sprite": "&SPR_Droll3",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_numahachi",
+      "death": "&ai_null"
+    },
+    {
+      "id": 338,
+      "sprite": "NULL",
+      "sheet": "SHEET_DEVIL",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_green_devil",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 339,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_green_devil_spawner",
+      "death": "&ai_null"
+    },
+    {
+      "id": 340,
+      "sprite": "&SPR_BallosP",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 4,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ballos_priest",
+      "death": "&ondeath_ballosp"
+    },
+    {
+      "id": 341,
+      "sprite": "&SPR_BallosSm",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 342,
+      "sprite": "NULL",
+      "sheet": "SHEET_ROT",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ballos_rotator",
+      "death": "&ai_null"
+    },
+    {
+      "id": 343,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 344,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 345,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 346,
+      "sprite": "NULL",
+      "sheet": "SHEET_PLATF",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ballos_platform",
+      "death": "&ai_null"
+    },
+    {
+      "id": 347,
+      "sprite": "&SPR_Hoppy",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&ai_null",
+      "update": "&ai_hoppy",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 348,
+      "sprite": "&SPR_Spikes",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ballos_spikes",
+      "death": "&ai_null"
+    },
+    {
+      "id": 349,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 0,
+      "spawn": "&onspawn_statue_base",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 350,
+      "sprite": "NULL",
+      "sheet": "SHEET_BUTE",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_bute_archer_red",
+      "update": "&ai_bute_archer_red",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 351,
+      "sprite": "&SPR_Statue",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 2,
+      "spawn": "&onspawn_statue",
+      "update": "&ai_statue",
+      "death": "&ai_null"
+    },
+    {
+      "id": 352,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&onspawn_the_cast",
+      "update": "&ai_the_cast",
+      "death": "&ai_null"
+    },
+    {
+      "id": 353,
+      "sprite": "NULL",
+      "sheet": "SHEET_BUTEDIE",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_bute_sword_red",
+      "update": "&ai_bute_sword_red",
+      "death": "&ondeath_default"
+    },
+    {
+      "id": 354,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_wall_collapser",
+      "death": "&ai_null"
+    },
+    {
+      "id": 355,
+      "sprite": "&SPR_BlgPassngr",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_balrog_passenger",
+      "death": "&ai_null"
+    },
+    {
+      "id": 356,
+      "sprite": "&SPR_BalrogFly",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_balrog_flying",
+      "death": "&ai_null"
+    },
+    {
+      "id": 357,
+      "sprite": "&SPR_PuppyGhost",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_puppy_ghost",
+      "death": "&ai_null"
+    },
+    {
+      "id": 358,
+      "sprite": "&SPR_MiseryWind",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_misery_wind",
+      "death": "&ai_null"
+    },
+    {
+      "id": 359,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_drip_generator",
+      "death": "&ai_null"
+    },
+    {
+      "id": 360,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 2,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 361,
+      "sprite": "&SPR_Omega",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 6,
+      "spawn": "&onspawn_omega",
+      "update": "&ai_omega",
+      "death": "&ondeath_omega"
+    },
+    {
+      "id": 362,
+      "sprite": "&SPR_Balfrog1",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 6,
+      "spawn": "&onspawn_balfrog",
+      "update": "&ai_balfrog",
+      "death": "&ondeath_balfrog"
+    },
+    {
+      "id": 363,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 4,
+      "spawn": "&onspawn_monsterx",
+      "update": "&ai_monsterx",
+      "death": "&ondeath_monsterx"
+    },
+    {
+      "id": 364,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_core",
+      "update": "&ai_core",
+      "death": "&ondeath_core"
+    },
+    {
+      "id": 365,
+      "sprite": "&SPR_Ironh",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&onspawn_ironhead",
+      "update": "&ai_ironhead",
+      "death": "&ondeath_ironhead"
+    },
+    {
+      "id": 366,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 3,
+      "spawn": "&onspawn_sisters",
+      "update": "&ai_sisters",
+      "death": "&ondeath_sisters"
+    },
+    {
+      "id": 367,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 0,
+      "spawn": "&onspawn_undead_core",
+      "update": "&ai_undead_core",
+      "death": "&ai_null"
+    },
+    {
+      "id": 368,
+      "sprite": "&SPR_HeavyPress",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 12,
+      "spawn": "&onspawn_heavypress",
+      "update": "&ai_heavypress",
+      "death": "&ondeath_heavypress"
+    },
+    {
+      "id": 369,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 0,
+      "spawn": "&onspawn_ballos",
+      "update": "&ai_ballos_f1",
+      "death": "&ondeath_ballos"
+    },
+    {
+      "id": 370,
+      "sprite": "&SPR_CoreFront",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 6,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_core_front",
+      "death": "&ai_null"
+    },
+    {
+      "id": 371,
+      "sprite": "&SPR_CoreBack",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 9,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_core_back",
+      "death": "&ai_null"
+    },
+    {
+      "id": 372,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 4,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_minicore",
+      "death": "&ai_null"
+    },
+    {
+      "id": 373,
+      "sprite": "NULL",
+      "sheet": "SHEET_OMGLEG",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_omega_leg",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 374,
+      "sprite": "&SPR_OmgStrut",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_omega_strut",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 375,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&onspawn_x_tread",
+      "update": "&ai_x_tread",
+      "death": "&ai_null"
+    },
+    {
+      "id": 376,
+      "sprite": "&SPR_XDoor",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 4,
+      "spawn": "&onspawn_x_door",
+      "update": "&ai_x_door",
+      "death": "&ai_null"
+    },
+    {
+      "id": 377,
+      "sprite": "NULL",
+      "sheet": "SHEET_XTARGET",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_x_target",
+      "update": "&ai_x_target",
+      "death": "&ondeath_x_target"
+    },
+    {
+      "id": 378,
+      "sprite": "&SPR_XInts",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 6,
+      "spawn": "&onspawn_x_internals",
+      "update": "&ai_x_internals",
+      "death": "&ai_null"
+    },
+    {
+      "id": 379,
+      "sprite": "&SPR_SisBody",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 2,
+      "spawn": "&onspawn_sisters_body",
+      "update": "&ai_sisters_body",
+      "death": "&ai_null"
+    },
+    {
+      "id": 380,
+      "sprite": "NULL",
+      "sheet": "SHEET_SISHEAD",
+      "palette": "PAL3",
+      "objects": 1,
+      "spawn": "&onspawn_sisters_head",
+      "update": "&ai_sisters_head",
+      "death": "&ai_null"
+    },
+    {
+      "id": 381,
+      "sprite": "&SPR_UCoreFront",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 6,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_undead_core_front",
+      "death": "&ai_null"
+    },
+    {
+      "id": 382,
+      "sprite": "&SPR_UCoreBack",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 9,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_undead_core_back",
+      "death": "&ai_null"
+    },
+    {
+      "id": 383,
+      "sprite": "&SPR_UCoreMouth",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 2,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_undead_core_face",
+      "death": "&ai_null"
+    },
+    {
+      "id": 384,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_hpress_shield",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 385,
+      "sprite": "&SPR_Ballos",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 16,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 386,
+      "sprite": "&SPR_BallosEye",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 1,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ballos_eye",
+      "death": "&ai_null"
+    },
+    {
+      "id": 387,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_null",
+      "death": "&ai_null"
+    },
+    {
+      "id": 388,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 0,
+      "spawn": "&onspawn_ballos",
+      "update": "&ai_ballos_f2",
+      "death": "&ondeath_ballos"
+    },
+    {
+      "id": 389,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL3",
+      "objects": 0,
+      "spawn": "&onspawn_ballos",
+      "update": "&ai_ballos_f3",
+      "death": "&ondeath_ballos"
+    },
+    {
+      "id": 390,
+      "sprite": "&SPR_Sega",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 3,
+      "spawn": "&onspawn_segalogo",
+      "update": "&ai_segalogo",
+      "death": "&ai_null"
+    },
+    {
+      "id": 391,
+      "sprite": "&SPR_Sega2",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 3,
+      "spawn": "&onspawn_segalogo",
+      "update": "&ai_segalogo",
+      "death": "&ai_null"
+    },
+    {
+      "id": 392,
+      "sprite": "&SPR_Balrog",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_balrog_splash",
+      "update": "&ai_balrog_splash",
+      "death": "&ai_null"
+    },
+    {
+      "id": 393,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&ai_null",
+      "update": "&ai_trigger_special",
+      "death": "&ai_null"
+    },
+    {
+      "id": 394,
+      "sprite": "&SPR_HeliBlade2",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 3,
+      "spawn": "&onspawn_heliblade2",
+      "update": "&ai_heli_blade",
+      "death": "&ai_null"
+    },
+    {
+      "id": 395,
+      "sprite": "&SPR_LevelUp",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_lvlupdn",
+      "update": "&ai_lvlupdn",
+      "death": "&ai_null"
+    },
+    {
+      "id": 396,
+      "sprite": "&SPR_J_LevelUp",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_lvlupdn",
+      "update": "&ai_lvlupdn",
+      "death": "&ai_null"
+    },
+    {
+      "id": 397,
+      "sprite": "&SPR_LevelDown",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_lvlupdn",
+      "update": "&ai_lvlupdn",
+      "death": "&ai_null"
+    },
+    {
+      "id": 398,
+      "sprite": "&SPR_J_LevelDown",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_lvlupdn",
+      "update": "&ai_lvlupdn",
+      "death": "&ai_null"
+    },
+    {
+      "id": 399,
+      "sprite": "&SPR_Empty",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_lvlupdn",
+      "update": "&ai_lvlupdn",
+      "death": "&ai_null"
+    },
+    {
+      "id": 400,
+      "sprite": "&SPR_J_Empty",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_lvlupdn",
+      "update": "&ai_lvlupdn",
+      "death": "&ai_null"
+    },
+    {
+      "id": 401,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 12,
+      "spawn": "&onspawn_cloud",
+      "update": "&ai_cloud",
+      "death": "&ai_null"
+    },
+    {
+      "id": 402,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 3,
+      "spawn": "&onspawn_cloud",
+      "update": "&ai_cloud",
+      "death": "&ai_null"
+    },
+    {
+      "id": 403,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 3,
+      "spawn": "&onspawn_cloud",
+      "update": "&ai_cloud",
+      "death": "&ai_null"
+    },
+    {
+      "id": 404,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL2",
+      "objects": 1,
+      "spawn": "&onspawn_cloud",
+      "update": "&ai_cloud",
+      "death": "&ai_null"
+    },
+    {
+      "id": 405,
+      "sprite": "&SPR_DoctorBlood",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&ai_null",
+      "update": "&ai_doctorm_bleed",
+      "death": "&ai_null"
+    },
+    {
+      "id": 406,
+      "sprite": "&SPR_DocDie",
+      "sheet": "NOSHEET",
+      "palette": "PAL1",
+      "objects": 2,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_doctorm_die",
+      "death": "&ai_null"
+    },
+    {
+      "id": 407,
+      "sprite": "NULL",
+      "sheet": "SHEET_MUCORE",
+      "palette": "PAL2",
+      "objects": 3,
+      "spawn": "&onspawn_udmini_rotator",
+      "update": "&ai_udmini_rotator",
+      "death": "&ai_null"
+    },
+    {
+      "id": 408,
+      "sprite": "NULL",
+      "sheet": "NOSHEET",
+      "palette": "PAL0",
+      "objects": 0,
+      "spawn": "&onspawn_persistent",
+      "update": "&ai_ud_hitbox",
+      "death": "&ai_null"
+    }
+  ]
+}

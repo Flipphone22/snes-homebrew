@@ -1,0 +1,26 @@
+{
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "path": "src/db/back.c",
+  "sha256": "36c8771d2a6158f837ece3839a01bf4ab497a0c66e789c5848adf4e67b48884a",
+  "art_sha256": {
+    "res/back/bk0.bmp": "b2461615e1cadd08dbdcd66907fa1470e70da47b8901deecec408992c83ff3a3",
+    "res/back/bkBlack.bmp": "b6349976063314f848192bdacfd2f9b7225d56e9ba79e8e15fe35f50f3c5b6c8",
+    "res/back/bkCent.png": "ead043b1e011d7c4fb0020ac17e32478ea2331c905f87345864edd7ac44b43fb",
+    "res/back/bkEggs.png": "c26385e51059069c12649f649f2e270d57f62ae4a8104998236564e210ef4783",
+    "res/back/bkFall.png": "7ae492f1420158bd1e61d7593b4f974242067edca7078c2ea2ec12ed35af7caa",
+    "res/back/bkGard.bmp": "cb64e85806b9c806f2e749eca9ac0fbbf9ea60d7810a61242333fa23007a689e",
+    "res/back/bkGrass.png": "3e169eeab488e3d41990948478528a5a27f405dd39e8b07217750262766cc95c",
+    "res/back/bkGrayRegu.png": "428799d360b81ad3983820de634bd12d046d2bb9d53102ef6a6e7b204b2e6874",
+    "res/back/bkHell.png": "5b0dd48f70a3c8d9a08844e30fa823f4f7699650bccc78977c7447c8f920cd8a",
+    "res/back/bkMaze.bmp": "d6d9a2b66d3dfca9d7c1f5e5fac98541aa88d8edd35c731738a12cab88501716",
+    "res/back/bkMimi.png": "792830287ef70ff672ed4f2fe435fe6f39ac884dc7db4099c9508d53c314396b",
+    "res/back/bkMimiRegu.png": "8f2908631894ad3d70eca52c8454fa38928afaa3851dc3179736fc05b631daa4",
+    "res/back/bkMoonBottom.png": "2b20d88ea8e028b8db8c323a58099a5f2591b4b8bde74bc09f2177d5c0d812a5",
+    "res/back/bkMoonTop.png": "834ad8820cf630d2a5f7ef36947f1b424b335eebcb16c6d228d05650dd835e80",
+    "res/back/bkRed.bmp": "14e942de3ca7bcb3be6e134b680d497c1f511f223af5fb8abbe6eda8124d46f4",
+    "res/back/bkSand.png": "c77def097b31717ae4606037659dd68c1a153a16869dc63d51aede6f09c546f3",
+    "res/back/bkStream.png": "fe67875bbe51ad1e00114c44b522af4033b923f8a1066a88314176b0cb181c37",
+    "res/back/bkMoon.bmp": "cb5dedada424903ffec709739d69223f85c7f1b09e7ff859ce97527e8458afb7",
+    "res/back/bkFog.bmp": "aaaaac68b8ec7d7fab6fb7a2cf59d903eca90201b9361288068d3a1a25f7dcf6"
+  }
+}

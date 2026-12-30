@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/tilderain/cave-story-gba",
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "path": "src/ai/basic.c",
+  "source_sha256": "82a634356524c0d59a467b406d30ce604909f6027f6dce502bdfc00e7258fca0",
+  "functions": [
+    "onspawn_lightning",
+    "ai_lightning"
+  ],
+  "sha256": "c9fbd44f1adea4b72f85a098274cf338e1c75cb1e70924cbf098b0961652d53c"
+}

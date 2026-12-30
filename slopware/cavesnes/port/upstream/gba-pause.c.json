@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/tilderain/cave-story-gba",
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "sha256": "bdf223b5be720c1fce94e104697ef33b587fd51015e63592581d9e277228e28a",
+  "art_sha256": {
+    "res/font_blue.png": "9d82431bda0b7f9c51d4b482d2035d6bd629dfb3fd304e72fd55bb6924fc554c",
+    "res/itemsel.png": "f8ac8630ff575723b6b5f1af804578aaace76ff626156dab86abe0a5046f45ce",
+    "res/menutext_en.png": "b38c0356f3a31260b602a1d38b0f724a5606bc694269262799e031ebb8d532d6",
+    "res/menutext_ja.png": "8ac0db35ebf3fd89b76a4cea9dca12da4f36e505799d916a4e776ebd135cd694"
+  }
+}

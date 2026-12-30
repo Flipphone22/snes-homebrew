@@ -1,0 +1,520 @@
+{
+  "upstream": "https://github.com/tilderain/cave-story-gba",
+  "revision": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "snes_baseline": "b4f238b3",
+  "policy": "Platform-neutral AI timing/physics and pickup fixes; retain SNES resources, fixed entity layout, and credits safety checks",
+  "files": [
+    {
+      "file": "src/ai/almond.c",
+      "applied_blocks": 3,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/balcony.c",
+      "applied_blocks": 5,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/balfrog.c",
+      "applied_blocks": 5,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 557,
+          "upstream_text": "\t\teffect_create_damage(e->damage_value - b->damage, e, 0, 0);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/ballos.c",
+      "applied_blocks": 20,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 626,
+          "upstream_text": "\t\t\teffect_smoke_burst(e->x>>CSF, e->y>>CSF, 120, 3);\n\t\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 758,
+          "upstream_text": "\t\t\teffect_smoke_burst((e->x>>CSF)-4, e->y>>CSF, 4, 10);\n"
+        },
+        {
+          "baseline_line": 760,
+          "upstream_text": "\t\t\teffect_smoke_burst((e->x>>CSF)+4, e->y>>CSF, 4, 10);\n"
+        },
+        {
+          "baseline_line": 925,
+          "upstream_text": "\t\t\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/ballos2.c",
+      "applied_blocks": 10,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 130,
+          "upstream_text": "\t\t\t\teffect_smoke_burst(e->x>>CSF, (e->y>>CSF) - e->hit_box.top, 4, 8);\n"
+        },
+        {
+          "baseline_line": 181,
+          "upstream_text": "\t\t\t\teffect_smoke_burst(e->x>>CSF, (e->y>>CSF) + e->hit_box.bottom, 4, 8);\n"
+        },
+        {
+          "baseline_line": 403,
+          "upstream_text": "\t\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n\t\t\tSMOKE_AREA((e->x>>CSF)-8, (e->y>>CSF)-8, 16, 16, 16);\n"
+        },
+        {
+          "baseline_line": 605,
+          "upstream_text": "\t\t\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 636,
+          "upstream_text": "\t\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 693,
+          "upstream_text": "\t\t\t\tSMOKE_AREA(e->x >> CSF, e->y >> CSF, 8, 8, 4);\n\t\t\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/balrog.c",
+      "applied_blocks": 19,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 805,
+          "upstream_text": "\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/basic.c",
+      "applied_blocks": 19,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 190,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 559,
+          "upstream_text": "\t\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 596,
+          "upstream_text": "#ifdef TRUE\n"
+        },
+        {
+          "baseline_line": 812,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/bat.c",
+      "applied_blocks": 14,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/cemetery.c",
+      "applied_blocks": 5,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 596,
+          "upstream_text": "\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/cent.c",
+      "applied_blocks": 24,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 412,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 413,
+          "upstream_text": "\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 784,
+          "upstream_text": "\t\t\t\teffect_smoke_burst(xx, yy, 8, 4);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/core.c",
+      "applied_blocks": 24,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 124,
+          "upstream_text": "\tSHEET_LOAD(&SPR_MiniCore1, 1, 16, mframeindex[0], 1, 0,0);\n\tSHEET_LOAD(&SPR_MiniCore2, 1, 16, mframeindex[1], 1, 0,0);\n\tSHEET_LOAD(&SPR_MiniCore3, 1, 12, mframeindex[2], 1, 0,0);\n\tSHEET_LOAD(&SPR_MiniCore4, 1, 4, mframeindex[3], 1, 0,0);\n\tSHEET_LOAD(&SPR_MiniCore5, 1, 2, mframeindex[4], 1, 0,0);\n"
+        },
+        {
+          "baseline_line": 474,
+          "upstream_text": "\te->sprite_count = 5;\n"
+        },
+        {
+          "baseline_line": 480,
+          "upstream_text": "\te->sprite[1] = (VDPSprite) { // Back left (16\u00d732)\n"
+        },
+        {
+          "baseline_line": 485,
+          "upstream_text": "\te->sprite[2] = (VDPSprite) { // Back right (8\u00d732)\n\t\t.x = px + 20 + 128, .y = py - 20 + 128,\n\t\t.size = SPRITE_SIZE(1, 4),\n\t\t.attr = TILE_ATTR(PAL2,0,0,0,mframeindex[2] + 8)\n\t};\n\te->sprite[3] = (VDPSprite) { // Bottom-Face\n"
+        },
+        {
+          "baseline_line": 490,
+          "upstream_text": "\te->sprite[4] = (VDPSprite) { // Bottom-Back\n"
+        },
+        {
+          "baseline_line": 512,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 522,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/critter.c",
+      "applied_blocks": 1,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/curly.c",
+      "applied_blocks": 10,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 464,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 467,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n\t\teffect_create_misc(EFF_MGUN_HIT, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/curly_ai.c",
+      "applied_blocks": 1,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 374,
+          "upstream_text": "\tconst SpriteDefinition *sd = curly_mgun ? &SPR_MGun : &SPR_Polar;\n"
+        },
+        {
+          "baseline_line": 383,
+          "upstream_text": "\t\t\tDMA_doDma(DMA_VRAM, (uint32_t) (SPR_TILES(sd,0,0)+(96>>2)), e->vramindex << 5, 48, 2);\n"
+        },
+        {
+          "baseline_line": 392,
+          "upstream_text": "\t\tDMA_doDma(DMA_VRAM, (uint32_t) SPR_TILES(sd,0,0), e->vramindex << 5, 48, 2);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/doctor.c",
+      "applied_blocks": 6,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 260,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 287,
+          "upstream_text": "\n\t\t\tif(entities_count_by_type(OBJ_DOCTOR_SHOT_TRAIL) < 22)\n\t\t\t\tentity_create(e->x, e->y, OBJ_DOCTOR_SHOT_TRAIL, 0);\n"
+        },
+        {
+          "baseline_line": 315,
+          "upstream_text": "\tif (e->timer % 4 == 1)\n\t\tif(entities_count_by_type(OBJ_DOCTOR_SHOT_TRAIL) < 22)\n\t\t\tentity_create(e->x, e->y, OBJ_DOCTOR_SHOT_TRAIL, 0);\n\n"
+        },
+        {
+          "baseline_line": 316,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 318,
+          "upstream_text": "\t}\n}\n\n// trail effect for doctor wave shot and blast\n// Matches CSE2 ActNpc265: 3-frame animation, 3 ticks per frame, then self-destruct\nvoid ai_doctor_shot_trail(Entity *e) {\n\tif(e->state == 0) {\n\t\te->state = 1;\n\t\te->frame = 1;\t// trail uses frames 1-3 (frame 0 is the wave shot)\n\t}\n\n\tif(++e->animtime > 3) {\n\t\te->animtime = 0;\n\t\tif(++e->frame > 3)\n\t\t\te->state = STATE_DELETE;\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/doctorm.c",
+      "applied_blocks": 4,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/door.c",
+      "applied_blocks": 2,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/eggs.c",
+      "applied_blocks": 17,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/eggs2.c",
+      "applied_blocks": 9,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 18,
+          "upstream_text": "\t\teffect_create_damage(e->damage_value, e, 0, 0);\n"
+        },
+        {
+          "baseline_line": 127,
+          "upstream_text": "\t\t\t\tSMOKE_AREA((e->x>>CSF)-1, (e->y>>CSF)-1, 2, 2, 4);\n\t\t\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n\t\t\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 207,
+          "upstream_text": "\t\t\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n\t\t\t\teffect_create_smoke(e->x >> CSF, e->y >> CSF);\n\t\t\t\teffect_create_smoke(e->x >> CSF, e->y >> CSF);\n\t\t\t\tSMOKE_AREA((e->x>>CSF)-1, (e->y>>CSF)-1, 2, 2, 4);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/endgame.c",
+      "applied_blocks": 6,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 24,
+          "upstream_text": "\t\t\tcloud->y_speed = -0xFFF >> e->timer2;\t// each type half as fast as the last\n"
+        },
+        {
+          "baseline_line": 28,
+          "upstream_text": "\t\t\tcloud->x_speed = -0x3FF >> e->timer2;\n"
+        },
+        {
+          "baseline_line": 462,
+          "upstream_text": "\tif(obj != OBJ_BALROG_MEDIC) e->sprite_count--;\n"
+        },
+        {
+          "baseline_line": 468,
+          "upstream_text": "\tconst AnimationFrame *f = npc_info[obj].sprite->animations[0]->frames[e->frame];\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/fan.c",
+      "applied_blocks": 4,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/hell.c",
+      "applied_blocks": 15,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 547,
+          "upstream_text": "\t\t\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n\t\t\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n\t\t\t\teffect_create_smoke(e->x>>CSF, e->y>>CSF);\n"
+        },
+        {
+          "baseline_line": 560,
+          "upstream_text": "\t\t\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/hpress.c",
+      "applied_blocks": 13,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 126,
+          "upstream_text": "\t\t\t\teffect_smoke_burst(e->x>>CSF, (e->y>>CSF) + e->hit_box.bottom, 8, 5);\n"
+        },
+        {
+          "baseline_line": 211,
+          "upstream_text": "\t\t\t\tuint16_t bright_sym[4] = { saturate_color(0x888), saturate_color(0xAAA), saturate_color(0xCCC), saturate_color(0xEEE) };\n"
+        },
+        {
+          "baseline_line": 214,
+          "upstream_text": "\t\t\t\tuint16_t sym_buf[4];\n\t\t\t\tfor(int i = 0; i < 4; i++) sym_buf[i] = saturate_color(PAL_Sym[6+i]);\n\t\t\t\tDMA_queueDma(DMA_CRAM, (uint32_t) sym_buf, 22<<1, 4, 2);\n"
+        },
+        {
+          "baseline_line": 236,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n\t\teffect_create_smoke(e->x >> CSF, (e->y >> CSF) + e->hit_box.bottom);\n"
+        },
+        {
+          "baseline_line": 238,
+          "upstream_text": "\t\teffect_smoke_burst(e->x>>CSF, (e->y>>CSF) + e->hit_box.bottom - 7, 4, 3);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/igor.c",
+      "applied_blocks": 12,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 255,
+          "upstream_text": "\t\teffect_smoke_burst(e->x>>CSF, (e->y>>CSF) - 8, 8, 3);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/ironhead.c",
+      "applied_blocks": 6,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/lastcave.c",
+      "applied_blocks": 4,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 166,
+          "upstream_text": "\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/maze.c",
+      "applied_blocks": 24,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 561,
+          "upstream_text": "\t\t\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        },
+        {
+          "baseline_line": 606,
+          "upstream_text": "\t\t\t\teffect_smoke_burst(e->x>>CSF, e->y>>CSF, 8, 8);\n"
+        },
+        {
+          "baseline_line": 828,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/mimiga.c",
+      "applied_blocks": 0,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 40,
+          "upstream_text": "\t\t\t\tTILES_QUEUE(SPR_TILES(&SPR_Chaco2, 0, 0), e->vramindex, 4);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/misery.c",
+      "applied_blocks": 19,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 658,
+          "upstream_text": "\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/miza.c",
+      "applied_blocks": 3,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/monsterx.c",
+      "applied_blocks": 3,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 405,
+          "upstream_text": "\tVDPSprite a = (VDPSprite) {\n"
+        },
+        {
+          "baseline_line": 410,
+          "upstream_text": "\tVDPSprite b = (VDPSprite) {\n"
+        },
+        {
+          "baseline_line": 415,
+          "upstream_text": "\tVDPSprite c = (VDPSprite) {\n"
+        },
+        {
+          "baseline_line": 420,
+          "upstream_text": "\tvdp_sprite_add(&a);\n\tvdp_sprite_add(&b); vdp_sprite_add(&c);\n"
+        },
+        {
+          "baseline_line": 532,
+          "upstream_text": "\tVDPSprite half = (VDPSprite) {\n"
+        },
+        {
+          "baseline_line": 536,
+          "upstream_text": "\tvdp_sprite_add(&half);\n"
+        },
+        {
+          "baseline_line": 669,
+          "upstream_text": "\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/omega.c",
+      "applied_blocks": 6,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 394,
+          "upstream_text": "\t\t\t\teffect_create_misc(EFF_DISSIPATE, px, py, FALSE);\n"
+        },
+        {
+          "baseline_line": 412,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/oside.c",
+      "applied_blocks": 5,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 2,
+          "upstream_text": "#include \"gba_video.h\"\n"
+        },
+        {
+          "baseline_line": 137,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/regu.c",
+      "applied_blocks": 7,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/sand.c",
+      "applied_blocks": 20,
+      "retained_snes_blocks": [
+        {
+          "baseline_line": 31,
+          "upstream_text": "\t\tfor(uint8_t i = 0; i < 10; i++) {\n\t\t\tentity_create(e->x, e->y, OBJ_POLISHBABY, 0);\n\t\t}\n\t\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n\t\tSMOKE_AREA((e->x >> CSF) - 16, (e->y >> CSF) - 16, 32, 32, 8);\n\t\tsound_play(SND_FUNNY_EXPLODE, 5);\n"
+        },
+        {
+          "baseline_line": 782,
+          "upstream_text": "\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n"
+        }
+      ]
+    },
+    {
+      "file": "src/ai/sisters.c",
+      "applied_blocks": 3,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/toroko.c",
+      "applied_blocks": 15,
+      "retained_snes_blocks": []
+    },
+    {
+      "file": "src/ai/weed.c",
+      "applied_blocks": 9,
+      "retained_snes_blocks": []
+    }
+  ],
+  "additional_adaptations": [
+    "src/ai/item.c and src/entity.c: coupled pickup and XP-drop changes; cache wall samples; stop XP creation when pool is full; slope overlap converted to subpixels",
+    "Return unsigned 16-bit RNG on SNES; do not let new modulo ranges become negative",
+    "Keep static SNES palette arrays; upstream saturation uses GBA palette semantics",
+    "Retain commented smoke-clear call: native smoke/effects backend does not implement it",
+    "Whimsical Star level-up hook is deferred with the missing native star/effects backend"
+  ],
+  "second_batch": [
+    "Undead Core state machinery and collision targets restored; native sprite helper retained; spinner positions use int32_t; target damage is forwarded; shields join bullet broad phase",
+    "Latest machinegun recoil adapted without GBA sprite splitting",
+    "Stage lookup/replacement bounds, bounded SLZ output/back-references and stage dimensions; measured Outer Wall loading overflow fixed by 76-byte capacity increase",
+    "Native loader audits 95 source maps and 94 compiled/atlas-remapped maps against measured capacity",
+    "Core and Toroko statement macros use standard C for vbcc; nullable water/throw-block dependencies are guarded"
+  ]
+}

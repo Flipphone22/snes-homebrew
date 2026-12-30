@@ -1,0 +1,28 @@
+void ActFlash_Flash(void)
+{
+	++flash.cnt;
+
+	flash.rect1.left = 0;
+	flash.rect1.right = 0;
+	flash.rect1.top = 0;
+	flash.rect1.bottom = 0;
+
+	if (flash.cnt / 2 % 2)
+	{
+		flash.rect2.top = 0;
+		flash.rect2.bottom = WINDOW_HEIGHT;
+		flash.rect2.left = 0;
+		flash.rect2.right = WINDOW_WIDTH;
+	}
+	else
+	{
+		flash.rect2.left = 0;
+		flash.rect2.right = 0;
+		flash.rect2.top = 0;
+		flash.rect2.bottom = 0;
+	}
+
+	if (flash.cnt > 20)
+		flash.flag = FALSE;
+}
+

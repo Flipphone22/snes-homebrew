@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/gameblabla/CSE2",
+  "commit": "f957b05ad29dd19e30c53c99fb312f444d769149",
+  "path": "src/Flash.cpp",
+  "source_sha256": "0839929cc31d7bd1aaf8c7d4fc5fc2dc9f03cd0fbed655658547f6ec06a4b0d9",
+  "extracted_function": "ActFlash_Explosion",
+  "sha256": "134b8bf9272b736e1011a283455bacb124e3f4894b7e4c31880b3cc456bf4ba0"
+}

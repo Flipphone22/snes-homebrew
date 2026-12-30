@@ -1,0 +1,8 @@
+# The build checks many files by hash: the same bytes on every system.
+* text=auto eol=lf
+*.png binary
+*.bmp binary
+*.pbm binary
+# Kept exactly as extracted
+/port/upstream/*.txt -text -whitespace
+/res/** -text

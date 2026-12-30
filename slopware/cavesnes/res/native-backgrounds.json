@@ -1,0 +1,84 @@
+[
+  {
+    "id": 0,
+    "path": "back/bk0.bmp",
+    "type": 0
+  },
+  {
+    "id": 1,
+    "path": "back/bkBlack.bmp",
+    "type": 0
+  },
+  {
+    "id": 2,
+    "path": "back/bkMimi.png",
+    "type": 0
+  },
+  {
+    "id": 3,
+    "path": "back/bkStream.png",
+    "type": 3
+  },
+  {
+    "id": 4,
+    "path": "back/bkFog.bmp",
+    "type": 5,
+    "sky_top": 89
+  },
+  {
+    "id": 5,
+    "path": "back/bkGard.bmp",
+    "type": 0
+  },
+  {
+    "id": 6,
+    "path": "back/bkGrayRegu.png",
+    "type": 0
+  },
+  {
+    "id": 7,
+    "path": "back/bkMoon.bmp",
+    "type": 1,
+    "sky_top": 88
+  },
+  {
+    "id": 8,
+    "path": "back/bkMaze.bmp",
+    "type": 0
+  },
+  {
+    "id": 9,
+    "path": "back/bkMaze.bmp",
+    "type": 0
+  },
+  {
+    "id": 10,
+    "path": "back/bkRed.bmp",
+    "type": 0
+  },
+  {
+    "id": 12,
+    "path": "back/bkHell.png",
+    "type": 0
+  },
+  {
+    "id": 13,
+    "path": "back/bkEggs.png",
+    "type": 0
+  },
+  {
+    "id": 14,
+    "path": "back/bkMimiRegu.png",
+    "type": 0
+  },
+  {
+    "id": 15,
+    "path": "back/bkFall.png",
+    "type": 0
+  },
+  {
+    "id": 16,
+    "path": "back/bkSand.png",
+    "type": 0
+  }
+]

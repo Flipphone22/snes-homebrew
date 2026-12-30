@@ -1,0 +1,179 @@
+CaveSNES faithful SNESMOD fork (altered version, 2026-10-28)
+
+This is an altered PVSnesLib/SNESMOD implementation. Original SPC code is
+Mukunda Johnson's SNESMOD, with KungFuFurby fixes and PVSnesLib's WLA port.
+UPSTREAM-LICENSE.txt preserves the upstream license. provenance.json pins
+origins and the baseline. upstream-original.asm assembles byte-for-byte to
+the 5,522-byte driver originally checked into this game.
+
+Build and qualify, in Linux or WSL:
+  python3 tools/audio/build.py
+All cloned dependencies and generated artifacts stay under out/ and ../reference.
+Dependencies: git, cmake, make, g++, Python 3, dpkg-deb and the pinned WLA/GME checkouts.
+Pinned Ubuntu libopenmpt reference packages are extracted under reference/; no
+system installation is performed. Their SHA256 hashes are checked before use.
+Missing checkouts are fetched; existing tracked dependency edits are refused.
+
+Read the per-song inventory without compiling:
+  python3 tools/audio/build.py --inventory-only
+
+Full output:
+  out/audio-faithful/survey.csv       human-readable per-song survey
+  out/audio-faithful/survey.json      machine-readable inventory and failures
+  out/audio-faithful/build.json       pinned build/tests/smoke qualification
+  out/audio-faithful/staging/         only successfully converted banks
+  out/audio-faithful/smoke/           eight-second SPC execution and PCM
+  out/audio-tests/tests.json          driver/effect regression results
+  out/audio-driver/driver.json        binary/source fingerprints and layout
+  out/audio-driver/snesmod_blob.s     generated 65816 assembly data
+The converter's own stdout also reports permanently free voices. The survey
+is always produced even when a track fails. Full build exits 2 if ANY track
+cannot be emitted under the strict contract. Generated files alone are not
+proof of success; use matching manifest hashes and execution results.
+
+Implemented changes:
+- v3 uses a lossless shared pattern dictionary, literal/reference tokens and
+  reuse of unchanged event fields. It has no decompression history buffer.
+  Every decoded pattern is independently compared with its original IT events.
+- Stereo samples retain both planes, sharing one logical channel's effects
+  and key-on instant across two physical DSP voices. Companion voices are
+  excluded from SFX allocation. Stereo plus sample-offset is still refused.
+- Missing instrument numbers use the verified IT behavior: remember the
+  number, suppress pitched notes, and retain the old sounding voice until a
+  valid instrument is selected. Explicit instrument zero means no change.
+- Module base is $1E00; build_driver.py verifies the driver fits below it.
+- SPC assembly source is authoritative; converter image and 65816 blob are
+  generated from one assembly/link step. No hand-edited byte patches.
+- S2x uses the actual ST3/OpenMPT C5 frequency table and keeps the sample's
+  BRR resampling correction. This is explicitly the OpenMPT IT profile used
+  by these assets; original DOS IT ignored this legacy command.
+- Oxx/O00 select separately BRR-encoded PCM tails with valid predictor state,
+  independent per-voice SRCN and tuning. Looped offsets preserve the remaining
+  first traversal then the full forward loop. Aliases count against SPC RAM
+  and directory limits. Offset+ping-pong combinations are refused explicitly.
+- Offset aliases are generated per sample using conservative control-flow
+  analysis, including O00 memory and instrument/keymap changes. Orders are
+  seeded as independent entry points to preserve arbitrary playback starts.
+  This avoids creating every global offset for every unrelated sample.
+- Complete instrument keyboard maps, including transposition and empty keys,
+  are run-length encoded. No middle-C-only sample selection assumption.
+- IT mixing volume and static channel mute are honored. Removed the gain
+  smoothing hack that changed authored envelopes.
+- Added 16-bit envelope durations and rational fractional-step accumulation;
+  long envelope segments no longer wrap at 255 ticks or accumulate slope drift.
+- Corrected held-key fade, special-note/instrument key-off handling, explicit
+  note cut and note fade. Fade counters retain IT's 16-bit fade precision.
+- Pattern events are sorted by logical channel without changing state; input
+  event ordering no longer assigns notes to the wrong voices.
+- Corrected the 1.024-MHz timer constant from 20480 to 20000; fractional
+  timer-period accumulation preserves average IT tempo. All pending timer
+  pulses are processed instead of discarding extra elapsed ticks.
+- Typed module version marker rejects mismatched driver/bank layouts.
+- Resident SFX on voices 6/7 only use the song's conservative free-voice mask.
+  With neither voice free, the request is refused and status bit $10 is set.
+  The same bit indicates an incompatible module. Game code must check status
+  before treating a request as successful. Priority SFX is not implemented.
+
+Voice guarantees:
+DSP voices are numbered 0..7; IT channels are numbered 1..64. This fork maps
+IT channel N directly to DSP voice N-1, with extra reserved stereo companion
+voices where needed. Permanently unused means no pitched
+note event in any stored pattern can use that voice. This is conservative:
+unused patterns are included; rests, key-off rows, and short gaps do not
+establish availability because sample/envelope release tails may still play.
+"Stock SFX free" concerns voices 6 and 7 specifically. A track with spare
+voices elsewhere does not automatically have stock SFX capacity. Blocked
+tracks are never certified safe. Peak row note events is a pattern-data statistic, not an SFX allocation
+guarantee or a measurement of simultaneous sounding notes. No automatic voice
+packing or musical rearrangement is performed.
+
+Strict compatibility contract:
+This is not a claim of complete IT emulation. Unsupported features fail
+conversion with context and a nonzero exit; they are never substituted with
+silence or accepted as no-ops. In particular: >8 logical channels, stereo
+layouts exceeding eight physical voices, NNA/background voices, duplicate
+note actions, active pan/pitch/filter envelopes, sample auto-vibrato, sustain
+sample loops, old-effects/nonlinear period modes, unsupported effect/volume
+commands, unsupported tempo scheduling, invalid keyboard/sample references and out-of-range
+structures are refused. Only supported Sxx meanings are accepted: memory,
+S2x, S8x, SCx and SDx. Legacy SNESMOD's S0x echo and SFx cue reinterpretations
+are not accepted as IT commands. Module echo comes from SNESMOD metadata.
+The source files' still-present legacy handlers do not make a command part
+of the accepted converter contract.
+
+Memory and hardware limits:
+Actual exported module size, aligned BRR sources, offset aliases, keyboard
+maps, echo and the top reserved page are budgeted. No automatic downsampling,
+echo reduction, channel dropping or unproved authoring changes are
+used to make a failing song fit. BRR itself is lossy and DSP gain/pitch/timer
+resolution is finite; numerical execution tests specify the tolerances.
+Byte-identical stereo planes may share one physical voice through the C4
+marker, with the corresponding stereo gain calculation. C3-only players must
+reject C4 modules. This does not authorize folding different stereo planes.
+Unused voices do not prove that additional SFX samples fit in RAM. The survey
+also reports remaining SPC bytes.
+The current budget reserves zero streamed-BRR bytes; the player refuses a
+module while a nonzero streamed region is reserved. When integrating these
+banks into the game, use spcAllocateSoundRegion(0), not the inherited 39.
+
+Integration status:
+The fork outputs use cavesnes-snesmod-v3 and are incompatible with v2 and legacy
+banks and the old SPC blob. Existing game ROMs and the legacy audio outputs
+have not been overwritten. Do not mix artifacts. A whole-game integration
+must select the generated blob, converted banks and zero stream allocation
+as a unit, and must first resolve every blocked song. Native wrappers must
+be regenerated against the new blob and rechecked. Eight-second renders and
+numeric fixtures and the independent OpenMPT reference renders are useful qualification, not a full musical playthrough
+or a real-SNES hardware test. The reference core is test-only, separately
+pinned Game_Music_Emu; its code is not linked into the SNES ROM.
+
+Standalone harness adaptations and CPU work:
+The CAVESNES_HARNESS build adds a separate CPU/SPC protocol; it is not the
+ordinary resident-bank converter or the game's existing audio bridge.
+All 41 soundtrack entries have harness images. Seven use extra adaptations:
+BalrogTheme shares offset source views and proves an unheard sample tail;
+LivingWaterway proves its trim and identical audible stereo planes;
+OntoGrasstown pages patterns; RunningHell also streams the original piano BRR;
+Toroko, White and LabyrinthFight combine explicitly selected channels into
+offline-rendered mono buses and retain the other channels as native tracker
+voices. The source IT files remain unchanged. Bus encoding is lossy BRR and
+its measured quality is reported separately; no unsupported tracker effect
+is silently discarded by these transformations.
+
+The harness's 768-entry pitch table uses an exact anchor/delta encoding,
+reducing its data from 1536 to 480 bytes. Lookup tests execute every entry.
+The held-note shortcut requires unchanged tracker conditions and global
+volumes. It accepts a sustained envelope, or a terminal nonlooping envelope
+with zero instrument fadeout, only after the exact node value was rendered.
+Tracker events/effects still run. Tick zero, new/delayed/retriggered notes,
+changing effects, advancing envelopes and real fades use the complete path.
+The enabled/disabled comparison checks DSP control registers and tracker
+channel state at identical completed ticks. Repeating an unchanged tempo
+does not reset the running timer and discard its partial tick.
+
+Music and SFX transfers service complete pending tracker ticks and DSP
+boundaries cooperatively. Port acknowledgements, DSP ENDX generations and
+explicit deadlines govern refills. The three rendered buses use eight queued
+rows; the piano uses its immutable attack and four continuation slots. Exact
+unchanged row bodies and identical leading/trailing BRR blocks avoid uploads;
+the requested bytes are otherwise preserved. A reply remains pinned until
+command 21 flushes it, preventing reply bytes from becoming music tags.
+
+The CPU executes FastROM and waits for automatic joypad polling to finish
+before reading button registers. Reading shifting registers during busy
+previously invented button edges and could reload the SPC during a held Y.
+X stops music; Y stops effects without clearing the music-stream mask.
+
+The harness keeps all 85 original-rate SFX in ROM. One addressable resident
+cache supports sharing, pinning and idle eviction. A long SFX uses two
+1008-byte halves. The current single stream counter prohibits simultaneous
+music/SFX streams, reported as error $10; Toroko instead permits resident SFX
+on its free voice 6 with 6310 measured cache bytes. White and LabyrinthFight
+have no permanently free voice. A free voice, enough RAM and upload timing
+are independent requirements. Full-game SFX integration is still unfinished.
+
+Current-ROM reports, with fingerprints:
+out/audio-harness/song-budgets.csv
+out/audio-harness/clock-sweep/qualification.json
+out/audio-harness/final-resident-survey/qualification.json
+out/audio-harness/final-stream-survey/qualification.json

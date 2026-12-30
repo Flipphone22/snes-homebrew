@@ -1,0 +1,61 @@
+# tmx2snes files:
+*.b16
+*.o16
+*.t16
+*.m16
+
+# all other type of files generated automatically
+linkfile
+*.o
+*.a
+*.d
+*.obj
+*.sfc
+*.sym
+*.symfull
+*.pic
+*.pal
+*.map
+*.pc7
+*.mp7
+*.bnk
+*.til
+*.clm
+*.brr
+*.asp
+*.ps
+soundbank.asm
+soundbank.h
+/res/**.h
+/res/**.asm
+
+!resources.h
+*.log
+
+# debug files
+*.dbg
+
+# Mac OS cache files
+.DS_Store
+
+*.bak
+
+nocash.EXE
+Mesen
+NO$SNS.INP
+
+*.smc
+
+smconv
+smconv.exe
+
+# Local cross-compiler builds and execution captures
+/out/
+
+# Python caches and local recovery copies are not source inputs.
+__pycache__/
+*.py[cod]
+*.pre-*
+
+# Made by the build
+/src/native_*_data.c

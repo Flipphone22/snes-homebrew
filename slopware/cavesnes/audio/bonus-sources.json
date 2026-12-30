@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/tilderain/cave-story-gba",
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "tracks": {
+    "PierWalk": {"music_id": 42, "source": "maxmod_data/Snes_Pier_Walk.it", "sha256": "37b2402dd4615353ea02729706e1687d5c0d3fbd6d3cbd49805b8b0c015a8a26"},
+    "PeopleOfTheRoot": {"music_id": 43, "source": "maxmod_data/Snes_People_of_the_Root.it", "sha256": "6b8567b900ab6ecf143ad1dd2d6ef30383902df8b4db228577111c06de4e60c2"},
+    "WindFortress": {"music_id": 44, "source": "maxmod_data/Snes_Wind_Fortress.it", "sha256": "2dc8e3b45f0eb45001f69a815a4825c3cc03c377c0883dcf2631ee44ad3fdb22"}
+  }
+}

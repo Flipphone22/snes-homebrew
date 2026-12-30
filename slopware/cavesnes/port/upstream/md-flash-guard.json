@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/andwn/cave-story-md",
+  "commit": "9c27c6607a1c26edc7ff6e980925b5a294433e4a",
+  "path": "src/tsc.c",
+  "sha256": "133d6a939c25d284179e7aae8d4a5094520b679704f6c31de02f1919d3811570",
+  "reference": "CMD_FLA calls check_fadein before starting a flash. check_fadein rewinds the zero-argument opcode and waits while a fade-in remains active."
+}

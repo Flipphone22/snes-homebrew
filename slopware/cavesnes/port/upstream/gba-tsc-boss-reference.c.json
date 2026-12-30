@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/tilderain/cave-story-gba",
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "path": "src/tsc.c",
+  "sha256": "2065895e7eb5b82806f88dda7442a8bd2ea4e86324c60257e1fc507e18c402e4",
+  "policy": "Preserve BSL/BOA binding and 4-label/8-fill source layout. Normalize width with wide intermediates, redraw every segment, retain six-pixel right margin in 256x224 viewport; render through bounded native OBJ groups.",
+  "art_sha256": {
+    "res/font_tran.png": "16e78b7d05b253276ede3434a20f7c753a1d8feac92fc754794c097265ed9e86",
+    "res/sprite/hudfill.png": "e7dc6dfe299e638aad99cc3f27006ef368154e54eca794668294084bf6459dda"
+  }
+}

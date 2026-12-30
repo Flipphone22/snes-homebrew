@@ -1,0 +1,11 @@
+{
+  "gba_commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "image": "res/back/bkWater.bmp",
+  "image_sha256": "45c8b02de19804d723446e6b697b4f25b0c402251284a6025790a9b381090ba7",
+  "original_reference_commit": "f957b05ad29dd19e30c53c99fb312f444d769149",
+  "original_reference_urls": [
+    "https://github.com/gameblabla/CSE2/blob/f957b05ad29dd19e30c53c99fb312f444d769149/src/Back.cpp",
+    "https://github.com/gameblabla/CSE2/blob/f957b05ad29dd19e30c53c99fb312f444d769149/src/Game.cpp"
+  ],
+  "policy": "Keep GBA water entity/physics and camera coordinates; reproduce original PutFront source-image tiling and foreground draw order in the native hardware adapter."
+}

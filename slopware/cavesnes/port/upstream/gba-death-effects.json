@@ -1,0 +1,17 @@
+{
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "functions": [
+    {
+      "path": "src/entity.c",
+      "function": "entity_destroy",
+      "file_sha256": "4a911860d3d778450b089f0c15b7ec57381056549017c5b974848c24922fa389",
+      "source": "Entity *entity_destroy(Entity *e) {\n\tsound_play(e->deathSound, 5);\n\tentity_drop_powerup(e);\n\t// CSE2 SetDestroyNpChar: scatter smoke within entity's display width, count by size tier\n\t{\n\t\tint16_t w = e->display_box.left + e->display_box.right;\n\t\tuint8_t count;\n\t\tif (w > 16) count = 16;\n\t\telse if (w > 8) count = 8;\n\t\telse count = 4;\n\t\teffect_smoke_burst(e->x >> CSF, e->y >> CSF, w, count);\n\t}\n\teffect_create_misc(EFF_BOOMFLASH, e->x >> CSF, e->y >> CSF, FALSE);\n\tif(e->flags & NPC_EVENTONDEATH) tsc_call_event(e->event);\n\tif(e->flags & NPC_DISABLEONFLAG) system_set_flag(e->id, TRUE);\n\treturn entity_delete(e);\n}"
+    },
+    {
+      "path": "src/ai/basic.c",
+      "function": "ai_xp_capsule",
+      "file_sha256": "82a634356524c0d59a467b406d30ce604909f6027f6dce502bdfc00e7258fca0",
+      "source": "void ai_xp_capsule(Entity *e) {\n\tANIMATE(e, 4, 0,1);\n\t\n\tif (e->health < 100) {\n\t\tEntity *exp = entity_create(e->x, e->y, OBJ_XP,\n\t\t\t\te->id > 6 ? NPC_OPTION2 : 0);\n\t\texp->experience = e->id;\n\t\teffect_create_smoke(e->x, e->y);\n\t\tsound_play(SND_FUNNY_EXPLODE, 5);\n\t\teffect_create_misc(EFF_DISSIPATE, e->x >> CSF, e->y >> CSF, FALSE);\n\n\t\te->state = STATE_DELETE;\n\t}\n}"
+    }
+  ]
+}

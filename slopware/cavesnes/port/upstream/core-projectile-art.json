@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/gameblabla/CSE2",
+  "commit": "f957b05ad29dd19e30c53c99fb312f444d769149",
+  "path": "src/NpcAct280.cpp",
+  "sha256": "ea0b2db3614dd72d068c9b6471713387b8d2ab6941f31b4ffbfdbfc7387ecae4",
+  "functions": [
+    "ActNpc285",
+    "ActNpc286",
+    "ActNpc287",
+    "ActNpc293"
+  ],
+  "asset_url": "https://www.cavestory.org/downloads/dou_1006.zip",
+  "archive_sha256": "68d0dfab0afa2bfb0c6f750638d6a8883576cbbe33f65be8ff51d74272d0eea0",
+  "asset_path": "doukutsu/data/Npc/NpcAlmo2.pbm",
+  "asset_sha256": "9f2a9c015dfd5e3c5624ee1aa512e8aa17cd3a3a77cf8de027ba0e0f69748a44",
+  "surface": "NPC table surface22; Ring3 second spriteset Almo2",
+  "policy": "Preserve upstream GBA AI; restore original source rectangles, dimensions, alpha and RGB5 colors. NPC287 retains the GBA three-frame lifetime even though all seven original smoke frames are available."
+}

@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/tilderain/cave-story-gba",
+  "commit": "7f02f04b7ad272c5a91318c308bffaade5499fb0",
+  "path": "src/tsc.c",
+  "sha256": "2065895e7eb5b82806f88dda7442a8bd2ea4e86324c60257e1fc507e18c402e4",
+  "condition": "if(cfg_msg_blip && !(cfg_ffwd && (joystate & btn[cfg_btn_ffwd])) \n\t\t\t\t\t\t&& window_get_textmode() == TM_NORMAL && cmd != '\\n') {\n\t\t\t\t\tsound_play(SND_MSG, 2);\n\t\t\t\t}",
+  "policy": "Restore the upstream condition verbatim: normal text, not newline, enabled setting, and not fast-forward. Native sound_play queues the original SND_MSG at priority2. TUR/CAT/SAT and normal resets must also match upstream; otherwise instant menu text creates false speech requests.",
+  "text_modes": {
+    "CMD_CAT": "TM_ALL",
+    "CMD_SAT": "TM_ALL",
+    "CMD_TUR": "TM_MSG"
+  },
+  "normal_resets": [
+    "tsc_call_event",
+    "CMD_END outside pause/teleporter"
+  ]
+}
