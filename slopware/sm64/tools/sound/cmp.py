@@ -1,7 +1,7 @@
 # cmp.py SONG SECONDS WAV: the SNES's sound against the original's notes
 import sys; sys.path[:0]=['tools/sound']
 import numpy as np,samples,notes,wave
-rom='/path/to/baserom.us.z64'; q=int(sys.argv[1]); sec=int(sys.argv[2])
+import os; rom=os.environ['ROM64']; q=int(sys.argv[1]); sec=int(sys.argv[2])
 S=samples.load(rom); ns,tick,_,jt,ju=notes.read('song%d'%q,S); import json; j=json.load(open(notes.OUT+'out/song%d.json'%q)); ratio=j['tempo']/8000/((ju[1]-ju[0])/240/(jt[1]-jt[0])) if q!=25 and len(ju)>1 and len(jt)>1 else 1.; r=notes.render([o for o in ns if o.t0<sec*240],S,samples,sec)
 w=wave.open(sys.argv[3]); y=np.frombuffer(w.readframes(w.getnframes()),np.int16).reshape(-1,2).astype(float); 
 def env(x): return np.sqrt(np.add.reduceat(x.sum(1)**2,np.arange(0,len(x),160))+1)

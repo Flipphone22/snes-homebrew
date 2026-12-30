@@ -1,7 +1,7 @@
 #!/bin/bash
 # In WSL: builds the game, or a test: build.sh [TEST=fptest] [TAG=x] [EXTRA=-D...]; the ROM is build/NAME/sm64.sfc
 # ALONE="a.c b.c": compiled by themselves (for finding faults)
-# TOOLS: v329-sa1's binaries, SDK: v329's SDK prefix (both from a modified llvm-mos that is not public)
+# TOOLS: v329-sa1's binaries, SDK: v329's SDK prefix (README.md: Building)
 cd "$(dirname "$0")" || exit 1
 P=$(pwd); for a in "$@"; do export "${a?}"; done
 TOOLS=${TOOLS:-$HOME/v329-sa1}; SDK=${SDK:-$HOME/mos-v329/sdk-prefix}; H=$HOME/sm64sa1; G=$H/gba
@@ -65,7 +65,7 @@ else
   "$TOOLS/clang" "$CFG" -Os "${K[@]}" ../opt.o ${ALONE//.c/.o} *.S.o *.sep.o "${D[@]}" -o ../sm64.elf >> ../link.log 2>&1 || oops
 fi
 "$TOOLS/llvm-nm" -n ../sm64.elf > ../nm.txt; python3 "$P/tools/checknear.py" ../nm.txt *.S > ../near.txt || { cat ../near.txt; exit 1; }
-cd "$P"; A=/path/to/snes-homebrew/tools/cc65/bin; B=$OUT/snes
-sed -n 's/#define ROM_FONTS 0x\(.*\)/FONTZ = $\1/p' game/rommap.h > snes/fonts.inc; sed -n 's/#define ROM_MARIO_FRAMES 0x\(.*\)/FRAMES = $\1/p' game/rommap.h >> snes/fonts.inc; $A/ca65.exe -g -I snes -I game -l $B.lst snes/main.s -o $B.o > $B.log 2>&1 && $A/ld65.exe -C snes/snes.cfg -Ln $B.lbl -m $B.map $B.o -o $B.bin >> $B.log 2>&1 || { cat $B.log; exit 1; }
+cd "$P"; CA=$(command -v ca65 || command -v ca65.exe) LD=$(command -v ld65 || command -v ld65.exe); B=$OUT/snes
+sed -n 's/#define ROM_FONTS 0x\(.*\)/FONTZ = $\1/p' game/rommap.h > snes/fonts.inc; sed -n 's/#define ROM_MARIO_FRAMES 0x\(.*\)/FRAMES = $\1/p' game/rommap.h >> snes/fonts.inc; $CA -g -I snes -I game -l $B.lst snes/main.s -o $B.o > $B.log 2>&1 && $LD -C snes/snes.cfg -Ln $B.lbl -m $B.map $B.o -o $B.bin >> $B.log 2>&1 || { cat $B.log; exit 1; }
 DATA=(); { [ -z "$TEST" ] || [ -f test/$TEST.need ]; } && DATA=($(cat $H/${DATADIR:-data}/list.txt) C06000:$H/menu/font.bin)
 python3 tools/mkrom.py $B.bin "$W/sm64.elf" "$OUT/sm64.sfc" "${DATA[@]}"

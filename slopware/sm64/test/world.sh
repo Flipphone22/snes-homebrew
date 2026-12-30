@@ -7,13 +7,15 @@ gcc -O3 -march=native -w -I${ALL:-$H/worldall} -Itools tools/build_world.c -o $H
 cp ${ALL:-$H/worldall}/textures.bin ${ALL:-$H/worldall}/deep.txt tools/sixths.bin $O/
 one() {
   set -- $1; t=$(date +%s); [ "$6" = nolevel ] && export NOLEVEL=1; [ $1 = hmc ] && export CUT_CORNERS=2195 WELD=6   # it is cut at the water afterwards: room for that
+  [ -n "$FIRST" ] && [ $W/$1.done -nt ${ALL:-$H/worldall}/world_data.c ] && return     # FIRST=1 (setup.sh): only what is seen from where, each level once
   if [ -z "$ONLY" ]; then FEW=${FEW:-1} LOD_FROM=$3 LOD_SIZE=$4 $H/build_world $W $1 ${5:-10} $2 4 || { echo "$1 FAILED build_world"; return; }; fi
   [ $W/$1.order -nt $W/$1.raw ] || { rm -f $W/$1.order; for k in 1 2; do STEPS=15000000 RENUMBER=1 $H/lists $W $1 $C > /dev/null; done; }     # the polygons' numbers, so that the lists are short
+  [ -n "$FIRST" ] && { $H/lists $W $1 $C && touch $W/$1.done && cp $C/$1.water $O/ && echo "$1 took $(($(date +%s) - t)) s" || echo "$1 FAILED"; return; }
   $H/lists $W $1 $C && $H/squeeze $C $W $O $1 || { echo "$1 FAILED"; return; }
   for e in pvs pal; do cp $W/$1.$e $O/; done; cp $C/$1.water $O/
   echo "$1 took $(($(date +%s) - t)) s"
 }
-export -f one
+export -f one; export FIRST ALL
 grep -v '^#' tools/levels.txt | while read l r; do [ -z "$LEVELS" ] || [[ " $LEVELS " == *" $l "* ]] && echo "$(stat -c %s $W/$l.raw 2>/dev/null || echo 0) $l $r"; done | sort -nr | cut -d' ' -f2- | xargs -P ${JOBS:-4} -d '\n' -I{} bash -c 'one "{}"'
 python3 - $O <<'P'
 import struct, sys
@@ -24,4 +26,5 @@ b = open(sys.argv[1] + '/textures.bin', 'rb').read()       # and the textures, 6
 for i in range(0, len(b), 680 * 64):
     open(sys.argv[1] + '/textures%d.parts' % (i // 680 // 64), 'wb').write(b''.join(struct.pack('<II', 0x0D430800, 680) + b[j:j + 680] for j in range(i, min(len(b), i + 680 * 64), 680)))
 P
+[ -n "$FIRST" ] && { for l in $(grep -v "^#" tools/levels.txt | cut -d" " -f1); do [ -f $W/$l.done ] || exit 1; done; exit 0; }
 $H/crunch $O $(grep -v '^#' tools/levels.txt | cut -d' ' -f1) sky{0..9} $(cd $O; ls textures?.parts | cut -d. -f1)     # all together: their codes are the same

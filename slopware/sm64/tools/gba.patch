@@ -1,0 +1,147 @@
+--- a/sm64/src/game/mario_actions_cutscene.c
++++ b/sm64/src/game/mario_actions_cutscene.c
+@@ -60,3 +60,3 @@
+  */
+-static Vec4s sJumboStarKeyframes[27] = {
++static const Vec4s sJumboStarKeyframes[27] = {
+     { 20, 0, 678, -2916 },      { 30, 0, 680, -3500 },      { 40, 1000, 700, -4000 },
+--- a/sm64/src/game/mario_actions_moving.c
++++ b/sm64/src/game/mario_actions_moving.c
+@@ -25,3 +25,3 @@
+ 
+-struct LandingAction sJumpLandAction = {
++const struct LandingAction sJumpLandAction = {
+     4, 5, ACT_FREEFALL, ACT_JUMP_LAND_STOP, ACT_DOUBLE_JUMP, ACT_FREEFALL, ACT_BEGIN_SLIDING,
+@@ -29,3 +29,3 @@
+ 
+-struct LandingAction sFreefallLandAction = {
++const struct LandingAction sFreefallLandAction = {
+     4, 5, ACT_FREEFALL, ACT_FREEFALL_LAND_STOP, ACT_DOUBLE_JUMP, ACT_FREEFALL, ACT_BEGIN_SLIDING,
+@@ -33,3 +33,3 @@
+ 
+-struct LandingAction sSideFlipLandAction = {
++const struct LandingAction sSideFlipLandAction = {
+     4, 5, ACT_FREEFALL, ACT_SIDE_FLIP_LAND_STOP, ACT_DOUBLE_JUMP, ACT_FREEFALL, ACT_BEGIN_SLIDING,
+@@ -37,3 +37,3 @@
+ 
+-struct LandingAction sHoldJumpLandAction = {
++const struct LandingAction sHoldJumpLandAction = {
+     4, 5, ACT_HOLD_FREEFALL, ACT_HOLD_JUMP_LAND_STOP, ACT_HOLD_JUMP, ACT_HOLD_FREEFALL, ACT_HOLD_BEGIN_SLIDING,
+@@ -41,3 +41,3 @@
+ 
+-struct LandingAction sHoldFreefallLandAction = {
++const struct LandingAction sHoldFreefallLandAction = {
+     4, 5, ACT_HOLD_FREEFALL, ACT_HOLD_FREEFALL_LAND_STOP, ACT_HOLD_JUMP, ACT_HOLD_FREEFALL, ACT_HOLD_BEGIN_SLIDING,
+@@ -45,3 +45,3 @@
+ 
+-struct LandingAction sLongJumpLandAction = {
++const struct LandingAction sLongJumpLandAction = {
+     6, 5, ACT_FREEFALL, ACT_LONG_JUMP_LAND_STOP, ACT_LONG_JUMP, ACT_FREEFALL, ACT_BEGIN_SLIDING,
+@@ -49,3 +49,3 @@
+ 
+-struct LandingAction sDoubleJumpLandAction = {
++const struct LandingAction sDoubleJumpLandAction = {
+     4, 5, ACT_FREEFALL, ACT_DOUBLE_JUMP_LAND_STOP, ACT_JUMP, ACT_FREEFALL, ACT_BEGIN_SLIDING,
+@@ -53,3 +53,3 @@
+ 
+-struct LandingAction sTripleJumpLandAction = {
++const struct LandingAction sTripleJumpLandAction = {
+     4, 0, ACT_FREEFALL, ACT_TRIPLE_JUMP_LAND_STOP, ACT_UNINITIALIZED, ACT_FREEFALL, ACT_BEGIN_SLIDING,
+@@ -57,3 +57,3 @@
+ 
+-struct LandingAction sBackflipLandAction = {
++const struct LandingAction sBackflipLandAction = {
+     4, 0, ACT_FREEFALL, ACT_BACKFLIP_LAND_STOP, ACT_BACKFLIP, ACT_FREEFALL, ACT_BEGIN_SLIDING,
+--- a/src/stubs.c
++++ b/src/stubs.c
+@@ -107,3 +107,7 @@
+ 
++#if defined(__mos__) || defined(SINK_IN_ROM)
++#define sObjectSink (*(struct Object *) 0xF40000)     /* the cartridge: what is written there is gone */
++#else
+ static struct Object sObjectSink;
++#endif
+ 
+@@ -114,3 +118,3 @@
+ 
+-struct Object *spawn_object_abs_with_rot(UNUSED struct Object *parent, UNUSED s16 uselessArg,
++__attribute__((weak)) struct Object *spawn_object_abs_with_rot(UNUSED struct Object *parent, UNUSED s16 uselessArg,
+                                          UNUSED u32 model, UNUSED const BehaviorScript *behavior,
+@@ -121,3 +125,3 @@
+ 
+-void obj_mark_for_deletion(UNUSED struct Object *obj) {}
++__attribute__((weak)) void obj_mark_for_deletion(UNUSED struct Object *obj) {}
+ void obj_scale(UNUSED struct Object *obj, UNUSED f32 scale) {}
+@@ -126,4 +130,4 @@
+                                             UNUSED s16 angleIndex) {}
+-s32 cur_obj_check_if_near_animation_end(void) { return 0; }
+-void cur_obj_init_animation_with_sound(UNUSED s32 animIndex) {}
++__attribute__((weak)) s32 cur_obj_check_if_near_animation_end(void) { return 0; }
++__attribute__((weak)) void cur_obj_init_animation_with_sound(UNUSED s32 animIndex) {}
+ void enable_time_stop(void) {}
+@@ -136,5 +140,5 @@
+ 
+-void mario_blow_off_cap(UNUSED struct MarioState *m, UNUSED f32 capSpeed) {}
+-u32 mario_check_object_grab(UNUSED struct MarioState *m) { return FALSE; }
+-void mario_drop_held_object(UNUSED struct MarioState *m) {}
++/* mario_blow_off_cap: game/hat.inc */
++__attribute__((weak)) u32 mario_check_object_grab(UNUSED struct MarioState *m) { return FALSE; }
++__attribute__((weak)) void mario_drop_held_object(UNUSED struct MarioState *m) {}
+ struct Object *mario_get_collided_object(UNUSED struct MarioState *m, UNUSED u32 interactType) {
+@@ -142,3 +146,3 @@
+ }
+-void mario_grab_used_object(UNUSED struct MarioState *m) {}
++__attribute__((weak)) void mario_grab_used_object(UNUSED struct MarioState *m) {}
+ void mario_handle_special_floors(UNUSED struct MarioState *m) {}
+@@ -146,5 +150,5 @@
+ void mario_process_interactions(UNUSED struct MarioState *m) {}
+-void mario_stop_riding_and_holding(UNUSED struct MarioState *m) {}
+-void mario_stop_riding_object(UNUSED struct MarioState *m) {}
+-void mario_throw_held_object(UNUSED struct MarioState *m) {}
++__attribute__((weak)) void mario_stop_riding_and_holding(UNUSED struct MarioState *m) {}
++__attribute__((weak)) void mario_stop_riding_object(UNUSED struct MarioState *m) {}
++__attribute__((weak)) void mario_throw_held_object(UNUSED struct MarioState *m) {}
+ u32 get_door_save_file_flag(UNUSED struct Object *door) { return 0; }
+@@ -193,3 +197,3 @@
+ void load_level_init_text(UNUSED u32 arg) {}
+-void play_transition(UNUSED s16 transType, UNUSED s16 time, UNUSED u8 red, UNUSED u8 green,
++__attribute__((weak)) void play_transition(UNUSED s16 transType, UNUSED s16 time, UNUSED u8 red, UNUSED u8 green,
+                      UNUSED u8 blue) {}
+@@ -202,3 +206,3 @@
+ s32 save_file_get_cap_pos(UNUSED Vec3s capPos) { return FALSE; }
+-u32 save_file_get_flags(void) { return 0; }
++/* save_file_get_flags: game/hat.inc */
+ s32 save_file_get_total_star_count(UNUSED s32 fileIndex, UNUSED s32 minCourse,
+@@ -219,3 +223,3 @@
+ void reset_cutscene_msg_fade(void) {}
+-void set_cutscene_message(UNUSED s16 xOffset, UNUSED s16 yOffset, UNUSED s16 msgIndex,
++__attribute__((weak)) void set_cutscene_message(UNUSED s16 xOffset, UNUSED s16 yOffset, UNUSED s16 msgIndex,
+                           UNUSED s16 msgDuration) {}
+@@ -230,12 +234,12 @@
+ 
+-void play_sound(UNUSED s32 soundBits, UNUSED f32 *pos) {}
+-void stop_sound(UNUSED u32 soundBits, UNUSED f32 *pos) {}
+-void play_music(UNUSED u8 player, UNUSED u16 seqArgs, UNUSED u16 fadeTimer) {}
+-void play_course_clear(void) {}
++__attribute__((weak)) void play_sound(UNUSED s32 soundBits, UNUSED f32 *pos) {}
++__attribute__((weak)) void stop_sound(UNUSED u32 soundBits, UNUSED f32 *pos) {}
++__attribute__((weak)) void play_music(UNUSED u8 player, UNUSED u16 seqArgs, UNUSED u16 fadeTimer) {}
++__attribute__((weak)) void play_course_clear(void) {}
+ void play_peachs_jingle(void) {}
+-void play_cutscene_music(UNUSED u16 seqArgs) {}
++__attribute__((weak)) void play_cutscene_music(UNUSED u16 seqArgs) {}
+ void play_infinite_stairs_music(void) {}
+-void play_shell_music(void) {}
+-void stop_shell_music(void) {}
+-void stop_cap_music(void) {}
++__attribute__((weak)) void play_shell_music(void) {}
++__attribute__((weak)) void stop_shell_music(void) {}
++__attribute__((weak)) void stop_cap_music(void) {}
+ void fadeout_cap_music(void) {}
+@@ -245,4 +249,4 @@
+ void raise_background_noise(UNUSED s32 a) {}
+-void seq_player_lower_volume(UNUSED u8 player, UNUSED u16 fadeDuration, UNUSED u8 percentage) {}
+-void seq_player_unlower_volume(UNUSED u8 player, UNUSED u16 fadeDuration) {}
++__attribute__((weak)) void seq_player_lower_volume(UNUSED u8 player, UNUSED u16 fadeDuration, UNUSED u8 percentage) {}
++__attribute__((weak)) void seq_player_unlower_volume(UNUSED u8 player, UNUSED u16 fadeDuration) {}
+ void set_sound_moving_speed(UNUSED u8 bank, UNUSED u8 speed) {}

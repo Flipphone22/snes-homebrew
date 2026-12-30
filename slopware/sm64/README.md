@@ -1,17 +1,37 @@
 # SM64 on the SNES's SA-1
 
 A port of [sm64-gba](https://github.com/Kodoque1/sm64-gba) (Super Mario 64's movement code and all 45 areas of its levels) to an
-8 MB SA-1 cartridge with 256 KB of BW-RAM. Compiler: the llvm-mos-65816 fork that SaDoom uses.
+8 MB SA-1 cartridge with 256 KB of BW-RAM. Compiler: llvm-mos with a native 65816 back end (Building, below), the one SaDoom uses.
 The ROMs hold data from the user's own Super Mario 64 cartridge image: private, not to be shared.
 
-Only sources are here: no ROM, no game data, no finished builder page.
+Only sources are here: no ROM, no game data. You need your own Super Mario 64 (USA) cartridge image.
 
-**Not a complete build.** Also needed: your own Super Mario 64 (USA) cartridge image, [sm64-gba](https://github.com/Kodoque1/sm64-gba) with the decompilation, and a modified llvm-mos for the
-65816 that is not public. What the tools make from the cartridge or the decompilation's data is left out: `game/ending.h`, `exits.h`, `fonts.h`, `head.h`, `intro.h`, `levels.c`, `mariohead.h`,
-`mariomodel.h`, `mariomodel.inc`, `rommap.h`, `screens.h`, `skies.inc`, `sounds.h`, `sounds.inc`, `titles.h`, `snes/fonts.inc`, `tools/eyes.txt`; and so are `tools/sixths.bin`, the sound driver's binary,
-and the RC0 builder's search results and compiled parts. Paths beginning with `/path/to` are yours to fill in. Files named below under `playtest/`, and most of `build/`, are not here either.
+## Building
+In Linux or WSL (tested on Ubuntu 22.04):
+
+1. Packages: `sudo apt install build-essential clang git python3-numpy python3-pil rsync cc65 cmake ninja-build`
+2. The compiler, llvm-mos with a native 65816 back end: branch
+   [`snes-65816`](https://github.com/Flipphone22/llvm-mos-spc700/tree/snes-65816) of llvm-mos-spc700. Its SDK is in it, in `snes-sdk/`.
+
+       git clone --depth 1 -b snes-65816 https://github.com/Flipphone22/llvm-mos-spc700 llvm-mos-snes && cd llvm-mos-snes
+       cmake -S llvm -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLVM_TARGETS_TO_BUILD= -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=MOS \
+         "-DLLVM_ENABLE_PROJECTS=clang;lld" -DCLANG_ENABLE_CIR=OFF -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_PARALLEL_LINK_JOBS=1
+       ninja -C build clang lld llvm-ar llvm-nm llvm-objdump llvm-readobj
+
+3. The game. `setup.sh` fetches the [decompilation](https://github.com/n64decomp/sm64) and [snes_spc](https://github.com/blarggs-audio-libraries/snes_spc), makes everything the game needs from it and your cartridge image, and builds
+   `build/game/sm64.sfc`:
+
+       TOOLS=/path/to/llvm-mos-snes/build/bin SDK=/path/to/llvm-mos-snes/snes-sdk ROM64=/path/to/baserom.us.z64 bash setup.sh
+
+   It works in `~/sm64sa1`. If a step fails, start it again: it goes on there. `JOBS=8`: how much at once. After a change of the program only, `bash build.sh` (with the same `TOOLS` and `SDK`) is enough.
+
+`ref/sm64-gba` is [sm64-gba](https://github.com/Kodoque1/sm64-gba) (commit 7fe9590, MIT licence, without its `docs`), which this port began from.
+`snd/driver.bin` is `snd/driver.s`, assembled: this compiler takes the operands of some SPC700 instructions the other way round than the older llvm-mos that `driver.s` is written for (`snd/build.sh`, only needed after a change).
+Paths beginning with `/path/to` in `build/rc0` are yours to fill in. Files named below under `playtest/`, and most of `build/`, are not here.
 
 RC0 (playtest 14) draws 23.3 pictures a second on average, measured in an emulator.
+
+## Playing
 D-pad run, B jump, Y punch/dive/talk/pick up, A crouch (Z), L/R turn the camera, X + up/down zoom, Start pause.
 Settings: TEXTURES (off, near, normal, far, fancy: at every distance), DETAIL (normal, far, fancy: the full models at every distance and water always seen through), WATER (clear, solid), CAMERA, counters, speed.
 The normal ones are what all measurements below are for; both on FANCY cost 3 pictures a second on average (22.0), 15 in Jolly Roger Bay.
@@ -59,7 +79,7 @@ Tests: `test/objects.sh` (the scripts in `test/obj`, on the PC and the console; 
 
 ## Title, files, menus
 - `game/title.c`, `sa1/head.S`: the original's logo with its zoom, the star-shaped opening, the tiles, and Mario's head as a live model: `tools/head.py` takes the shapes from the original's own head code
-  (run on the PC: `build/snd16/head`), `head2.py` makes them into 8 patterns that are added up and 4 lights, `titles.py` the pictures. With no lives left: the GAME OVER version.
+  (run on the PC: `tools/head`), `head2.py` makes them into 8 patterns that are added up and 4 lights, `titles.py` the pictures. With no lives left: the GAME OVER version.
 - `game/screens.c`: file select (scores, copy, erase), star select, from the original's models and textures; `tools/lz.py` packs the pictures. `game/save.inc`: the files, two copies each with a sum, at the end of BW-RAM.
 - `game/menu.c`: pause, COURSE CLEAR and the cheats. The text everywhere is the original's fonts and line breaks (`tools/fonts.py`, `tools/dialogs.py`), its boxes darken what is behind them (`tools/shades.py`);
   signs have white ones with black letters, as in the original. They open, scroll and close in the original's steps (`game/talk.inc`: `sBox`).

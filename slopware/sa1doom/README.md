@@ -31,7 +31,7 @@ On entering a level the lower rows of the status bar show noise for a moment, as
 This does not build from this repository alone. In WSL: `TOOLS=... SDK=... FEMTO=... GEN=... CC65=... bash build.sh`, with
 `DEMO=demo1 [NODRAW=1]` or `WARP=8` for variants.
 
-- `TOOLS`, `SDK`: a modified llvm-mos for the 65816, which is not public
+- `TOOLS`, `SDK`: llvm-mos with a native 65816 back end: branch [`snes-65816`](https://github.com/Flipphone22/llvm-mos-spc700/tree/snes-65816) of llvm-mos-spc700; the SDK is its `snes-sdk/`
 - `FEMTO`: femto-doom, commit 08fb7e7, by default `../ext/femto-doom`
 - `GEN`: what building [st018doom](../st018doom) makes of the shareware WAD, by default `../st018doom/build/gen`
 - `CC65`: cc65 for Windows, by default `../tools/cc65`

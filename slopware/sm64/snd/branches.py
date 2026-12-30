@@ -1,8 +1,9 @@
 """branches.py OBJ: snd/driver.s once more, with a name for every place, into OBJ: does every branch go where it should? The assembler does not say when one is too far"""
+import os
 import re
 import subprocess
 import sys
-C = 'C:/llvm-mos/bin/'
+C = os.environ['TOOLS'] + '/'
 lines = open('snd/driver.s').read().split('\n')
 at = [(i, m.group(1)) for i, l in enumerate(lines) for m in [re.match(r'(\d+):', l)] if m]
 BRANCH = r'\s*(b(?:ra|ne|eq|cc|cs|mi|pl|vc|vs)|cbne|dbnz|bb[sc]\S*)\s+(?:.*,)?\s*(\w+)\s*(?:;.*)?$'
@@ -21,10 +22,10 @@ for i, l in enumerate(lines):
         want.append((i + 1, m.group(1), m.group(2)))
 o = sys.argv[1]
 open(o + '.s', 'w', newline='\n').write('\n'.join(lines))
-subprocess.run([C + 'clang.exe', '--target=mos', '-mcpu=mosspc700', '-c', '-o', o, o + '.s'], check=True)
-sym = {l.split()[2]: int(l.split()[0], 16) for l in subprocess.run([C + 'llvm-nm.exe', o], capture_output=True, text=True).stdout.splitlines() if len(l.split()) == 3}
+subprocess.run([C + 'clang', '--target=mos', '-mcpu=mosspc700', '-c', '-o', o, o + '.s'], check=True)
+sym = {l.split()[2]: int(l.split()[0], 16) for l in subprocess.run([C + 'llvm-nm', o], capture_output=True, text=True).stdout.splitlines() if len(l.split()) == 3}
 got, first = [], True
-for l in subprocess.run([C + 'llvm-objdump.exe', '-d', '--mcpu=mosspc700', o], capture_output=True, text=True).stdout.splitlines():
+for l in subprocess.run([C + 'llvm-objdump', '-d', '--mcpu=mosspc700', o], capture_output=True, text=True).stdout.splitlines():
     if l.startswith('Disassembly'):
         first = '.far' not in l
     m = re.match(r'\s*([0-9a-f]+): [0-9a-f ]+\t\s*(b\w+|cbne|dbnz)\s.*\$([0-9a-f]+) <', l)

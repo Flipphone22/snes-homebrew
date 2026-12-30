@@ -1,6 +1,6 @@
 #!/bin/bash
 # In WSL: the levels' starts and collision from the decomp, into ~/sm64sa1/newall
-cd /path/to/sm64; P=$(pwd); H=~/sm64sa1; D=$H/newall; mkdir -p $D; cd $H/gba; M=$H/m32
+cd "$(dirname "$0")/.."; P=$(pwd); H=~/sm64sa1; D=$H/newall; mkdir -p $D; cd $H/gba; M=$H/m32
 eval "$(grep '^CC32=\|^DEF=\|^I=' $P/test/data.sh)"
 A="bob wf ccm bitdw castle_grounds sl jrb lll thi wdw castle_courtyard bits castle_inside castle_inside2 castle_inside3 bbh hmc ssl ssl2 ssl3 ttm ttc rr ddd ddd2 bitfs bowser_1 bowser_2 bowser_3 pss totwc cotmc vcutm wmotr sa ccm2 jrb2 lll2 sl2 thi2 thi3 ttm2 ttm3 ttm4 wdw2"
 python3 $P/tools/make_levels.py $H/gba $D $A || exit 1

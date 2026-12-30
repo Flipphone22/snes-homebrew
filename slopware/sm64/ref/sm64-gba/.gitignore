@@ -1,0 +1,10 @@
+build/
+sm64/
+ext/
+__pycache__/
+# ROMs and anything converted from them stay local
+*.z64
+*.v64
+*.n64
+*.gba
+*.gb

@@ -2,7 +2,7 @@
 import sys,subprocess,os; sys.path[:0]=['tools/sound']
 import numpy as np,samples,notes,convert,wave,json
 from concurrent.futures import ThreadPoolExecutor as TP
-rom='/path/to/baserom.us.z64'; O=notes.OUT+'out/'; ids=json.load(open(O+'effects.json'))['ids']; S=samples.load(rom)
+import os; rom=os.environ['ROM64']; O=notes.OUT+'out/'; ids=json.load(open(O+'effects.json'))['ids']; S=samples.load(rom)
 L=[x for x in convert.effect_list() if len(sys.argv)<2 or x[0] in sys.argv[1:]]
 def sp(x,N=512): x=np.concatenate([x.sum(1),np.zeros(N)]); f=np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(x,N)[::256]*np.hanning(N)))**2; e=np.array([1,4,8,16,32,64,128,250]); return np.array([f[:,a:b].sum(1) for a,b in zip(e,e[1:])])
 def one(l):

@@ -1,6 +1,7 @@
 #!/bin/bash
 # In WSL: builds notelog and logs the songs of tools/sound/songs.txt to ~/sm64sa1/sound/songN.log
-G=~/sm64sa1/gba; O=~/sm64sa1/sound; A=$G/sm64/src/audio; mkdir -p $O; R="${ROM64:-/path/to/baserom.us.z64}"
+cd "$(dirname "$0")/../.." || exit 1
+G=~/sm64sa1/gba; O=~/sm64sa1/sound; A=$G/sm64/src/audio; mkdir -p $O; R="${ROM64:?the cartridge image}"
 python3 - $A/seqplayer.c $O/seqplayer.c <<'P'
 import sys
 s = open(sys.argv[1]).read(); a = s.index('switch', s.rindex('void sequence_player_process_sequence(')); t = 'state->pc = seqPlayer->seqData + u16v;'

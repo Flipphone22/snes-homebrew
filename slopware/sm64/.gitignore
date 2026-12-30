@@ -5,10 +5,15 @@ __pycache__/
 *.n64
 *.v64
 *.bin
+!/snd/driver.bin
+!/tools/sixths.bin
 *.o
 *.elf
+*.png
 /playtest/
-/ref/
+/ref/sm64-gba/sm64/
+/ref/sm64-gba/build/
+/ref/snes_spc/
 /build/rc0/web/ship/
 /build/rc0/web/pack/
 *-builder.html
@@ -25,5 +30,5 @@ game/screens.h
 game/skies.inc
 game/sounds.*
 game/titles.h
+sa1/data.ld
 snes/fonts.inc
-tools/eyes.txt

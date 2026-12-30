@@ -14,7 +14,7 @@ $CC32 $LL $D/record.o $D/side.o $D/all.o $D/none.o $(ls $H/${VIEW:-view-menu}/*.
 $CC32 -I$P/tools/demo $F -c $P/tools/demo/ref.c -o $D/ref.o && $CC32 $IPC -c $P/tools/demo/refmain.c -o $D/refmain.o || exit 1
 sed 's/^\.globl cam_/.globl /; s/^cam_//' $D/none.s > $D/none2.s; $CC32 -c $D/none2.s -o $D/none2.o
 $CC32 $LL -Wl,-z,muldefs $D/ref.o $D/refmain.o $D/camera.o $(ls $H/host/*.o | grep -v "/harness.o\|/levels.o") $D/none2.o -lm -o $D/ref || exit 1
-cd $P; R="/path/to/baserom.us.z64"; python3 tools/demos.py raw "$R" $D $H/$DATA
+cd $P; R="${ROM64:?the cartridge image}"; python3 tools/demos.py raw "$R" $D $H/$DATA
 for k in 0 1 2 3 4 5 6; do { $D/ref $k $D/$k.raw $D/$k.ref; $D/record $k $D/$k.raw $D/$k.yaw $([ $k = 0 ] || echo $D/$k.ref 8) > $D/$k.txt 2> $D/$k.err; } & done; wait
 for k in 0 1 2 3 4 5 6; do echo "$k: $(tail -1 $D/$k.txt); $(tail -2 $D/$k.txt | head -1 | cut -c1-40); the original's: $(tail -1 $D/$k.ref | cut -d' ' -f2-4)"; done
 python3 tools/demos.py pack "$R" $D $H/$DATA

@@ -6,7 +6,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
-dump, npz, out, header, preview = sys.argv[1:6]           # dump: the folder with dg*.bin, log.txt and loggo.txt (build/p14/head/run2.c)
+dump, npz, out, header, preview = sys.argv[1:6]           # dump: the folder with dg*.bin, log.txt and loggo.txt (tools/head/run2.c)
 K = int(sys.argv[6]) if len(sys.argv) > 6 else 8
 KL = int(sys.argv[7]) if len(sys.argv) > 7 else 5
 ERR = float(sys.argv[8]) if len(sys.argv) > 8 else .6
