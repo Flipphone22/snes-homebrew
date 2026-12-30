@@ -1,6 +1,7 @@
 # Build output
 /build/
 /build-nes/
+/build-nes-levelskiptest/
 /build-gb/
 /build-sms/
 /build-gg/

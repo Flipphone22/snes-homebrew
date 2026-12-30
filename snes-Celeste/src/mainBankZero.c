@@ -19,6 +19,13 @@ static int16_t sign(int16_t v) {
     return v > 0 ? 1 : (v < 0 ? -1 : 0);
 }
 
+// Classic leaves out a few of the game's sounds on the other consoles.
+#if OLD_SITE || defined(__NES__)
+#define PLAYS_EVERY_SOUND 1
+#else
+#define PLAYS_EVERY_SOUND 0
+#endif
+
 #if OLD_SITE
 // Numbered as in the cartridge.
 enum eSoundEffect {
@@ -62,7 +69,14 @@ enum eSoundEffect {
     SOUND_EFFECT_BIG_CHEST,
     SOUND_EFFECT_FLYING_BERRY,
     SOUND_EFFECT_TITLE_START,
-    SOUND_EFFECT_FLAG
+    SOUND_EFFECT_FLAG,
+#if PLAYS_EVERY_SOUND
+    SOUND_EFFECT_SPAWN,
+    SOUND_EFFECT_LAND,
+    SOUND_EFFECT_RETURN, // a balloon or a falling tile is back
+    SOUND_EFFECT_TILE_SHAKE,
+    SOUND_EFFECT_ORB
+#endif
 };
 #endif
 
@@ -133,6 +147,13 @@ static uint8_t mapSoundEffectToSpcID(enum eSoundEffect soundEffect) {
         case SOUND_EFFECT_FLYING_BERRY: return 14u;
         case SOUND_EFFECT_TITLE_START: return 38u;
         case SOUND_EFFECT_FLAG: return 55u;
+#if PLAYS_EVERY_SOUND
+        case SOUND_EFFECT_SPAWN: return 4u;
+        case SOUND_EFFECT_LAND: return 5u;
+        case SOUND_EFFECT_RETURN: return 7u;
+        case SOUND_EFFECT_TILE_SHAKE: return 15u;
+        case SOUND_EFFECT_ORB: return 51u;
+#endif
         default: return 0u;
     }
 }
@@ -501,8 +522,10 @@ void collapseTileUpdate(uint8_t index) {
             if (isPlayerTouching) {
                 this->data.collapseTile.state = COLLAPSE_TILE_STATE_COLLAPSING;
                 this->data.collapseTile.frameCount = 15;
-#if OLD_SITE
+#if PLAYS_EVERY_SOUND
                 playSoundEffect(SOUND_EFFECT_TILE_SHAKE);
+#endif
+#if OLD_SITE
                 initObject(OBJ_SMOKE, this->pos.x, this->pos.y);
 #endif
             }
@@ -557,8 +580,10 @@ void collapseTileUpdate(uint8_t index) {
                 }
                 port_updateCollapseTileNametable(index);
                 PORT_COLLAPSE_TILE_MARK_DIRTY(this);
-#if OLD_SITE
+#if PLAYS_EVERY_SOUND
                 playSoundEffect(SOUND_EFFECT_RETURN);
+#endif
+#if OLD_SITE
                 initObject(OBJ_SMOKE, this->pos.x, this->pos.y);
 #endif
             } else {
@@ -812,8 +837,10 @@ void balloonUpdate(uint8_t index) {
             return;
         }
         this->data.balloon.state = BALLOON_STATE_IDLE;
-#if OLD_SITE
+#if PLAYS_EVERY_SOUND
         playSoundEffect(SOUND_EFFECT_RETURN);
+#endif
+#if OLD_SITE
         initObject(OBJ_SMOKE, this->pos.x, this->pos.y);
 #endif
     }
@@ -1384,6 +1411,9 @@ void bigChestUpdate(uint8_t index) {
     if (this->data.bigChest.state == BIG_CHEST_STATE_IDLE) {
         if (isPlayerTouching) {
             port_onBigChestOpenStart();
+#if PLAYS_EVERY_SOUND && !OLD_SITE
+            port_audioStopAll();
+#endif
             playSoundEffect(SOUND_EFFECT_BIG_CHEST);
             PORT_BIG_CHEST_SPAWN_SMOKE(this->pos.x, this->pos.y);
             PORT_BIG_CHEST_SPAWN_SMOKE(this->pos.x + 8, this->pos.y);
@@ -1656,6 +1686,10 @@ void doubleDashOrbUpdate(uint8_t index) {
     // Speed starts upward and decelerates by 1 every 2 frames.
 #if PORT_DOUBLE_DASH_ORB_SIMPLE_UPDATE
     if (PORT_DOUBLE_DASH_ORB_PLAYER_TOUCHING(this)) {
+#if PLAYS_EVERY_SOUND
+        playSoundEffect(SOUND_EFFECT_ORB);
+        s_musicTimer = 45u; // the chest stopped the music
+#endif
         GLOBAL_DoubleDashUnlocked = true;
         GLOBAL_PlayerData.dashesLeft = 2;
         GLOBAL_PlayerData.doubleDashUnlocked = true;
@@ -1701,6 +1735,9 @@ void doubleDashOrbUpdate(uint8_t index) {
             s_musicAfterTimer = MUSIC_PATTERN_ORB;
 #else
             GLOBAL_FreezeFrames = 10;
+#if PLAYS_EVERY_SOUND
+            playSoundEffect(SOUND_EFFECT_ORB);
+#endif
 #endif
             GLOBAL_DoubleDashUnlocked = true;
             GLOBAL_PlayerData.dashesLeft = 2;
@@ -2560,31 +2597,29 @@ void LoadNextRoom(void) {
     s_pendingRoomLoad = (uint16_t)(GLOBAL_ActiveLevel.currentRoomID + 1u);
 }
 
+// For test builds: R goes to the next level and L to the one before. On the NES these
+// are Start and Select.
+#ifndef CELESTE_ENABLE_DEBUG_LEVEL_SKIP
 #define CELESTE_ENABLE_DEBUG_LEVEL_SKIP 0
+#endif
 
-#if CELESTE_ENABLE_DEBUG_LEVEL_SKIP && !defined(NDEBUG)
-static bool debugHandleLevelSkip(uint8_t inputState)
+#if CELESTE_ENABLE_DEBUG_LEVEL_SKIP
+PORT_FUNC_BANK7
+static PORT_NOINLINE void debugHandleLevelSkip(void)
 {
-    static uint8_t s_prevDebugSkipInput = 0u;
-    uint8_t pressed = (uint8_t)(port_getInputLo() & (PORT_INPUT_L_MASK | PORT_INPUT_R_MASK));
-    uint8_t newlyPressed = (uint8_t)(pressed & (uint8_t)~s_prevDebugSkipInput);
-    uint16_t roomID = GLOBAL_ActiveLevel.currentRoomID;
+    static uint8_t s_lastInput = PORT_INPUT_R_MASK; // Start may still be held from the title
+    uint8_t input = (uint8_t)(port_getInputLo() & (PORT_INPUT_L_MASK | PORT_INPUT_R_MASK));
+    uint8_t roomID = (uint8_t)GLOBAL_ActiveLevel.currentRoomID;
 
-    (void)inputState;
-    s_prevDebugSkipInput = pressed;
-
-    if ((newlyPressed & PORT_INPUT_L_MASK) != 0u && roomID > 1u) {
-        LoadRoomData((uint16_t)(roomID - 1u));
-        return true;
-    } else if ((newlyPressed & PORT_INPUT_R_MASK) != 0u && roomID < GLOBAL_LEVEL_COUNT) {
-        LoadRoomData((uint16_t)(roomID + 1u));
-        return true;
+    if (s_lastInput == 0u) {
+        if (input == PORT_INPUT_R_MASK && roomID < GLOBAL_LEVEL_COUNT - 1u) {
+            s_pendingRoomLoad = (uint16_t)(roomID + 1u);
+        } else if (input == PORT_INPUT_L_MASK && roomID > 1u) {
+            s_pendingRoomLoad = (uint16_t)(roomID - 1u);
+        }
     }
-
-    return false;
+    s_lastInput = input;
 }
-#else
-#define debugHandleLevelSkip(inputState) false
 #endif
 
 #ifdef __VBCC__
@@ -2694,6 +2729,8 @@ void playerInit(struct sPlayerData* PORT_PLAYER_THIS){
 #if OLD_SITE
     this->objData.pos.y = 124; // the cartridge moves a new player before the first update
     oldSiteRoomInit();
+#endif
+#if PLAYS_EVERY_SOUND
     playSoundEffect(SOUND_EFFECT_SPAWN);
 #endif
     port_resetSprites();
@@ -2909,8 +2946,10 @@ static void playerSpawnUpdate(struct sPlayerData* PORT_PLAYER_THIS) {
             this->spawnState = 2u;
             this->spawnDelay = 5u;
             GLOBAL_ActiveLevel.shakeFrames = 5;
-#if OLD_SITE
+#if PLAYS_EVERY_SOUND
             playSoundEffect(SOUND_EFFECT_LAND);
+#endif
+#if OLD_SITE
             makeSmoke(HISTORY_SMOKE_FEET);
 #else
             initObject(OBJ_SMOKE, this->objData.pos.x,
@@ -3585,9 +3624,9 @@ static void runGameplayFrame(void) {
     }
 
     GLOBAL_InputState = port_getInputs();
-    if (debugHandleLevelSkip(GLOBAL_InputState)) {
-        return;
-    }
+#if CELESTE_ENABLE_DEBUG_LEVEL_SKIP
+    PORT_CALL_BANK7(debugHandleLevelSkip());
+#endif
 #if PORT_GAMEPLAY_ENABLE_PLAYER_UPDATE
     PORT_CALL_PLAYER_BANK(playerUpdate(&GLOBAL_PlayerData));
     if (s_pendingRoomLoad != 0u) {

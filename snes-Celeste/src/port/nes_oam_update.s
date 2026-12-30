@@ -14,6 +14,7 @@ oam_update_init:
 .section .nmi.055,"ax",@progbits
 .globl oam_update_nmi
 oam_update_nmi:
+	inc nesFrameInterrupts
 	lda NES_OAM_DMA_ENABLE
 	beq 0f
 	lda #>OAM_BUF

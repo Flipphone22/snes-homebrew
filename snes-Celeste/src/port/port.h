@@ -428,7 +428,7 @@ void collectCurrentRoomFruit(void);
 void bigChestUpdate(uint8_t index);
 void doubleDashOrbUpdate(uint8_t index);
 
-#define BANK_MUSIC 7 // Reserved for FamiStudio driver + song data
+#define BANK_MUSIC 5 // the NES sound engine and most of its data
 
 #ifdef __NES__
 #include "config_nes.h"

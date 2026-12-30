@@ -2856,6 +2856,11 @@ def main():
                 if tile_index in NES_SPRITE_TILE_INDICES:
                     for i, corner in enumerate(('TL', 'TR', 'BL', 'BR')):
                         f.write(f"#define NES_TILE_{frame_name.upper()}_{corner} {tile_mapping[tile_index * 4 + i]}u\n")
+        f.write("\n// The groups of tiles in sprite_chr_combined.inc, and where they go\n")
+        f.write(f"#define NES_SPRITE_TILE_COUNT {last_sprite_tile + 1}u\n")
+        f.write(f"#define NES_HAIR_TILE_BASE {NES_HAIR_CHR_TILE_BASE}u\n")
+        f.write(f"#define NES_SCORE_TILE_BASE {NES_SCORE_1000_CHR_TILE_BASE}u\n")
+        f.write("#define NES_EXTRA_TILE_COUNT 4u // the hair and the score each\n")
         f.write("\n#endif\n")
 
     # Split into CHR banks using optimized unique tiles
@@ -2952,9 +2957,12 @@ def main():
     combined_data = bank0_data + bank1_data
     with open(output_chr_combined, 'wb') as f:
         f.write(combined_data)
+    # Only the tiles drawn as sprites go into the ROM: the levels have their own.
+    rom_tiles = [*range(last_sprite_tile + 1), *range(NES_HAIR_CHR_TILE_BASE, NES_HAIR_CHR_TILE_BASE + 4),
+                 *range(NES_SCORE_1000_CHR_TILE_BASE, NES_SCORE_1000_CHR_TILE_BASE + 4)]
     with open(output_chr_combined_inc, 'w') as f:
-        for i in range(0, len(combined_data), 16):
-            f.write("    " + ", ".join(f"0x{v:02X}" for v in combined_data[i:i + 16]) + ",\n")
+        for tile in rom_tiles:
+            f.write("    " + ", ".join(f"0x{v:02X}" for v in combined_data[tile * 16:tile * 16 + 16]) + ",\n")
 
     print(f"Wrote {len(bank0_data)} bytes to {output_chr_bank0} ({len(bank0_tiles)} unique 8x8 tiles)")
     print(f"Wrote {len(bank1_data)} bytes to {output_chr_bank1} ({len(bank1_tiles)} unique 8x8 tiles)")

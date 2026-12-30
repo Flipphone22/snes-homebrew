@@ -5,7 +5,16 @@
 #
 
 PROJECT_NAME := nes-Celeste
+
+# LEVEL_SKIP=1 makes a test ROM in which Start goes to the next level
+ifeq ($(LEVEL_SKIP),1)
+BUILD_DIR    := build-nes-levelskiptest
+ROM_NAME     := celeste-nes-levelskiptest
+GAME_DEFINES := -DCELESTE_ENABLE_DEBUG_LEVEL_SKIP=1
+else
 BUILD_DIR    := build-nes
+ROM_NAME     := celeste-nes
+endif
 
 SRC_DIR      := src
 PORT_DIR     := $(SRC_DIR)/port
@@ -24,22 +33,21 @@ NES_PORT_CFLAGS := -Oz -flto -ffunction-sections -fdata-sections -fomit-frame-po
 NES_INCLUDES := -I$(SRC_DIR) -I$(PORT_DIR) -I$(SHARED_DIR) -I$(LIBFIX_DIR) -Ipython -I$(LLVM_MOS_PATH_POSIX)/mos-platform/nes/include
 NES_LDFLAGS  := '-Wl,-L,scripts' '-Wl,-Map=$(BUILD_DIR)/celeste-nes.map' '-Wl,--gc-sections' '-Wl,--relax' '-Wl,--defsym=__chr_rom_size=0' '-Wl,--defsym=__chr_ram_size=8'
 NES_LIBS     := -lneslib
-# FamiStudio sound engine blob, assembled by llvm-mos into bank 7.
+# FamiStudio sound engine blob, assembled by llvm-mos into bank 5.
 NES_LEVEL_PREVIEW_LEVELS := 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
 NES_LEVEL_PREVIEW_ASSETS := $(foreach L,$(NES_LEVEL_PREVIEW_LEVELS),python/overrides/nes/levels/Level$(L)A.png python/overrides/nes/levels/Level$(L)B.png)
 NES_LEVEL_TILEMAP_HEADERS := $(foreach L,$(NES_LEVEL_PREVIEW_LEVELS),python/tilemap_level$(L)_nes.h)
-NES_SPRING_PREVIEW_ASSET := python/overrides/nes/tiles/sprites/spring/spring.png
 NES_COLLAPSE_PREVIEW_ASSET := python/overrides/nes/tiles/bg/collapse/collapse.png
 NES_TITLE_PREVIEW_ASSETS := python/overrides/nes/title/nametableA.png python/overrides/nes/title/nametableB.png python/overrides/nes/title/TitlePalleteA.png python/overrides/nes/title/TitlePalleteB.png python/overrides/nes/title/NES\ system\ palette.png
 
-NES_ROM      := $(BUILD_DIR)/celeste-nes.nes
+NES_ROM      := $(BUILD_DIR)/$(ROM_NAME).nes
 NES_ROM_TEMP := $(BUILD_DIR)/celeste-nes-temp.nes
 NES_OBJECTS  := $(BUILD_DIR)/mainBankZero.o \
                 $(BUILD_DIR)/nes_port.o \
                 $(BUILD_DIR)/nes_text.o \
                 $(BUILD_DIR)/nes_flying_berry.o \
                 $(BUILD_DIR)/famistudio_engine.o \
-                $(BUILD_DIR)/music_data.o \
+                $(BUILD_DIR)/nes_sound_data.o \
                 $(BUILD_DIR)/nes_level_preview_flush.o \
                 $(BUILD_DIR)/nes_level_preview_flush_asm.o \
                 $(BUILD_DIR)/nes_level_preview_flush_wrap.o \
@@ -55,9 +63,9 @@ $(BUILD_DIR):
 	@if not exist "$(BUILD_DIR)" mkdir "$(BUILD_DIR)"
 
 $(BUILD_DIR)/mainBankZero.o: $(SRC_DIR)/mainBankZero.c $(PORT_DIR)/port.h
-	@powershell -NoLogo -NoProfile -Command "& { if (-not (Test-Path '$(BUILD_DIR)')) { New-Item -ItemType Directory -Path '$(BUILD_DIR)' | Out-Null }; & '$(NES_CLANG_POSIX)' --config '$(NES_CONFIG_POSIX)' $(NES_PORT_CFLAGS) $(NES_INCLUDES) -D__NES__ -c '$(SRC_DIR)/mainBankZero.c' -o '$(BUILD_DIR)/mainBankZero.o'; if (\$$LASTEXITCODE -ne 0) { exit \$$LASTEXITCODE } }"
+	@powershell -NoLogo -NoProfile -Command "& { if (-not (Test-Path '$(BUILD_DIR)')) { New-Item -ItemType Directory -Path '$(BUILD_DIR)' | Out-Null }; & '$(NES_CLANG_POSIX)' --config '$(NES_CONFIG_POSIX)' $(NES_PORT_CFLAGS) $(NES_INCLUDES) -D__NES__ $(GAME_DEFINES) -c '$(SRC_DIR)/mainBankZero.c' -o '$(BUILD_DIR)/mainBankZero.o'; if (\$$LASTEXITCODE -ne 0) { exit \$$LASTEXITCODE } }"
 
-python/nes_level_preview_data.h $(PORT_DIR)/nes_level_preview_flush.c $(PORT_DIR)/nes_level_preview_flush_asm.s: python/convert_nes_level_previews.py python/nes_anim_codegen.py $(NES_LEVEL_PREVIEW_ASSETS) $(NES_LEVEL_TILEMAP_HEADERS) $(NES_TITLE_PREVIEW_ASSETS) $(NES_SPRING_PREVIEW_ASSET) $(NES_COLLAPSE_PREVIEW_ASSET)
+python/nes_level_preview_data.h $(PORT_DIR)/nes_level_preview_flush.c $(PORT_DIR)/nes_level_preview_flush_asm.s: python/convert_nes_level_previews.py python/nes_anim_codegen.py $(NES_LEVEL_PREVIEW_ASSETS) $(NES_LEVEL_TILEMAP_HEADERS) $(NES_TITLE_PREVIEW_ASSETS) $(NES_COLLAPSE_PREVIEW_ASSET)
 	@python python/convert_nes_level_previews.py
 
 $(BUILD_DIR)/nes_port.o: $(PORT_DIR)/nes.c $(PORT_DIR)/port.h python/nes_level_preview_data.h python/nes_sprite_tiles.h
@@ -91,18 +99,18 @@ $(BUILD_DIR)/fix16.o: $(LIBFIX_DIR)/fix16.c
 $(BUILD_DIR)/nes_chr_data.o: $(PORT_DIR)/nes_chr_data.c python/sprite_chr_combined.inc
 	@powershell -NoLogo -NoProfile -Command "& { if (-not (Test-Path '$(BUILD_DIR)')) { New-Item -ItemType Directory -Path '$(BUILD_DIR)' | Out-Null }; & '$(NES_CLANG_POSIX)' --config '$(NES_CONFIG_POSIX)' $(NES_NOLTO_CFLAGS) $(NES_INCLUDES) -c '$(PORT_DIR)/nes_chr_data.c' -o '$(BUILD_DIR)/nes_chr_data.o'; if (\$$LASTEXITCODE -ne 0) { exit \$$LASTEXITCODE } }"
 
-$(BUILD_DIR)/famistudio_engine.o: $(SRC_DIR)/assets/famistudio_engine_bank7.s $(SRC_DIR)/assets/famistudio_engine.bin
+$(BUILD_DIR)/famistudio_engine.o: $(SRC_DIR)/assets/famistudio_engine_bank5.s $(SRC_DIR)/assets/famistudio_engine.bin
 	@echo [NES] Assembling FamiStudio engine
-	@powershell -NoLogo -NoProfile -Command "& { if (-not (Test-Path '$(BUILD_DIR)')) { New-Item -ItemType Directory -Path '$(BUILD_DIR)' | Out-Null }; & '$(NES_CLANG_POSIX)' --config '$(NES_CONFIG_POSIX)' -c '$(SRC_DIR)/assets/famistudio_engine_bank7.s' -o '$(BUILD_DIR)/famistudio_engine.o'; if (\$$LASTEXITCODE -ne 0) { exit \$$LASTEXITCODE } }"
+	@powershell -NoLogo -NoProfile -Command "& { if (-not (Test-Path '$(BUILD_DIR)')) { New-Item -ItemType Directory -Path '$(BUILD_DIR)' | Out-Null }; & '$(NES_CLANG_POSIX)' --config '$(NES_CONFIG_POSIX)' -c '$(SRC_DIR)/assets/famistudio_engine_bank5.s' -o '$(BUILD_DIR)/famistudio_engine.o'; if (\$$LASTEXITCODE -ne 0) { exit \$$LASTEXITCODE } }"
 
-$(BUILD_DIR)/music_data.o: $(SRC_DIR)/assets/music_data.s
-	@echo [NES] Assembling music data
-	@powershell -NoLogo -NoProfile -Command "& { if (-not (Test-Path '$(BUILD_DIR)')) { New-Item -ItemType Directory -Path '$(BUILD_DIR)' | Out-Null }; & '$(NES_CLANG_POSIX)' --config '$(NES_CONFIG_POSIX)' -c '$(SRC_DIR)/assets/music_data.s' -o '$(BUILD_DIR)/music_data.o'; if (\$$LASTEXITCODE -ne 0) { exit \$$LASTEXITCODE } }"
+$(BUILD_DIR)/nes_sound_data.o: $(SRC_DIR)/assets/nes_sound_data.s
+	@echo [NES] Assembling songs and effects
+	@powershell -NoLogo -NoProfile -Command "& { if (-not (Test-Path '$(BUILD_DIR)')) { New-Item -ItemType Directory -Path '$(BUILD_DIR)' | Out-Null }; & '$(NES_CLANG_POSIX)' --config '$(NES_CONFIG_POSIX)' -c '$(SRC_DIR)/assets/nes_sound_data.s' -o '$(BUILD_DIR)/nes_sound_data.o'; if (\$$LASTEXITCODE -ne 0) { exit \$$LASTEXITCODE } }"
 
 
 $(NES_ROM_TEMP): $(NES_OBJECTS) $(NES_LINKER_SCRIPT_POSIX)
 	@echo [NES] Linking $(NES_ROM_TEMP)
-	@powershell -NoLogo -NoProfile -Command "& { if (-not (Test-Path '$(BUILD_DIR)')) { New-Item -ItemType Directory -Path '$(BUILD_DIR)' | Out-Null }; & '$(NES_CLANG_POSIX)' --config '$(NES_CONFIG_POSIX)' $(NES_LDFLAGS) '$(BUILD_DIR)/mainBankZero.o' '$(BUILD_DIR)/nes_port.o' '$(BUILD_DIR)/nes_text.o' '$(BUILD_DIR)/nes_flying_berry.o' '$(BUILD_DIR)/famistudio_engine.o' '$(BUILD_DIR)/music_data.o' '$(BUILD_DIR)/fix16.o' '$(BUILD_DIR)/nes_chr_data.o' '$(BUILD_DIR)/nes_level_preview_flush.o' '$(BUILD_DIR)/nes_level_preview_flush_asm.o' '$(BUILD_DIR)/nes_level_preview_flush_wrap.o' '$(BUILD_DIR)/nes_oam_update.o' $(NES_LIBS) -o '$(NES_ROM_TEMP)'; if (\$$LASTEXITCODE -ne 0) { exit \$$LASTEXITCODE } }"
+	@powershell -NoLogo -NoProfile -Command "& { if (-not (Test-Path '$(BUILD_DIR)')) { New-Item -ItemType Directory -Path '$(BUILD_DIR)' | Out-Null }; & '$(NES_CLANG_POSIX)' --config '$(NES_CONFIG_POSIX)' $(NES_LDFLAGS) '$(BUILD_DIR)/mainBankZero.o' '$(BUILD_DIR)/nes_port.o' '$(BUILD_DIR)/nes_text.o' '$(BUILD_DIR)/nes_flying_berry.o' '$(BUILD_DIR)/famistudio_engine.o' '$(BUILD_DIR)/nes_sound_data.o' '$(BUILD_DIR)/fix16.o' '$(BUILD_DIR)/nes_chr_data.o' '$(BUILD_DIR)/nes_level_preview_flush.o' '$(BUILD_DIR)/nes_level_preview_flush_asm.o' '$(BUILD_DIR)/nes_level_preview_flush_wrap.o' '$(BUILD_DIR)/nes_oam_update.o' $(NES_LIBS) -o '$(NES_ROM_TEMP)'; if (\$$LASTEXITCODE -ne 0) { exit \$$LASTEXITCODE } }"
 
 $(NES_ROM): $(NES_ROM_TEMP)
 	@echo [NES] Setting horizontal mirroring in iNES header

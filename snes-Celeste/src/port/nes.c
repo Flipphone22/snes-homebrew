@@ -9,12 +9,24 @@
 #include <stdint.h>
 #include <string.h>
 #include <mapper.h>
-// FamiStudio Sound Engine - raw entry points (6502 register calling convention)
-extern void famistudio_init(void);       // X=data_lo, Y=data_hi
-extern void famistudio_music_play(void); // A=song_index
+// FamiStudio's sound engine: its functions take their arguments in registers
+extern void famistudio_init(void);       // songs in X (low) and Y (high)
+extern void famistudio_music_play(void); // song in A
 extern void famistudio_music_stop(void);
 extern void famistudio_update(void);
-extern const unsigned char music_data_untitled[];
+extern void famistudio_sfx_init(void); // effects in X (low) and Y (high)
+extern void famistudio_sfx_play(void); // effect in A, the engine's effect channel in X
+// Made by python/convertNesSound.py, in the sound engine's bank. Songs and effects are
+// looked up by their numbers in the PICO-8 game.
+extern const uint8_t nesSongCount;
+extern const uint8_t nesSongPatterns[];
+extern const uint8_t nesSongDataLow[];
+extern const uint8_t nesSongDataHigh[];
+extern const uint8_t nesSongIndexes[];
+extern const uint8_t nesEffectCount;
+extern const uint8_t nesEffectNumbers[];
+extern const uint8_t nesEffectHolds[];
+extern const uint8_t nesEffectData[];
 extern volatile uint8_t s_inputState;
 
 static void nes_title_begin(void);
@@ -52,48 +64,99 @@ void port_prg_bank_pop(void) {
     }
 }
 
-// C wrappers that set up 6502 registers for the engine's calling convention
-static void fs_init(const unsigned char *data) {
-    // famistudio_init wants X=lo, Y=hi of data pointer
-    uint8_t lo = (uint8_t)((uint16_t)data);
-    uint8_t hi = (uint8_t)((uint16_t)data >> 8);
-    __asm__ volatile(
-        "ldx %0\n"
-        "ldy %1\n"
-        "jsr famistudio_init\n"
-        : : "r"(lo), "r"(hi) : "a", "x", "y"
-    );
+#define TITLE_START_EFFECT 38u // plays when the music has stopped, so it is a song here
+
+// In the sound engine's bank
+#define SOUND_CODE __attribute__((noinline, section(".prg_rom_5.text")))
+
+// The effects to start at the next update, as their number and 1, or 0 for none
+static uint8_t s_smallEffect;
+static uint8_t s_mainEffect;
+static uint8_t s_soundCatchUp; // the last frame was missed, so its sound is still to be played
+static uint8_t s_effectHold; // for how many frames small effects may not cut a main one off
+
+SOUND_CODE static void nes_initSound(void) {
+    uint8_t low = (uint8_t)(uintptr_t)nesEffectData;
+    uint8_t high = (uint8_t)((uintptr_t)nesEffectData >> 8);
+    __asm__ volatile("ldx %0\nldy %1\njsr famistudio_sfx_init\n" : : "r"(low), "r"(high) : "a", "x", "y", "c", "v");
 }
 
-static void fs_play(uint8_t song) {
-    // famistudio_music_play wants A=song index
-    __asm__ volatile(
-        "lda %0\n"
-        "jsr famistudio_music_play\n"
-        : : "r"(song) : "a", "x", "y"
-    );
+SOUND_CODE static void nes_playSong(uint8_t pattern) {
+    for (uint8_t i = 0u; i < nesSongCount; i++) {
+        if (nesSongPatterns[i] == pattern) {
+            uint8_t low = nesSongDataLow[i];
+            uint8_t high = nesSongDataHigh[i];
+            uint8_t song = nesSongIndexes[i];
+            __asm__ volatile("ldx %0\nldy %1\njsr famistudio_init\n" : : "r"(low), "r"(high) : "a", "x", "y", "c", "v");
+            __asm__ volatile("lda %0\njsr famistudio_music_play\n" : : "r"(song) : "a", "x", "y", "c", "v");
+            return;
+        }
+    }
+}
+
+SOUND_CODE static void nes_updateSound(void) {
+    uint8_t effect = s_smallEffect;
+
+    if (s_effectHold != 0u) {
+        s_effectHold--;
+        effect = 0u;
+    }
+    if (s_mainEffect != 0u) {
+        effect = s_mainEffect;
+    }
+    s_smallEffect = 0u;
+    s_mainEffect = 0u;
+    if (effect == TITLE_START_EFFECT + 1u) {
+        nes_playSong(TITLE_START_EFFECT);
+    } else if (effect != 0u) {
+        for (uint8_t i = 0u; i < nesEffectCount; i++) {
+            if (nesEffectNumbers[i] == effect - 1u) {
+                if (nesEffectHolds[i] != 0u) {
+                    s_effectHold = nesEffectHolds[i];
+                }
+                __asm__ volatile("lda %0\nldx #0\njsr famistudio_sfx_play\n" : : "r"(i) : "a", "x", "y", "c", "v");
+                break;
+            }
+        }
+    }
+    famistudio_update();
+    if (s_soundCatchUp != 0u) {
+        s_soundCatchUp = 0u;
+        famistudio_update();
+    }
 }
 
 void port_audioInit(void) {
     char prevBank = set_prg_bank(BANK_MUSIC);
-    fs_init(music_data_untitled);
+    nes_initSound();
     set_bank_state(prevBank);
 }
 
 void port_audioUpdate(void) {
     char prevBank = set_prg_bank(BANK_MUSIC);
-    famistudio_update();
+    nes_updateSound();
     set_bank_state(prevBank);
 }
 
 void port_audioPlayMusic(uint8_t pattern) {
     char prevBank = set_prg_bank(BANK_MUSIC);
-    fs_play(pattern);
+    nes_playSong(pattern);
     set_bank_state(prevBank);
 }
 
+// The small effects are the player's moves and what they touch. The original game does
+// not let them cut off the main ones.
+static bool isSmallEffect(uint8_t sfxID) {
+    return (sfxID >= 1u && sfxID <= 3u) || (sfxID >= 6u && sfxID <= 9u) || sfxID == 15u || sfxID == 54u;
+}
+
+// Only stores the number, to be small where it is inlined.
 void port_audioPlaySfx(uint8_t sfxID) {
-    (void)sfxID;
+    if (isSmallEffect(sfxID)) {
+        s_smallEffect = sfxID + 1u;
+    } else {
+        s_mainEffect = sfxID + 1u;
+    }
 }
 
 void port_audioStopAll(void) {
@@ -215,6 +278,7 @@ static void nes_nmi_off_direct(void) {
 
 extern uint8_t OAM_BUF[];
 volatile uint8_t NES_OAM_DMA_ENABLE = 1u;
+volatile uint8_t nesFrameInterrupts; // counted by nes_oam_update.s
 
 volatile uint8_t s_inputState = 0;
 static uint8_t s_scrollY = 0; // Vertical scroll position
@@ -239,7 +303,6 @@ static uint8_t s_nesRendererScrollCurrent = 0;
 static uint8_t s_nesRendererScrollTarget = 0;
 #define NES_BREAKABLE_DIRTY_CLEAR 1u
 #define NES_BREAKABLE_DIRTY_RESTORE 2u
-#define NES_TILE_DIRTY_SPRING 3u
 #define NES_TILE_DIRTY_COLLAPSE 4u
 #define NES_TILE_DIRTY_BIG_CHEST 5u
 #define NES_COLLAPSE_PENDING_BYTES ((GLOBAL_OBJ_LIST_SIZE + 7u) / 8u)
@@ -250,16 +313,13 @@ static uint8_t s_nesRendererScrollTarget = 0;
 #define NES_COLLAPSE_PENDING_CLEAR(arr, index) do { \
     (arr)[(uint8_t)((index) >> 3u)] &= (uint8_t)~(uint8_t)(1u << ((index) & 7u)); \
 } while (0)
-#define NES_SPRING_DYNAMIC_TILE_COUNT 6u
 #define NES_COLLAPSE_DYNAMIC_TILE_COUNT 12u
-#define NES_DYNAMIC_BG_TILE_COUNT (NES_SPRING_DYNAMIC_TILE_COUNT + NES_COLLAPSE_DYNAMIC_TILE_COUNT)
 static uint8_t s_nesBreakableClearDirty = 0u;
 static uint8_t s_nesBreakableTileXY = 0u;
 static uint8_t s_nesBreakableBroken = 0u;
-static uint8_t s_nesSpringChrTileCount = 0u;
-static uint8_t s_nesSpringPalette = 0u;
+static uint8_t s_nesRoomChrTileCount = 0u;
 static uint8_t s_nesCollapsePalette = 0u;
-static uint8_t s_nesSpringDirtyIndex = 0u;
+static uint8_t s_nesDirtyTileIndex = 0u;
 static uint8_t s_nesCollapsePending[NES_COLLAPSE_PENDING_BYTES];
 static uint8_t s_nesCollapseWrittenState[GLOBAL_OBJ_LIST_SIZE];
 static uint8_t s_nesBigChestWrittenOpen = 0u;
@@ -312,7 +372,6 @@ void nes_text_set_fast_static_banked(uint8_t enabled);
 #define OAM_PLAYER_END (NES_HAIR_OAM_START + NES_HAIR_OAM_BYTES)
 #define OAM_LAST_SLOT  252  // Last valid OAM byte offset (slot 63)
 #define NES_PLAYER_SPRITE_Y_BIAS (-33)
-#define NES_HAIR_TILE_BASE 180u
 #define NES_HAIR_PROPS 0x03u
 static uint8_t s_oamCursor = OAM_PLAYER_END;
 static int8_t  s_oamDirection = 4;  // +4 = forward, -4 = backward
@@ -852,9 +911,6 @@ static const unsigned char* get_object_sprite_data(uint8_t tile_index) {
     // Note: Bank 5 remains active - caller must switch back to bank 0 after using the sprite data
 }
 
-// Music data (assembled into bank 7)
-extern const unsigned char music_data_untitled[];
-
 // --- Title Screen ---
 
 #define TITLE_ANIM_SPEED 3
@@ -878,7 +934,6 @@ static const uint8_t title_text_fade[TITLE_FRAME_COUNT] = {
 };
 
 static void copy_to_ppu(uint16_t ppu_addr, const unsigned char *src, uint16_t count);
-static void load_game_chr(void);
 
 static uint8_t nes_6bit_to_palette_index(uint8_t nes_6bit);
 static void update_player_hair_color(void);
@@ -891,19 +946,37 @@ static void nes_set_oam_dma_enabled(uint8_t enabled) {
 }
 
 // Turns the screen on at the start of a frame, with the sprites up to date: the video
-// chip forgets them while it is off.
+// chip forgets them while it is off. The colours are set here as well, because writing
+// them while a blank screen is drawn shows as streaks.
 static void nes_show_screen(uint8_t scrollY) {
     nes_set_oam_dma_enabled(1u);
     (void)PPU_STATUS;
     PPUCTRL_VAR |= 0x80u;
     PPU_CTRL = PPUCTRL_VAR;
     ppu_wait_nmi();
+    nes_write_palette_range_direct(0u, palette_ram, 32u);
     (void)PPU_STATUS;
     PPU_CTRL = PPUCTRL_VAR;
     PPU_SCROLL = 0u;
     PPU_SCROLL = scrollY;
     PPUMASK_VAR = 0x1Eu;
     PPU_MASK = PPUMASK_VAR;
+}
+
+// A game step that takes slightly longer than a frame misses an interrupt. Counting that
+// frame too lets the next step start on time, in place of a frame late, and lets the
+// sound catch up.
+static PORT_NOINLINE void nes_waitFrame(void) {
+    static uint8_t lastInterrupt;
+    uint8_t interrupt;
+    ppu_wait_nmi();
+    interrupt = nesFrameInterrupts;
+    GLOBAL_FrameCount++;
+    if ((uint8_t)(interrupt - lastInterrupt) > 1u) {
+        GLOBAL_FrameCount++;
+        s_soundCatchUp = 1u;
+    }
+    lastInterrupt = interrupt;
 }
 
 static void nes_set_oam_dma_for_tile_frame(void) {
@@ -956,18 +1029,15 @@ static PORT_NOINLINE void copy_to_ppu(uint16_t ppu_addr, const unsigned char *sr
     }
 }
 
-// Load game CHR tiles to CHR-RAM (single 8KB bank, call with PPU off)
-static void load_game_chr(void) {
+// Load the sprites' tiles to CHR-RAM (call with PPU off)
+static void nes_load_sprite_chr(uint16_t patternTable) {
     extern const unsigned char game_chr_data[];
     set_prg_bank(5);
-    copy_to_ppu(0x0000, game_chr_data, 8192);
-    set_prg_bank(0);
-}
-
-static void nes_renderer_load_sprite_chr(void) {
-    extern const unsigned char game_chr_data[];
-    set_prg_bank(5);
-    copy_to_ppu(0x1000, game_chr_data, 4096u);
+    copy_to_ppu(patternTable, game_chr_data, NES_SPRITE_TILE_COUNT * 16u);
+    copy_to_ppu((uint16_t)(patternTable + NES_HAIR_TILE_BASE * 16u),
+                &game_chr_data[NES_SPRITE_TILE_COUNT * 16u], NES_EXTRA_TILE_COUNT * 16u);
+    copy_to_ppu((uint16_t)(patternTable + NES_SCORE_TILE_BASE * 16u),
+                &game_chr_data[(NES_SPRITE_TILE_COUNT + NES_EXTRA_TILE_COUNT) * 16u], NES_EXTRA_TILE_COUNT * 16u);
     set_prg_bank(0);
 }
 
@@ -985,7 +1055,6 @@ static void nes_renderer_load_sprite_palettes(uint8_t roomID) {
         }
     }
     nes_apply_flag_text_sprite_palette(roomID);
-    nes_write_palette_range_direct(0x10u, &palette_ram[16], 16u);
     set_prg_bank(0);
 }
 
@@ -1283,66 +1352,6 @@ static void nes_renderer_write_cached_breakable_direct(uint8_t restore) {
 }
 
 __attribute__((used, noinline, section(".prg_rom_0")))
-static void nes_renderer_write_spring_tiles_direct(uint8_t tile_x, uint8_t tile_y, uint8_t state) {
-    uint8_t nes_tile_x;
-    uint8_t nes_tile_y;
-    uint8_t attr_y;
-    uint8_t attr_local_y;
-    uint8_t attr_shift;
-    uint8_t attr_byte;
-    uint8_t spring_base;
-    uint8_t compressed;
-    uint8_t hidden;
-    uint16_t addr;
-
-    nes_tile_x = (uint8_t)(tile_x << 1);
-    nes_tile_y = (uint8_t)((tile_y << 1) + (nes_renderer_scroll_min(s_nesRendererRoom) >> 3));
-    spring_base = (uint8_t)(s_nesSpringChrTileCount - NES_DYNAMIC_BG_TILE_COUNT);
-    compressed = (state == 1u) ? 1u : 0u;
-    hidden = (state == 2u) ? 1u : 0u;
-
-    PPU_CTRL = PPUCTRL_VAR;
-    (void)PPU_STATUS;
-    addr = (nes_tile_y < 30u)
-        ? (uint16_t)(0x2000u + (((uint16_t)nes_tile_y) << 5) + nes_tile_x)
-        : (uint16_t)(0x2800u + (((uint16_t)(nes_tile_y - 30u)) << 5) + nes_tile_x);
-    PPU_ADDR = (uint8_t)(addr >> 8);
-    PPU_ADDR = (uint8_t)addr;
-    PPU_DATA = (hidden || compressed) ? 0u : spring_base;
-    PPU_DATA = (hidden || compressed) ? 0u : (uint8_t)(spring_base + 1u);
-
-    nes_tile_y++;
-    addr = (nes_tile_y < 30u)
-        ? (uint16_t)(0x2000u + (((uint16_t)nes_tile_y) << 5) + nes_tile_x)
-        : (uint16_t)(0x2800u + (((uint16_t)(nes_tile_y - 30u)) << 5) + nes_tile_x);
-    PPU_ADDR = (uint8_t)(addr >> 8);
-    PPU_ADDR = (uint8_t)addr;
-    PPU_DATA = hidden ? 0u : (compressed ? (uint8_t)(spring_base + 4u) : (uint8_t)(spring_base + 2u));
-    PPU_DATA = hidden ? 0u : (compressed ? (uint8_t)(spring_base + 5u) : (uint8_t)(spring_base + 3u));
-
-    if (hidden) {
-        return;
-    }
-
-    nes_tile_y--;
-    attr_y = nes_tile_y;
-    addr = (attr_y < 30u)
-        ? (uint16_t)(0x23C0u + (((uint16_t)(attr_y >> 2u)) << 3) + (nes_tile_x >> 2u))
-        : (uint16_t)(0x2BC0u + (((uint16_t)((uint8_t)(attr_y - 30u) >> 2u)) << 3) + (nes_tile_x >> 2u));
-    attr_local_y = (attr_y < 30u) ? attr_y : (uint8_t)(attr_y - 30u);
-    attr_shift = (uint8_t)(((attr_local_y & 2u) << 1u) | (nes_tile_x & 2u));
-    (void)PPU_STATUS;
-    PPU_ADDR = (uint8_t)(addr >> 8);
-    PPU_ADDR = (uint8_t)addr;
-    (void)PPU_DATA;
-    attr_byte = PPU_DATA;
-    attr_byte = (uint8_t)((attr_byte & (uint8_t)~(uint8_t)(3u << attr_shift)) | (uint8_t)(s_nesSpringPalette << attr_shift));
-    PPU_ADDR = (uint8_t)(addr >> 8);
-    PPU_ADDR = (uint8_t)addr;
-    PPU_DATA = attr_byte;
-}
-
-__attribute__((used, noinline, section(".prg_rom_0")))
 static void nes_renderer_write_collapse_tiles_direct(uint8_t tile_x, uint8_t tile_y, uint8_t frame, uint8_t hidden) {
     uint8_t nes_tile_x;
     uint8_t nes_tile_y;
@@ -1355,7 +1364,7 @@ static void nes_renderer_write_collapse_tiles_direct(uint8_t tile_x, uint8_t til
 
     nes_tile_x = (uint8_t)(tile_x << 1);
     nes_tile_y = (uint8_t)((tile_y << 1) + (nes_renderer_scroll_min(s_nesRendererRoom) >> 3));
-    collapse_base = (uint8_t)(s_nesSpringChrTileCount - NES_COLLAPSE_DYNAMIC_TILE_COUNT);
+    collapse_base = (uint8_t)(s_nesRoomChrTileCount - NES_COLLAPSE_DYNAMIC_TILE_COUNT);
     if (frame > 2u) {
         frame = 0u;
     }
@@ -1400,19 +1409,6 @@ static void nes_renderer_write_collapse_tiles_direct(uint8_t tile_x, uint8_t til
     PPU_ADDR = (uint8_t)(addr >> 8);
     PPU_ADDR = (uint8_t)addr;
     PPU_DATA = attr_byte;
-}
-
-__attribute__((used, noinline, section(".prg_rom_0")))
-static void nes_renderer_write_spring_direct(uint8_t index) {
-    OBJ_DATA *spring;
-    if (index >= GLOBAL_OBJ_LIST_SIZE) {
-        return;
-    }
-    spring = &GLOBAL_OBJList[index];
-    nes_renderer_write_spring_tiles_direct(
-        (uint8_t)(spring->pos.x >> 3),
-        (uint8_t)((spring->pos.y + 1) >> 3),
-        spring->data.spring.isDisabled ? 2u : ((spring->oamTile == SPRING_SPRITE_2) ? 1u : 0u));
 }
 
 __attribute__((used, noinline, section(".prg_rom_0")))
@@ -1503,7 +1499,7 @@ static void nes_schedule_pending_collapse_tile(void) {
                 NES_COLLAPSE_PENDING_CLEAR(s_nesCollapsePending, i);
                 continue;
             }
-            s_nesSpringDirtyIndex = i;
+            s_nesDirtyTileIndex = i;
             s_nesBreakableClearDirty = NES_TILE_DIRTY_COLLAPSE;
             break;
         }
@@ -1513,13 +1509,11 @@ static void nes_schedule_pending_collapse_tile(void) {
 __attribute__((used, noinline, section(".prg_rom_0")))
 static void nes_renderer_write_queued_tile_direct(void) {
     uint8_t dirty = s_nesBreakableClearDirty;
-    if (dirty == NES_TILE_DIRTY_SPRING) {
-        nes_renderer_write_spring_direct(s_nesSpringDirtyIndex);
-    } else if (dirty == NES_TILE_DIRTY_COLLAPSE) {
-        nes_renderer_write_collapse_direct(s_nesSpringDirtyIndex);
-        NES_COLLAPSE_PENDING_CLEAR(s_nesCollapsePending, s_nesSpringDirtyIndex);
+    if (dirty == NES_TILE_DIRTY_COLLAPSE) {
+        nes_renderer_write_collapse_direct(s_nesDirtyTileIndex);
+        NES_COLLAPSE_PENDING_CLEAR(s_nesCollapsePending, s_nesDirtyTileIndex);
     } else if (dirty == NES_TILE_DIRTY_BIG_CHEST) {
-        nes_renderer_write_big_chest_direct(s_nesSpringDirtyIndex);
+        nes_renderer_write_big_chest_direct(s_nesDirtyTileIndex);
     } else {
         nes_renderer_write_cached_breakable_direct((uint8_t)(dirty - 1u));
     }
@@ -1530,7 +1524,7 @@ static void nes_renderer_write_queued_tile_direct(void) {
 #define NES_FLAG_PANEL_W_TILES 24u
 #define NES_FLAG_PANEL_H_TILES 8u
 
-__attribute__((used, noinline, section(".prg_rom_5.text")))
+__attribute__((used, noinline, section(".prg_rom_7.text")))
 static void nes_renderer_write_flag_panel_row_direct(void) {
     uint16_t sy = (uint16_t)(((uint16_t)(NES_FLAG_PANEL_Y_TILE + s_nesFlagPanelRowsWritten) << 3) + s_nesRendererScrollCurrent);
     uint16_t base = 0x2000u;
@@ -1599,17 +1593,15 @@ static void nes_renderer_load_authored_room(uint8_t roomID, uint8_t artVariant) 
     uint8_t saved_ppuctrl;
 
     data_bank = nes_renderer_data_bank(roomID);
-    s_nesSpringChrTileCount = (uint8_t)chr_tile_count;
+    s_nesRoomChrTileCount = (uint8_t)chr_tile_count;
     set_prg_bank(data_bank);
-    s_nesSpringPalette = palette_data[16u] & 3u;
-    s_nesCollapsePalette = palette_data[17u] & 3u;
+    s_nesCollapsePalette = palette_data[16u] & 3u;
     nes_renderer_copy_chr_tiles(art->chr_stream, chr_tile_count, data_bank);
     set_prg_bank(data_bank);
     for (uint8_t i = 0u; i < 16u; i++) {
         palette_ram[i] = palette_data[i];
         palette_ram[16u + i] = 0x0Fu;
     }
-    nes_write_palette_range_direct(0x00, palette_ram, 32u);
     saved_ppuctrl = PPUCTRL_VAR;
     PPUCTRL_VAR = 0x80u;
     PPU_CTRL = PPUCTRL_VAR;
@@ -1683,8 +1675,7 @@ static void nes_title_begin(void) {
 
 static void nes_title_vblank(void) {
     nes_set_oam_dma_for_tile_frame();
-    ppu_wait_nmi();
-    GLOBAL_FrameCount++;
+    nes_waitFrame();
     nes_title_flush_palette_update();
     if (s_delta_active) {
         nes_level_preview_flush_ppu_writes(NES_TITLE_RENDERER_LEVEL, s_nesArtVariant);
@@ -1777,7 +1768,7 @@ static void nes_renderer_load_room(uint16_t roomID) {
         set_bank_state(prevBank);
     }
 #if NES_ENABLE_GAMEPLAY_SPRITE_LAYER
-    nes_renderer_load_sprite_chr();
+    nes_load_sprite_chr(0x1000u);
     nes_renderer_load_sprite_palettes(render_room);
     if (render_room == 31u) {
         char prevBank = set_prg_bank(0);
@@ -1794,8 +1785,7 @@ static void nes_renderer_load_room(uint16_t roomID) {
 static void nes_renderer_vblank(void) {
     uint8_t didPpuWork = 0u;
     nes_set_oam_dma_for_tile_frame();
-    ppu_wait_nmi();
-    GLOBAL_FrameCount++;
+    nes_waitFrame();
     if (GLOBAL_MonumentTextDisplayed && s_delta_active) {
         s_delta_active = 0u;
     }
@@ -1810,7 +1800,7 @@ static void nes_renderer_vblank(void) {
         s_nesBreakableClearDirty = 0u;
         didPpuWork = 1u;
     } else if (s_nesFlagPanelPending) {
-        set_prg_bank(5);
+        set_prg_bank(7);
         nes_renderer_write_flag_panel_row_direct();
         didPpuWork = 1u;
     } else if (g_nesTextPending != 0u) {
@@ -1866,16 +1856,14 @@ void port_init(void) {
 
     oam_clear();
 
-    // Initialize CHR-RAM with game tiles (single 8KB bank, no bank switching)
-    load_game_chr();
+    nes_load_sprite_chr(0x0000u);
+    memset(palette_ram, 0x0F, 32u);
 
     bank_bg(0);
     bank_spr(0);  // Sprites use $0000 (all game sprite tiles are in BG pattern table)
     nes_show_screen(0u);  // First NMI sets NTSC_MODE — must happen before music init
 
-    // Init FamiStudio engine (engine + data both in bank 7)
     port_audioInit();
-    port_audioPlayMusic(0);
 
     s_nesTitleMode = false;
 }
@@ -1977,10 +1965,10 @@ static void nes_drawRuntimeStrawberryOam(void) {
     if ((!isFlyingBerry && fruit->data.strawberry.isCollected) ||
         (isFlyingBerry && fruit->data.flyingBerry.isCollected)) {
         props = 2u;
-        tileTl = 244u;
-        tileTr = 245u;
-        tileBl = 246u;
-        tileBr = 247u;
+        tileTl = NES_SCORE_TILE_BASE;
+        tileTr = NES_SCORE_TILE_BASE + 1u;
+        tileBl = NES_SCORE_TILE_BASE + 2u;
+        tileBr = NES_SCORE_TILE_BASE + 3u;
     } else if (isFlyingBerry) {
         props = 0u;
         tileTl = NES_TILE_FLYING_BERRY_TL;
@@ -2071,7 +2059,7 @@ static void nes_drawRuntimeStrawberryOam(void) {
     }
 }
 
-__attribute__((noinline, section(".prg_rom_5.text")))
+__attribute__((noinline, section(".prg_rom_7.text")))
 static void nes_drawRuntimePlatMovOam(void) {
     enum { NES_PLATMOV_OAM_START = OAM_PLAYER_END };
     uint8_t room = (uint8_t)GLOBAL_ActiveLevel.currentRoomID;
@@ -2264,7 +2252,7 @@ static void nes_drawRuntimeBalloonOam(void) {
     }
 }
 
-__attribute__((noinline, section(".prg_rom_5.text")))
+__attribute__((noinline, section(".prg_rom_7.text")))
 static void nes_drawRuntimeDoubleDashOrbOam(void) {
     enum { NES_ORB_OAM_START = OAM_LAST_SLOT - 20u };
     OBJ_DATA *orb = s_nesDrawOrb;
@@ -2299,11 +2287,32 @@ static void nes_drawRuntimeDoubleDashOrbOam(void) {
     OAM_BUF[NES_ORB_OAM_START + 15u] = (uint8_t)(baseX + 8u);
 }
 
+// The rooms list their springs first. No room has more than three.
+__attribute__((noinline, section(".prg_rom_30")))
+static void nes_drawSprings(void) {
+    // After the second balloon, or in the key's and the chest's place: a room with more
+    // balloons has neither.
+    uint8_t oam = (s_nesDrawBalloonCount > 2u) ? (OAM_PLAYER_END + 16u) : (OAM_PLAYER_END + 112u);
+    for (const OBJ_DATA *spring = &GLOBAL_OBJList[1]; spring->eType == OBJ_SPRING; spring++) {
+        uint8_t y = (uint8_t)((uint8_t)(spring->pos.y << 1) - s_nesRendererScrollCurrent - 33u);
+        if (!spring->data.spring.isDisabled && y <= 231u) {
+            bool pressed = spring->oamTile == SPRING_SPRITE_2;
+            nes_write_2x2_oam(oam, (uint8_t)(spring->pos.x << 1), y, 2u,
+                              pressed ? NES_TILE_SPRING_2_TL : NES_TILE_SPRING_1_TL,
+                              pressed ? NES_TILE_SPRING_2_TR : NES_TILE_SPRING_1_TR,
+                              pressed ? NES_TILE_SPRING_2_BL : NES_TILE_SPRING_1_BL,
+                              pressed ? NES_TILE_SPRING_2_BR : NES_TILE_SPRING_1_BR);
+        }
+        oam += 16u;
+    }
+}
+
 __attribute__((noinline, section(".prg_rom_30")))
 static void nes_drawRuntimeAuxOam(void) {
     nes_drawRuntimeKeyOam();
     nes_drawRuntimeChestOam();
     nes_drawRuntimeBalloonOam();
+    nes_drawSprings();
 }
 
 void port_updatePlayerSprite(const struct sPlayerData *playerObj) {
@@ -2312,10 +2321,9 @@ void port_updatePlayerSprite(const struct sPlayerData *playerObj) {
     nes_drawRuntimeAuxOam();
     set_prg_bank(4);
     nes_drawRuntimeStrawberryOam();
-    set_prg_bank(5);
+    set_prg_bank(7);
     nes_drawRuntimeDoubleDashOrbOam();
     nes_drawRuntimePlatMovOam();
-    set_prg_bank(7);
     nes_drawFlagTextOam();
     set_prg_bank(0);
     if (playerObj == NULL) {
@@ -2393,7 +2401,7 @@ void port_buildBigChest(uint8_t index) {
         if (s_nesBreakableClearDirty != 0u) {
             return;
         }
-        s_nesSpringDirtyIndex = index;
+        s_nesDirtyTileIndex = index;
         s_nesBreakableClearDirty = NES_TILE_DIRTY_BIG_CHEST;
     }
     GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
@@ -2409,19 +2417,13 @@ void port_buildKey(uint8_t index) {
 __attribute__((section(".prg_rom_6")))
 void port_buildSpring(uint8_t index) {
     if (index < GLOBAL_OBJ_LIST_SIZE) {
-        if (s_nesBreakableClearDirty != 0u) {
-            return;
-        }
-        s_nesSpringDirtyIndex = index;
-        s_nesBreakableClearDirty = NES_TILE_DIRTY_SPRING;
         GLOBAL_OBJList[index].flags &= (uint8_t)~OBJ_FLAG_DIRTY;
     }
 }
 
 // Queue a background tile object update (called from mainBankZero.c when state changes)
 // Handles collapse tiles, breakable walls, and other background tile objects
-__attribute__((section(".prg_rom_6")))
-void port_updateCollapseTileNametable(uint8_t index) {
+PORT_NOINLINE void port_updateCollapseTileNametable(uint8_t index) {
     if (index < GLOBAL_OBJ_LIST_SIZE && GLOBAL_OBJList[index].eType == OBJ_COLLAPSE_TILE) {
         uint8_t desired = nes_collapse_desired_state(index);
         if (desired != s_nesCollapseWrittenState[index]) {
@@ -2432,7 +2434,7 @@ void port_updateCollapseTileNametable(uint8_t index) {
     } else if (index < GLOBAL_OBJ_LIST_SIZE && GLOBAL_OBJList[index].eType == OBJ_BIG_CHEST) {
         if (GLOBAL_OBJList[index].data.bigChest.state != 0u && !s_nesBigChestWrittenOpen &&
             s_nesBreakableClearDirty == 0u) {
-            s_nesSpringDirtyIndex = index;
+            s_nesDirtyTileIndex = index;
             s_nesBreakableClearDirty = NES_TILE_DIRTY_BIG_CHEST;
         }
     }
@@ -3012,8 +3014,7 @@ __attribute__((noinline)) void port_vblank(void) {
         return;
     }
     nes_set_oam_dma_enabled(1u);
-    ppu_wait_nmi();
-    GLOBAL_FrameCount++;
+    nes_waitFrame();
     nes_poll_input_mapped();
     set_bank_state(prevBank);
 }

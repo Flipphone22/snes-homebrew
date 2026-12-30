@@ -90,9 +90,10 @@ def main():
 
         # Check key functions are NOT BRK
         checks = {
-            "famistudio_update": 7,      # FamiStudio engine in dedicated music bank
-            "famistudio_init": 7,
-            "famistudio_music_play": 7,
+            "famistudio_update": 5,      # the sound engine
+            "famistudio_init": 5,
+            "famistudio_music_play": 5,
+            "famistudio_sfx_play": 5,
             "processObjectBank2": 6,     # NES gameplay banks are remapped to bank 6
             "processObjectBank3": 6,
             "processObjectBank4": 6,
@@ -130,44 +131,24 @@ def main():
             if "FAIL" in result:
                 all_ok = False
 
-        # Check that bank 7 has actual code (not all zeros/BRK)
         print()
-        bank7 = get_bank(prg_data, 7, prg_banks)
-        nonzero = sum(1 for b in bank7[:4096] if b != 0)
-        print(f"Bank 7 content: {nonzero} non-zero bytes in first 4KB")
-        if nonzero < 100:
-            print("  FAIL: Bank 7 appears mostly empty — music data/code missing!")
+        engine_lma = symbols.get("famistudio_engine_start", (None,))[0]
+        if engine_lma != 0x58000:
+            print(f"  FAIL: the sound engine is at {engine_lma and hex(engine_lma)}, not at the start of bank 5")
             all_ok = False
         else:
-            print(f"  OK:   Bank 7 has content ({nonzero} bytes)")
+            print("  OK:   the sound engine is at the start of bank 5")
 
-        print()
         bss_end = symbols.get("__bss_end")
         stack = symbols.get("__stack")
-        if bss_end:
-            _, bss_end_vma = bss_end
-            stack_vma = stack[1] if stack else None
-            famistudio_ram_start = 0x0780
-            famistudio_ram_end = 0x07FC
-            print(f"NES RAM layout: __bss_end=0x{bss_end_vma:04X}, __stack={f'0x{stack_vma:04X}' if stack_vma is not None else 'unknown'}, FamiStudio RAM=${famistudio_ram_start:04X}-${famistudio_ram_end:04X}")
-            if bss_end_vma > famistudio_ram_start:
-                print(f"  FAIL: C BSS overlaps FamiStudio hardcoded RAM (${famistudio_ram_start:04X}-${famistudio_ram_end:04X})")
+        if bss_end and stack:
+            free = stack[1] - bss_end[1]
+            print(f"NES RAM layout: __bss_end=0x{bss_end[1]:04X}, __stack=0x{stack[1]:04X}, {free} bytes of C stack")
+            if stack[1] > 0x0800 or free < 0x40:
+                print("  FAIL: the C stack needs at least 64 bytes, in RAM")
                 all_ok = False
-            elif stack_vma is None:
-                print("  WARN: __stack not found in map; cannot verify C stack avoids FamiStudio RAM")
-            elif stack_vma > famistudio_ram_start:
-                print(f"  FAIL: C stack grows down from inside/above FamiStudio hardcoded RAM (${famistudio_ram_start:04X}-${famistudio_ram_end:04X})")
-                all_ok = False
-            elif stack_vma < bss_end_vma:
-                print("  FAIL: C stack starts below C BSS")
-                all_ok = False
-            elif stack_vma - bss_end_vma < 0x40:
-                print("  FAIL: NES C stack has less than 64 bytes of headroom below FamiStudio RAM")
-                all_ok = False
-            else:
-                print(f"  OK:   C BSS/stack stay below FamiStudio RAM ({stack_vma - bss_end_vma} stack bytes)")
         else:
-            print("  WARN: __bss_end not found in map; cannot verify FamiStudio RAM boundary")
+            print("  WARN: __bss_end or __stack not found in map; cannot verify the C stack")
 
         print()
         if all_ok:

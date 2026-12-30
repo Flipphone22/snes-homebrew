@@ -11,7 +11,6 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 LEVEL_DIR = os.path.join(SCRIPT_DIR, "overrides", "nes", "levels")
 TITLE_DIR = os.path.join(SCRIPT_DIR, "overrides", "nes", "title")
-SPRING_ASSET_PATH = os.path.join(SCRIPT_DIR, "overrides", "nes", "tiles", "sprites", "spring", "spring.png")
 COLLAPSE_ASSET_PATH = os.path.join(SCRIPT_DIR, "overrides", "nes", "tiles", "bg", "collapse", "collapse.png")
 TITLE_SYSTEM_PALETTE_PATH = os.path.join(TITLE_DIR, "NES system palette.png")
 OUTPUT_PATH = os.path.join(SCRIPT_DIR, "nes_level_preview_data.h")
@@ -229,20 +228,6 @@ def best_asset_palette_group(asset_path, level_palette):
     return best_group
 
 
-def spring_source_tiles(level_palette):
-    target_palette_group = best_spring_palette_group(level_palette)
-    return source_tiles_for_asset(
-        SPRING_ASSET_PATH,
-        (32, 16),
-        (
-            (0, 0), (8, 0), (0, 8), (8, 8),
-            (16, 0), (24, 0), (16, 8), (24, 8),
-        ),
-        target_palette_group,
-        level_palette,
-    )
-
-
 def collapse_source_tiles(level_palette):
     target_palette_group = best_collapse_palette_group(level_palette)
     origins = []
@@ -254,19 +239,8 @@ def collapse_source_tiles(level_palette):
     return source_tiles_for_asset(COLLAPSE_ASSET_PATH, (48, 16), tuple(origins), target_palette_group, level_palette)
 
 
-def best_spring_palette_group(level_palette):
-    return best_asset_palette_group(SPRING_ASSET_PATH, level_palette)
-
-
 def best_collapse_palette_group(level_palette):
     return best_asset_palette_group(COLLAPSE_ASSET_PATH, level_palette)
-
-
-def append_spring_tiles(tile_dict, tile_list, level_palette):
-    del tile_dict
-    tiles = spring_source_tiles(level_palette)
-    for idx in (0, 1, 2, 3, 6, 7):
-        tile_list.append(tiles[idx])
 
 
 def append_collapse_tiles(tile_dict, tile_list, level_palette):
@@ -300,10 +274,6 @@ def object_positions(level, object_id):
     return tuple(positions)
 
 
-def spring_object_positions(level):
-    return object_positions(level, 18)
-
-
 def collapse_object_positions(level):
     return object_positions(level, 23)
 
@@ -315,7 +285,7 @@ def breakable_object_positions(level):
 def dynamic_tile_protected_positions(level, scroll_min):
     protected = set()
     scroll_tiles = scroll_min >> 3
-    for tile_x, tile_y in spring_object_positions(level) + collapse_object_positions(level):
+    for tile_x, tile_y in collapse_object_positions(level):
         nes_x = tile_x << 1
         nes_y = (tile_y << 1) + scroll_tiles
         for dy in range(2):
@@ -361,23 +331,6 @@ def set_attribute_quadrant(attr, tile_x, local_tile_y, palette_group):
     shift = ((local_tile_y & 2) << 1) | (tile_x & 2)
     mask = 3 << shift
     attr[attr_idx] = (attr[attr_idx] & ~mask) | ((palette_group & 3) << shift)
-
-
-def apply_spring_attributes(level, scroll_min, palette_group, frames):
-    scroll_tiles = scroll_min >> 3
-    for tile_x, tile_y in spring_object_positions(level):
-        nes_x = tile_x << 1
-        nes_y = (tile_y << 1) + scroll_tiles
-        for dy in range(2):
-            for dx in range(2):
-                x = nes_x + dx
-                y = nes_y + dy
-                if not (0 <= x < TILES_X and 0 <= y < TILES_Y):
-                    continue
-                attr_name = "attr0" if y < 30 else "attr2"
-                local_y = y if y < 30 else y - 30
-                for frame in frames:
-                    set_attribute_quadrant(frame[attr_name], x, local_y, palette_group)
 
 
 def apply_collapse_attributes(level, scroll_min, palette_group, frames):
@@ -1806,9 +1759,7 @@ def process_level(level):
         frames = [convert_frame(frame, tile_dict, tile_list) for frame in raw_frames]
         broken_frame = convert_frame(broken_raw_frame, tile_dict, tile_list) if broken_raw_frame is not None else None
         level_palette = image_palette_rgb(img)
-        spring_palette = best_spring_palette_group(level_palette)
         collapse_palette = best_collapse_palette_group(level_palette)
-        append_spring_tiles(tile_dict, tile_list, level_palette)
         append_collapse_tiles(tile_dict, tile_list, level_palette)
         if level == TITLE_RENDERER_LEVEL:
             attr0 = build_stable_title_attributes(raw_frames, 0)
@@ -1817,12 +1768,11 @@ def process_level(level):
                 frame["attr0"] = attr0
                 frame["attr2"] = attr2
         else:
-            apply_spring_attributes(level, scroll_min or 0, spring_palette, frames)
             apply_collapse_attributes(level, scroll_min or 0, collapse_palette, frames)
         palette = extract_title_palette(variant) if level == TITLE_RENDERER_LEVEL else extract_palette(img)
         variants[variant] = {
             "source_name": source_name,
-            "palette": palette + [spring_palette, collapse_palette],
+            "palette": palette + [collapse_palette],
             "tile_list": tile_list,
             "frames": frames,
             "breakable_state_tiles": breakable_state_tiles(level, frames[0], broken_frame),

@@ -115,4 +115,10 @@
 #define NES_TILE_DOUBLE_JUMP_ORB_BL 93u
 #define NES_TILE_DOUBLE_JUMP_ORB_BR 94u
 
+// The groups of tiles in sprite_chr_combined.inc, and where they go
+#define NES_SPRITE_TILE_COUNT 95u
+#define NES_HAIR_TILE_BASE 180u
+#define NES_SCORE_TILE_BASE 244u
+#define NES_EXTRA_TILE_COUNT 4u // the hair and the score each
+
 #endif

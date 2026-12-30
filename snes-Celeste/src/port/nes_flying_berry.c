@@ -8,6 +8,8 @@
 #include <stdint.h>
 
 #define NES_GLOBAL_FRUIT_COUNT 30u
+#define COLLECT_SOUND 13u // numbered as in the PICO-8 game
+#define FLY_AWAY_SOUND 14u
 
 extern uint8_t GLOBAL_FruitCount;
 extern uint8_t GLOBAL_GotFruitBits[4];
@@ -81,6 +83,7 @@ void nes_updateFlyingBerryObjectBanked(void) {
         (uint8_t)GLOBAL_PlayerData.objData.pos.y < (uint8_t)(thisY + 8u)) {
         GLOBAL_PlayerData.dashesLeft = GLOBAL_PlayerData.doubleDashUnlocked ? 2u : 1u;
         nes_collectCurrentRoomFruitBanked();
+        port_audioPlaySfx(COLLECT_SOUND);
         berry->data.flyingBerry.isCollected = true;
         berry->data.flyingBerry.frameCount = 0u;
         berry->pos.x -= 4;
@@ -93,6 +96,12 @@ void nes_updateFlyingBerryObjectBanked(void) {
         PORT_FLYING_BERRY_STEP(berry);
         if (berry->pos.y < -16) {
             berry->eType = OBJ_UNUSED;
+        }
+        if (berry->data.flyingBerry.sfxDelay != 0u) {
+            berry->data.flyingBerry.sfxDelay--;
+            if (berry->data.flyingBerry.sfxDelay == 0u) {
+                port_audioPlaySfx(FLY_AWAY_SOUND);
+            }
         }
     } else {
         if (GLOBAL_PlayerData.hasDashed) {
