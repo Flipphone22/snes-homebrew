@@ -46,7 +46,58 @@ NES_OBJECT_PALETTES = [
 
 # Tiles drawn as sprites, kept below NES_HAIR_CHR_TILE_BASE
 NES_SPRITE_TILE_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-                           18, 19, 20, 22, 26, 28, 29, 30, 31, 45, 46, 47, 102]
+                           18, 19, 20, 22, 26, 28, 45, 46, 47, 102]
+
+# The sprites of art style B are the ones of the PICO-8 game, each pixel doubled as the game
+# loads them. For each sprite: which colour of its palette every PICO-8 colour becomes.
+# The flag's three frames go last: only the last room loads them.
+ORIGINAL_FLAG_SPRITES = [118, 119, 120]
+_ORIGINAL_PLAYER_COLOURS = {8: 1, 15: 2, 7: 2, 3: 3, 1: 3}  # 1 is the hair, which changes colour
+_ORIGINAL_RED_COLOURS = {8: 1, 2: 1, 4: 1, 7: 2, 9: 2, 3: 3, 11: 3}  # red, white, green
+_ORIGINAL_YELLOW_COLOURS = {10: 1, 9: 2, 8: 3}  # yellow, orange, red
+_ORIGINAL_WHITE_COLOURS = {9: 1, 4: 1, 7: 2, 6: 3, 5: 3}  # orange, white, grey
+ORIGINAL_SPRITE_COLOURS = {
+    **{tile: _ORIGINAL_PLAYER_COLOURS for tile in range(1, 8)},
+    **{tile: _ORIGINAL_RED_COLOURS for tile in (22, 26, 28, 102, *ORIGINAL_FLAG_SPRITES)},
+    **{tile: _ORIGINAL_YELLOW_COLOURS for tile in (8, 9, 10, 20)},
+    **{tile: _ORIGINAL_WHITE_COLOURS for tile in (11, 12, 13, 14, 15, 18, 19, 45, 46, 47)},
+}
+PICO8_PALETTE = [
+    (0, 0, 0), (29, 43, 83), (126, 37, 83), (0, 135, 81), (171, 82, 54), (95, 87, 79), (194, 195, 199), (255, 241, 232),
+    (255, 0, 77), (255, 163, 0), (255, 236, 39), (0, 228, 54), (41, 173, 255), (131, 118, 156), (255, 119, 168), (255, 204, 170),
+]
+
+
+def original_sprite_pixels(sheet, tile_index):
+    """The 8 rows of a PICO-8 sprite, as colours of its NES palette."""
+    colours = ORIGINAL_SPRITE_COLOURS.get(tile_index, {})
+    x0 = tile_index % 16 * 8
+    y0 = tile_index // 16 * 8
+    rows = []
+    for y in range(8):
+        pixels = [PICO8_PALETTE.index(sheet.getpixel((x0 + x, y0 + y))[:3]) for x in range(8)]
+        rows.append(tuple(colours[pixel] if pixel else 0 for pixel in pixels))
+    return rows
+
+
+def original_sprite_quarter(rows, quarter):
+    """The 4x4 pixels that become one tile. Quarters are in the order TL, TR, BL, BR."""
+    x0 = (quarter & 1) * 4
+    y0 = (quarter >> 1) * 4
+    return tuple(row[x0:x0 + 4] for row in rows[y0:y0 + 4])
+
+
+def write_original_sprites(script_dir, original_sprites, tile_sources):
+    """The PICO-8 sprites in 2 bits per pixel, then the sprite and the quarter each tile comes from."""
+    with open(os.path.join(script_dir, 'sprite_chr_original.inc'), 'w') as f:
+        for rows in original_sprites:
+            planes = [sum(((pixel >> plane) & 1) << (7 - x) for x, pixel in enumerate(row))
+                      for plane in range(2) for row in rows]
+            f.write("    " + ", ".join(f"0x{v:02X}" for v in planes) + ",\n")
+    with open(os.path.join(script_dir, 'sprite_original_sources.inc'), 'w') as f:
+        for start in range(0, len(tile_sources), 16):
+            f.write("    " + ", ".join(f"{v}u" for v in tile_sources[start:start + 16]) + ",\n")
+
 
 # Store background tile object GID mappings separately
 collapse_tile_gid_data = []  # List of 3 tile entries for GIDs 24, 25, 26 (collapse tiles)
@@ -2817,11 +2868,21 @@ def main():
     sprite_positions = [tile_index_to_chr_position[t] + i for t in NES_SPRITE_TILE_INDICES for i in range(4)]
     sprite_position_set = set(sprite_positions)
     chr_order = sprite_positions + [p for p in range(len(all_chr_tiles)) if p not in sprite_position_set]
-    unique_chr_tiles, ordered_mapping = deduplicate_tiles([all_chr_tiles[p] for p in chr_order])
+    # Both art styles share the tile numbers, so a sprite tile is only reused where both agree.
+    sheet = img.convert('RGB')
+    original_sprites = [original_sprite_pixels(sheet, t) for t in NES_SPRITE_TILE_INDICES + ORIGINAL_FLAG_SPRITES]
+    original_quarters = [original_sprite_quarter(rows, quarter)
+                         for rows in original_sprites[:len(NES_SPRITE_TILE_INDICES)] for quarter in range(4)]
+    chr_keys = [(bytes(all_chr_tiles[p]), original_quarters[i] if i < len(original_quarters) else None)
+                for i, p in enumerate(chr_order)]
+    unique_keys, ordered_mapping = deduplicate_tiles(chr_keys)
+    unique_chr_tiles = [key[0] for key in unique_keys]
     chr_position_mapping = {p: ordered_mapping[i] for i, p in enumerate(chr_order)}
     last_sprite_tile = max(chr_position_mapping[p] for p in sprite_positions)
     if last_sprite_tile >= NES_HAIR_CHR_TILE_BASE:
         raise ValueError(f"Sprite tiles reach {last_sprite_tile}, the limit is {NES_HAIR_CHR_TILE_BASE - 1}")
+    write_original_sprites(script_dir, original_sprites,
+                           [original_quarters.index(key[1]) for key in unique_keys[:last_sprite_tile + 1]])
     print(f"  Original tiles: {len(all_chr_tiles)}")
     print(f"  Unique tiles: {len(unique_chr_tiles)}")
     print(f"  Duplicates removed: {len(all_chr_tiles) - len(unique_chr_tiles)}")
@@ -2858,6 +2919,7 @@ def main():
                         f.write(f"#define NES_TILE_{frame_name.upper()}_{corner} {tile_mapping[tile_index * 4 + i]}u\n")
         f.write("\n// The groups of tiles in sprite_chr_combined.inc, and where they go\n")
         f.write(f"#define NES_SPRITE_TILE_COUNT {last_sprite_tile + 1}u\n")
+        f.write(f"#define NES_ORIGINAL_SPRITE_COUNT {len(original_sprites)}u // the flag's frames are the last {len(ORIGINAL_FLAG_SPRITES)}\n")
         f.write(f"#define NES_HAIR_TILE_BASE {NES_HAIR_CHR_TILE_BASE}u\n")
         f.write(f"#define NES_SCORE_TILE_BASE {NES_SCORE_1000_CHR_TILE_BASE}u\n")
         f.write("#define NES_EXTRA_TILE_COUNT 4u // the hair and the score each\n")

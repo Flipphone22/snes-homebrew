@@ -305,6 +305,8 @@ static uint8_t s_nesRendererScrollTarget = 0;
 #define NES_BREAKABLE_DIRTY_RESTORE 2u
 #define NES_TILE_DIRTY_COLLAPSE 4u
 #define NES_TILE_DIRTY_BIG_CHEST 5u
+#define NES_BIG_CHEST_ROOM 22u
+#define NES_FLAG_SPRITE_TILE_BASE 232u // three frames of four tiles
 #define NES_COLLAPSE_PENDING_BYTES ((GLOBAL_OBJ_LIST_SIZE + 7u) / 8u)
 #define NES_COLLAPSE_PENDING_GET(arr, index) ((uint8_t)(((arr)[(uint8_t)((index) >> 3u)] >> ((index) & 7u)) & 1u))
 #define NES_COLLAPSE_PENDING_SET(arr, index) do { \
@@ -323,6 +325,9 @@ static uint8_t s_nesDirtyTileIndex = 0u;
 static uint8_t s_nesCollapsePending[NES_COLLAPSE_PENDING_BYTES];
 static uint8_t s_nesCollapseWrittenState[GLOBAL_OBJ_LIST_SIZE];
 static uint8_t s_nesBigChestWrittenOpen = 0u;
+static uint8_t s_nesBigChestOpened = 0u; // the background is dark red from then on
+static uint8_t s_nesDirtyColorCount = 0u; // background colours in palette_ram still to be shown
+static uint8_t s_nesSelectHeld = 0u;
 static uint8_t s_nesBigChestIndex = PORT_EXTRA_SLOT_UNUSED;
 static uint8_t s_nesDoubleDashOrbIndex = PORT_EXTRA_SLOT_UNUSED;
 static uint8_t s_nesFlagPanelRowsWritten = 0u;
@@ -349,16 +354,14 @@ extern unsigned char GLOBAL_FlagOverlayLine2[17];
 extern uint16_t GLOBAL_DeathCount;
 extern uint8_t GLOBAL_TimerSeconds;
 extern uint16_t GLOBAL_TimerMinutes;
-#define NES_TEXT_WRAPPER_MAX_CHARS 23u
-bool nes_text_reserve_banked(uint8_t x, uint8_t y, uint8_t length, uint8_t advancePx);
-bool nes_text_clear_banked(uint8_t x, uint8_t y, uint8_t length, uint8_t advancePx);
-void nes_text_draw_pico8_n_banked(const unsigned char *text, uint8_t length, uint8_t x, uint8_t y);
-void nes_text_flush_one_banked(uint8_t scrollY);
+void nes_text_show_letter_banked(unsigned char letter);
+void nes_text_clear_banked(void);
+void nes_text_prepare_banked(void);
+void nes_text_flush_banked(void);
 void nes_text_reset_banked(void);
-void nes_text_preload_monument_banked(uint8_t variant);
+void nes_text_load_monument_banked(uint8_t variant);
 void nes_text_preload_flag_sprite_banked(void);
 void nes_text_preload_monument_sprite_banked(void);
-void nes_text_set_fast_static_banked(uint8_t enabled);
 
 // Sprite flickering via alternating OAM write direction.
 // Player sprites occupy OAM slots 0-3 (bytes 0-15); hair reserves slots 4-7.
@@ -472,16 +475,6 @@ extern OBJ_DATA GLOBAL_OBJList[];
 // Upper 16 bytes (16-31): 4 sprite palettes * 4 colors
 uint8_t palette_ram[32];
 
-static void nes_apply_flag_text_sprite_palette(uint8_t roomID) {
-    if (roomID != 31u) {
-        return;
-    }
-    palette_ram[16u + 8u] = 0x0Du;
-    palette_ram[16u + 9u] = 0x0Du;
-    palette_ram[16u + 10u] = 0x10u;
-    palette_ram[16u + 11u] = 0x30u;
-}
-
 static void nes_write_palette_range_direct(uint8_t start, const unsigned char *data, uint8_t count) {
     (void)PPU_STATUS;
     PPU_ADDR = 0x3f;
@@ -573,7 +566,6 @@ typedef struct {
     const unsigned char *objects;
     uint16_t object_count;
     const unsigned char (*bg_palettes)[4];
-    const unsigned char (*sprite_palettes)[4];
     uint8_t spawn_x;
     uint8_t spawn_y;
 } LevelData;
@@ -607,7 +599,6 @@ static const LevelData level_data[] = {
         collision_level1_nes_rle, COLLISION_LEVEL1_NES_BANK,
         object_level1, OBJECT_LEVEL1_COUNT,
         palette_background_level1,
-        palette_sprite_level1,
         SPAWN_X_LEVEL1, SPAWN_Y_LEVEL1
     },
     // Level 2
@@ -616,7 +607,6 @@ static const LevelData level_data[] = {
         collision_level2_nes_rle, COLLISION_LEVEL2_NES_BANK,
         object_level2, OBJECT_LEVEL2_COUNT,
         palette_background_level2,
-        palette_sprite_level2,
         SPAWN_X_LEVEL2, SPAWN_Y_LEVEL2
     },
     // Level 3
@@ -625,7 +615,6 @@ static const LevelData level_data[] = {
         collision_level3_nes_rle, COLLISION_LEVEL3_NES_BANK,
         object_level3, OBJECT_LEVEL3_COUNT,
         palette_background_level3,
-        palette_sprite_level3,
         SPAWN_X_LEVEL3, SPAWN_Y_LEVEL3
     },
     // Level 4
@@ -634,7 +623,6 @@ static const LevelData level_data[] = {
         collision_level4_nes_rle, COLLISION_LEVEL4_NES_BANK,
         object_level4, OBJECT_LEVEL4_COUNT,
         palette_background_level4,
-        palette_sprite_level4,
         SPAWN_X_LEVEL4, SPAWN_Y_LEVEL4
     },
     // Level 5
@@ -643,7 +631,6 @@ static const LevelData level_data[] = {
         collision_level5_nes_rle, COLLISION_LEVEL5_NES_BANK,
         object_level5, OBJECT_LEVEL5_COUNT,
         palette_background_level5,
-        palette_sprite_level5,
         SPAWN_X_LEVEL5, SPAWN_Y_LEVEL5
     },
     // Level 6
@@ -652,7 +639,6 @@ static const LevelData level_data[] = {
         collision_level6_nes_rle, COLLISION_LEVEL6_NES_BANK,
         object_level6, OBJECT_LEVEL6_COUNT,
         palette_background_level6,
-        palette_sprite_level6,
         SPAWN_X_LEVEL6, SPAWN_Y_LEVEL6
     },
     // Level 7
@@ -661,7 +647,6 @@ static const LevelData level_data[] = {
         collision_level7_nes_rle, COLLISION_LEVEL7_NES_BANK,
         object_level7, OBJECT_LEVEL7_COUNT,
         palette_background_level7,
-        palette_sprite_level7,
         SPAWN_X_LEVEL7, SPAWN_Y_LEVEL7
     },
     // Level 8
@@ -670,7 +655,6 @@ static const LevelData level_data[] = {
         collision_level8_nes_rle, COLLISION_LEVEL8_NES_BANK,
         object_level8, OBJECT_LEVEL8_COUNT,
         palette_background_level8,
-        palette_sprite_level8,
         SPAWN_X_LEVEL8, SPAWN_Y_LEVEL8
     },
     // Level 9
@@ -679,7 +663,6 @@ static const LevelData level_data[] = {
         collision_level9_nes_rle, COLLISION_LEVEL9_NES_BANK,
         object_level9, OBJECT_LEVEL9_COUNT,
         palette_background_level9,
-        palette_sprite_level9,
         SPAWN_X_LEVEL9, SPAWN_Y_LEVEL9
     },
     // Level 10
@@ -688,7 +671,6 @@ static const LevelData level_data[] = {
         collision_level10_nes_rle, COLLISION_LEVEL10_NES_BANK,
         object_level10, OBJECT_LEVEL10_COUNT,
         palette_background_level10,
-        palette_sprite_level10,
         SPAWN_X_LEVEL10, SPAWN_Y_LEVEL10
     },
     // Level 11
@@ -697,7 +679,6 @@ static const LevelData level_data[] = {
         collision_level11_nes_rle, COLLISION_LEVEL11_NES_BANK,
         object_level11, OBJECT_LEVEL11_COUNT,
         palette_background_level11,
-        palette_sprite_level11,
         SPAWN_X_LEVEL11, SPAWN_Y_LEVEL11
     },
     // Level 12
@@ -706,7 +687,6 @@ static const LevelData level_data[] = {
         collision_level12_nes_rle, COLLISION_LEVEL12_NES_BANK,
         object_level12, OBJECT_LEVEL12_COUNT,
         palette_background_level12,
-        palette_sprite_level12,
         SPAWN_X_LEVEL12, SPAWN_Y_LEVEL12
     },
     // Level 13
@@ -715,7 +695,6 @@ static const LevelData level_data[] = {
         collision_level13_nes_rle, COLLISION_LEVEL13_NES_BANK,
         object_level13, OBJECT_LEVEL13_COUNT,
         palette_background_level13,
-        palette_sprite_level13,
         SPAWN_X_LEVEL13, SPAWN_Y_LEVEL13
     },
     // Level 14
@@ -724,7 +703,6 @@ static const LevelData level_data[] = {
         collision_level14_nes_rle, COLLISION_LEVEL14_NES_BANK,
         object_level14, OBJECT_LEVEL14_COUNT,
         palette_background_level14,
-        palette_sprite_level14,
         SPAWN_X_LEVEL14, SPAWN_Y_LEVEL14
     },
     // Level 15
@@ -733,7 +711,6 @@ static const LevelData level_data[] = {
         collision_level15_nes_rle, COLLISION_LEVEL15_NES_BANK,
         object_level15, OBJECT_LEVEL15_COUNT,
         palette_background_level15,
-        palette_sprite_level15,
         SPAWN_X_LEVEL15, SPAWN_Y_LEVEL15
     },
     // Level 16
@@ -742,7 +719,6 @@ static const LevelData level_data[] = {
         collision_level16_nes_rle, COLLISION_LEVEL16_NES_BANK,
         object_level16, OBJECT_LEVEL16_COUNT,
         palette_background_level16,
-        palette_sprite_level16,
         SPAWN_X_LEVEL16, SPAWN_Y_LEVEL16
     },
     // Level 17
@@ -751,7 +727,6 @@ static const LevelData level_data[] = {
         collision_level17_nes_rle, COLLISION_LEVEL17_NES_BANK,
         object_level17, OBJECT_LEVEL17_COUNT,
         palette_background_level17,
-        palette_sprite_level17,
         SPAWN_X_LEVEL17, SPAWN_Y_LEVEL17
     },
     // Level 18
@@ -760,7 +735,6 @@ static const LevelData level_data[] = {
         collision_level18_nes_rle, COLLISION_LEVEL18_NES_BANK,
         object_level18, OBJECT_LEVEL18_COUNT,
         palette_background_level18,
-        palette_sprite_level18,
         SPAWN_X_LEVEL18, SPAWN_Y_LEVEL18
     },
     // Level 19
@@ -769,7 +743,6 @@ static const LevelData level_data[] = {
         collision_level19_nes_rle, COLLISION_LEVEL19_NES_BANK,
         object_level19, OBJECT_LEVEL19_COUNT,
         palette_background_level19,
-        palette_sprite_level19,
         SPAWN_X_LEVEL19, SPAWN_Y_LEVEL19
     },
     // Level 20
@@ -778,7 +751,6 @@ static const LevelData level_data[] = {
         collision_level20_nes_rle, COLLISION_LEVEL20_NES_BANK,
         object_level20, OBJECT_LEVEL20_COUNT,
         palette_background_level20,
-        palette_sprite_level20,
         SPAWN_X_LEVEL20, SPAWN_Y_LEVEL20
     },
     // Level 21
@@ -787,7 +759,6 @@ static const LevelData level_data[] = {
         collision_level21_nes_rle, COLLISION_LEVEL21_NES_BANK,
         object_level21, OBJECT_LEVEL21_COUNT,
         palette_background_level21,
-        palette_sprite_level21,
         SPAWN_X_LEVEL21, SPAWN_Y_LEVEL21
     },
     // Level 22
@@ -796,7 +767,6 @@ static const LevelData level_data[] = {
         collision_level22_nes_rle, COLLISION_LEVEL22_NES_BANK,
         object_level22, OBJECT_LEVEL22_COUNT,
         palette_background_level22,
-        palette_sprite_level22,
         SPAWN_X_LEVEL22, SPAWN_Y_LEVEL22
     },
     // Level 23
@@ -805,7 +775,6 @@ static const LevelData level_data[] = {
         collision_level23_nes_rle, COLLISION_LEVEL23_NES_BANK,
         object_level23, OBJECT_LEVEL23_COUNT,
         palette_background_level23,
-        palette_sprite_level23,
         SPAWN_X_LEVEL23, SPAWN_Y_LEVEL23
     },
     // Level 24
@@ -814,7 +783,6 @@ static const LevelData level_data[] = {
         collision_level24_nes_rle, COLLISION_LEVEL24_NES_BANK,
         object_level24, OBJECT_LEVEL24_COUNT,
         palette_background_level24,
-        palette_sprite_level24,
         SPAWN_X_LEVEL24, SPAWN_Y_LEVEL24
     },
     // Level 25
@@ -823,7 +791,6 @@ static const LevelData level_data[] = {
         collision_level25_nes_rle, COLLISION_LEVEL25_NES_BANK,
         object_level25, OBJECT_LEVEL25_COUNT,
         palette_background_level25,
-        palette_sprite_level25,
         SPAWN_X_LEVEL25, SPAWN_Y_LEVEL25
     },
     // Level 26
@@ -832,7 +799,6 @@ static const LevelData level_data[] = {
         collision_level26_nes_rle, COLLISION_LEVEL26_NES_BANK,
         object_level26, OBJECT_LEVEL26_COUNT,
         palette_background_level26,
-        palette_sprite_level26,
         SPAWN_X_LEVEL26, SPAWN_Y_LEVEL26
     },
     // Level 27
@@ -841,7 +807,6 @@ static const LevelData level_data[] = {
         collision_level27_nes_rle, COLLISION_LEVEL27_NES_BANK,
         object_level27, OBJECT_LEVEL27_COUNT,
         palette_background_level27,
-        palette_sprite_level27,
         SPAWN_X_LEVEL27, SPAWN_Y_LEVEL27
     },
     // Level 28
@@ -850,7 +815,6 @@ static const LevelData level_data[] = {
         collision_level28_nes_rle, COLLISION_LEVEL28_NES_BANK,
         object_level28, OBJECT_LEVEL28_COUNT,
         palette_background_level28,
-        palette_sprite_level28,
         SPAWN_X_LEVEL28, SPAWN_Y_LEVEL28
     },
     // Level 29
@@ -859,7 +823,6 @@ static const LevelData level_data[] = {
         collision_level29_nes_rle, COLLISION_LEVEL29_NES_BANK,
         object_level29, OBJECT_LEVEL29_COUNT,
         palette_background_level29,
-        palette_sprite_level29,
         SPAWN_X_LEVEL29, SPAWN_Y_LEVEL29
     },
     // Level 30
@@ -868,7 +831,6 @@ static const LevelData level_data[] = {
         collision_level30_nes_rle, COLLISION_LEVEL30_NES_BANK,
         object_level30, OBJECT_LEVEL30_COUNT,
         palette_background_level30,
-        palette_sprite_level30,
         SPAWN_X_LEVEL30, SPAWN_Y_LEVEL30
     },
     // Level 31
@@ -877,7 +839,6 @@ static const LevelData level_data[] = {
         collision_level31_nes_rle, COLLISION_LEVEL31_NES_BANK,
         object_level31, OBJECT_LEVEL31_COUNT,
         palette_background_level31,
-        palette_sprite_level31,
         SPAWN_X_LEVEL31, SPAWN_Y_LEVEL31
     }
 };
@@ -935,7 +896,6 @@ static const uint8_t title_text_fade[TITLE_FRAME_COUNT] = {
 
 static void copy_to_ppu(uint16_t ppu_addr, const unsigned char *src, uint16_t count);
 
-static uint8_t nes_6bit_to_palette_index(uint8_t nes_6bit);
 static void update_player_hair_color(void);
 static void nes_renderer_load_authored_room(uint8_t roomID, uint8_t artVariant);
 
@@ -980,7 +940,7 @@ static PORT_NOINLINE void nes_waitFrame(void) {
 }
 
 static void nes_set_oam_dma_for_tile_frame(void) {
-    nes_set_oam_dma_enabled((uint8_t)(s_delta_active | s_nesBreakableClearDirty) == 0u && g_nesTextPending == 0u);
+    nes_set_oam_dma_enabled((uint8_t)(s_delta_active | s_nesBreakableClearDirty) == 0u);
 }
 
 extern void nes_level_preview_flush_ppu_writes(uint8_t level, uint8_t variant);
@@ -1005,8 +965,54 @@ static void nes_renderer_apply_deltas_full(uint8_t rendererLevel, uint8_t varian
             nes_level_preview_flush_ppu_writes(rendererLevel, variant);
         }
     }
+    set_prg_bank(0);
 }
 
+
+// The PICO-8 game's sprites, in 2 bits per pixel, and the sprite and quarter that each tile
+// shows. The sprites are 8 x 8 pixels and are shown at twice that size.
+__attribute__((section(".prg_rom_7.rodata")))
+static const uint8_t s_nesOriginalSprites[NES_ORIGINAL_SPRITE_COUNT][16] = {
+#include "../../python/sprite_chr_original.inc"
+};
+__attribute__((section(".prg_rom_7.rodata")))
+static const uint8_t s_nesOriginalTileSources[NES_SPRITE_TILE_COUNT] = {
+#include "../../python/sprite_original_sources.inc"
+};
+__attribute__((section(".prg_rom_7.rodata")))
+static const uint8_t s_nesDoubledPixels[16] = {
+    0x00u, 0x03u, 0x0Cu, 0x0Fu, 0x30u, 0x33u, 0x3Cu, 0x3Fu, 0xC0u, 0xC3u, 0xCCu, 0xCFu, 0xF0u, 0xF3u, 0xFCu, 0xFFu
+};
+
+__attribute__((noinline, section(".prg_rom_7.text")))
+static void nes_put_original_tile(uint8_t source) {
+    const uint8_t *sprite = s_nesOriginalSprites[source >> 2];
+    if (source & 2u) {
+        sprite += 4;
+    }
+    for (uint8_t row = 0u; row < 16u; row++) {
+        // Each row twice, first all rows of plane 0 and then those of plane 1
+        uint8_t pixels = sprite[(row >> 1) + ((row & 8u) >> 1)];
+        PPU_DATA = s_nesDoubledPixels[(source & 1u) ? (pixels & 0x0Fu) : (pixels >> 4)];
+    }
+}
+
+__attribute__((noinline, section(".prg_rom_7.text")))
+static void nes_load_original_sprites(void) {
+    (void)PPU_STATUS;
+    PPU_ADDR = 0x10u;
+    PPU_ADDR = 0x00u;
+    for (uint8_t tile = 0u; tile < NES_SPRITE_TILE_COUNT; tile++) {
+        nes_put_original_tile(s_nesOriginalTileSources[tile]);
+    }
+    if (s_nesRendererRoom == 31u) {
+        PPU_ADDR = (uint8_t)((0x1000u + NES_FLAG_SPRITE_TILE_BASE * 16u) >> 8);
+        PPU_ADDR = (uint8_t)(NES_FLAG_SPRITE_TILE_BASE * 16u);
+        for (uint8_t source = (NES_ORIGINAL_SPRITE_COUNT - 3u) * 4u; source < NES_ORIGINAL_SPRITE_COUNT * 4u; source++) {
+            nes_put_original_tile(source);
+        }
+    }
+}
 
 // Copy data to PPU CHR-RAM at a given address (call with PPU off)
 static PORT_NOINLINE void copy_to_ppu(uint16_t ppu_addr, const unsigned char *src, uint16_t count) {
@@ -1029,32 +1035,20 @@ static PORT_NOINLINE void copy_to_ppu(uint16_t ppu_addr, const unsigned char *sr
     }
 }
 
-// Load the sprites' tiles to CHR-RAM (call with PPU off)
-static void nes_load_sprite_chr(uint16_t patternTable) {
+// Load the tiles of the art style's sprites to CHR-RAM (call with PPU off)
+// Not inlined: it switches banks, so it must not become part of its caller in bank 0.
+static PORT_NOINLINE void nes_load_sprite_chr(void) {
     extern const unsigned char game_chr_data[];
     set_prg_bank(5);
-    copy_to_ppu(patternTable, game_chr_data, NES_SPRITE_TILE_COUNT * 16u);
-    copy_to_ppu((uint16_t)(patternTable + NES_HAIR_TILE_BASE * 16u),
+    copy_to_ppu(0x1000u, game_chr_data, NES_SPRITE_TILE_COUNT * 16u);
+    copy_to_ppu(0x1000u + NES_HAIR_TILE_BASE * 16u,
                 &game_chr_data[NES_SPRITE_TILE_COUNT * 16u], NES_EXTRA_TILE_COUNT * 16u);
-    copy_to_ppu((uint16_t)(patternTable + NES_SCORE_TILE_BASE * 16u),
+    copy_to_ppu(0x1000u + NES_SCORE_TILE_BASE * 16u,
                 &game_chr_data[(NES_SPRITE_TILE_COUNT + NES_EXTRA_TILE_COUNT) * 16u], NES_EXTRA_TILE_COUNT * 16u);
-    set_prg_bank(0);
-}
-
-static void nes_renderer_load_sprite_palettes(uint8_t roomID) {
-    uint16_t level_idx = (roomID > 0u) ? (uint16_t)(roomID - 1u) : 0u;
-    if (level_idx >= LEVEL_DATA_COUNT) {
-        level_idx = 0u;
+    if (s_nesArtVariant != 0u) {
+        set_prg_bank(7);
+        nes_load_original_sprites();
     }
-    set_prg_bank(1);
-    const LevelData *level = &level_data[level_idx];
-    for (uint8_t pal_idx = 0u; pal_idx < 4u; pal_idx++) {
-        for (uint8_t col_idx = 0u; col_idx < 4u; col_idx++) {
-            palette_ram[16u + pal_idx * 4u + col_idx] =
-                nes_6bit_to_palette_index(level->sprite_palettes[pal_idx][col_idx]);
-        }
-    }
-    nes_apply_flag_text_sprite_palette(roomID);
     set_prg_bank(0);
 }
 
@@ -1433,33 +1427,18 @@ static void nes_renderer_write_collapse_direct(uint8_t index) {
     s_nesCollapseWrittenState[index] = hidden ? 3u : frame;
 }
 
-__attribute__((used, noinline, section(".prg_rom_0")))
-static void nes_renderer_write_big_chest_direct(uint8_t index) {
-    (void)index;
-    __asm__ volatile(
-        "bit $2002\n"
-        "lda #$2a\n"
-        "sta $2006\n"
-        "lda #$10\n"
-        "sta $2006\n"
-        "lda #0\n"
-        "sta $2007\n"
-        "sta $2007\n"
-        "sta $2007\n"
-        "sta $2007\n"
-        "lda #$2a\n"
-        "sta $2006\n"
-        "lda #$30\n"
-        "sta $2006\n"
-        "lda #0\n"
-        "sta $2007\n"
-        "sta $2007\n"
-        "sta $2007\n"
-        "sta $2007\n"
-        "inc %0\n"
-        :
-        : "m"(s_nesBigChestWrittenOpen)
-        : "a", "memory");
+// Clears the upper half of the chest: four tiles in each of two rows.
+__attribute__((noinline, section(".prg_rom_0")))
+static void nes_renderer_write_big_chest_direct(void) {
+    for (uint8_t row = 0x10u; row <= 0x30u; row += 0x20u) {
+        PPU_ADDR = 0x2Au;
+        PPU_ADDR = row;
+        PPU_DATA = 0u;
+        PPU_DATA = 0u;
+        PPU_DATA = 0u;
+        PPU_DATA = 0u;
+    }
+    s_nesBigChestWrittenOpen = 1u;
 }
 
 static uint8_t nes_collapse_desired_state(uint8_t index) {
@@ -1513,7 +1492,7 @@ static void nes_renderer_write_queued_tile_direct(void) {
         nes_renderer_write_collapse_direct(s_nesDirtyTileIndex);
         NES_COLLAPSE_PENDING_CLEAR(s_nesCollapsePending, s_nesDirtyTileIndex);
     } else if (dirty == NES_TILE_DIRTY_BIG_CHEST) {
-        nes_renderer_write_big_chest_direct(s_nesDirtyTileIndex);
+        nes_renderer_write_big_chest_direct();
     } else {
         nes_renderer_write_cached_breakable_direct((uint8_t)(dirty - 1u));
     }
@@ -1576,6 +1555,7 @@ typedef struct {
       NES_LEVEL##n##_PREVIEW_CHR_TILE_COUNT_B} \
 }
 
+PORT_DATA_BANK0
 static const NesRoomArt s_nesRoomArt[32][2] = {
     NES_ROOM_ART(0), NES_ROOM_ART(1), NES_ROOM_ART(2), NES_ROOM_ART(3), NES_ROOM_ART(4), NES_ROOM_ART(5), NES_ROOM_ART(6), NES_ROOM_ART(7),
     NES_ROOM_ART(8), NES_ROOM_ART(9), NES_ROOM_ART(10), NES_ROOM_ART(11), NES_ROOM_ART(12), NES_ROOM_ART(13), NES_ROOM_ART(14), NES_ROOM_ART(15),
@@ -1586,29 +1566,34 @@ static const NesRoomArt s_nesRoomArt[32][2] = {
 #undef NES_ROOM_ART
 
 static void nes_renderer_load_authored_room(uint8_t roomID, uint8_t artVariant) {
-    const NesRoomArt *art = &s_nesRoomArt[(roomID < 32u) ? roomID : 1u][artVariant & 1u];
-    const unsigned char *palette_data = art->palette_data;
-    uint16_t chr_tile_count = art->chr_tile_count;
+    NesRoomArt art;
+    const unsigned char *palette_data;
+    uint16_t chr_tile_count;
     uint8_t data_bank;
     uint8_t saved_ppuctrl;
 
+    set_prg_bank(0);
+    art = s_nesRoomArt[roomID][artVariant];
+    palette_data = art.palette_data;
+    chr_tile_count = art.chr_tile_count;
     data_bank = nes_renderer_data_bank(roomID);
     s_nesRoomChrTileCount = (uint8_t)chr_tile_count;
     set_prg_bank(data_bank);
     s_nesCollapsePalette = palette_data[16u] & 3u;
-    nes_renderer_copy_chr_tiles(art->chr_stream, chr_tile_count, data_bank);
+    nes_renderer_copy_chr_tiles(art.chr_stream, chr_tile_count, data_bank);
     set_prg_bank(data_bank);
     for (uint8_t i = 0u; i < 16u; i++) {
         palette_ram[i] = palette_data[i];
         palette_ram[16u + i] = 0x0Fu;
     }
+    palette_ram[16] = palette_ram[0]; // both are the background's colour
     saved_ppuctrl = PPUCTRL_VAR;
     PPUCTRL_VAR = 0x80u;
     PPU_CTRL = PPUCTRL_VAR;
-    nes_renderer_decode_packbits_to_ppu(art->nt0_pb, NTADR_A(0, 0), 960u);
-    nes_renderer_decode_packbits_to_ppu(art->nt2_pb, 0x2800u, 960u);
-    nes_renderer_decode_packbits_to_ppu(art->attr0_pb, 0x23C0u, 64u);
-    nes_renderer_decode_packbits_to_ppu(art->attr2_pb, 0x2BC0u, 64u);
+    nes_renderer_decode_packbits_to_ppu(art.nt0_pb, NTADR_A(0, 0), 960u);
+    nes_renderer_decode_packbits_to_ppu(art.nt2_pb, 0x2800u, 960u);
+    nes_renderer_decode_packbits_to_ppu(art.attr0_pb, 0x23C0u, 64u);
+    nes_renderer_decode_packbits_to_ppu(art.attr2_pb, 0x2BC0u, 64u);
     memset(s_nesCollapsePending, 0, sizeof(s_nesCollapsePending));
     memset(s_nesCollapseWrittenState, 0, sizeof(s_nesCollapseWrittenState));
     s_nesBigChestWrittenOpen = 0u;
@@ -1660,6 +1645,7 @@ static void nes_title_begin(void) {
     nes_nmi_off_direct();
     oam_clear();
     s_nesArtVariant = 0u;
+    s_nesBigChestOpened = 0u;
     s_nesTitleAnimFrame = 0u;
     s_nesTitleFrameTimer = 0u;
     s_nesTitlePrevRawInput = 0xFFu;
@@ -1696,7 +1682,6 @@ static void nes_title_vblank(void) {
         nes_renderer_load_authored_room(NES_TITLE_RENDERER_LEVEL, s_nesArtVariant);
         nes_title_capture_base_palette();
         nes_renderer_apply_deltas_full(NES_TITLE_RENDERER_LEVEL, s_nesArtVariant, s_nesTitleAnimFrame);
-        set_prg_bank(0);
         PPUCTRL_VAR = 0x80u;
         nes_show_screen(0u);
         nes_title_queue_text_fade(s_nesTitleAnimFrame);
@@ -1715,6 +1700,104 @@ static void nes_title_vblank(void) {
         }
     }
     set_prg_bank(0);
+}
+
+static uint8_t nes_player_hair_color(void) {
+    static const uint8_t colors[2][3] = {{0x12u, 0x15u, 0x1Au}, {0x21u, 0x16u, 0x2Au}};
+    uint8_t dashesLeft = GLOBAL_PlayerData.dashesLeft;
+    return colors[s_nesArtVariant][(dashesLeft > 2u) ? 2u : dashesLeft];
+}
+
+// The sprites' colours in the two art styles. The player's hair changes colour.
+PORT_DATA_BANK0
+static const uint8_t s_nesSpritePalettes[2][16] = {
+    {0x0Fu, 0x15u, 0x36u, 0x1Bu, 0x0Fu, 0x28u, 0x15u, 0x0Cu, 0x0Fu, 0x27u, 0x31u, 0x00u, 0x0Fu, 0x15u, 0x36u, 0x1Bu},
+    {0x0Fu, 0x16u, 0x30u, 0x2Au, 0x0Fu, 0x28u, 0x27u, 0x16u, 0x0Fu, 0x27u, 0x30u, 0x10u, 0x0Fu, 0x16u, 0x36u, 0x1Au}
+};
+
+// The big chest's room is drawn in the colours it has once the chest is open. Before that
+// it has the ones of the levels before it.
+#define NES_CHEST_SCHEME_COLORS 8u
+PORT_DATA_BANK0
+static const uint8_t s_nesClosedChestPalettes[2][NES_CHEST_SCHEME_COLORS] = {
+    {0x0Fu, 0x1Cu, 0x21u, 0x20u, 0x0Fu, 0x18u, 0x13u, 0x21u},
+    {0x0Fu, 0x00u, 0x21u, 0x20u, 0x0Fu, 0x00u, 0x21u, 0x21u}
+};
+
+// Loads the current room's tiles, sprites and colours in the current art style. The screen is off.
+__attribute__((noinline, section(".prg_rom_0")))
+static void nes_load_room_graphics(void) {
+    uint8_t room = s_nesRendererRoom;
+    nes_renderer_load_authored_room(room, s_nesArtVariant);
+    if (room == 12u) {
+        nes_text_load_monument_banked(s_nesArtVariant);
+    } else if (room == 31u) {
+        nes_text_preload_flag_sprite_banked();
+        nes_text_preload_monument_sprite_banked();
+    }
+    nes_load_sprite_chr();
+    for (uint8_t i = 1u; i < 16u; i++) {
+        palette_ram[16u + i] = s_nesSpritePalettes[s_nesArtVariant][i];
+    }
+    palette_ram[16u + 3u * 4u + 1u] = nes_player_hair_color();
+    if (room == 31u) {
+        // The text of the results
+        palette_ram[16u + 9u] = 0x0Fu;
+        palette_ram[16u + 10u] = 0x10u;
+        palette_ram[16u + 11u] = 0x30u;
+    }
+    if (room == NES_BIG_CHEST_ROOM && s_nesBigChestOpened == 0u) {
+        for (uint8_t i = 0u; i < NES_CHEST_SCHEME_COLORS; i++) {
+            palette_ram[i] = s_nesClosedChestPalettes[s_nesArtVariant][i];
+        }
+        palette_ram[16] = palette_ram[0];
+    }
+    s_nesDirtyColorCount = 0u;
+}
+
+// Shows the room, as it is now, in the other art style.
+__attribute__((noinline, section(".prg_rom_0")))
+static void nes_switch_art(void) {
+    uint8_t wallTileXY = s_nesBreakableTileXY;
+    uint8_t wallBroken = s_nesBreakableBroken;
+
+    ppu_off();
+    nes_nmi_off_direct();
+    s_delta_active = 0u;
+    s_nesBreakableClearDirty = 0u;
+    s_nesArtVariant ^= 1u;
+    nes_load_room_graphics();
+    nes_renderer_apply_deltas_full(s_nesRendererRoom, s_nesArtVariant, s_nesRendererAnimFrame);
+    s_nesRendererVisibleAnimFrame = s_nesRendererAnimFrame;
+
+    // The parts of the background that the player has changed
+    s_nesBreakableTileXY = wallTileXY;
+    s_nesBreakableBroken = wallBroken;
+    if (wallBroken != 0u) {
+        nes_renderer_write_cached_breakable_direct(0u);
+    }
+    for (uint8_t i = 1u; i < GLOBAL_OBJ_LIST_SIZE; i++) {
+        if (nes_collapse_desired_state(i) != 0u) {
+            nes_renderer_write_collapse_direct(i);
+        }
+    }
+    if (s_nesBigChestIndex < GLOBAL_OBJ_LIST_SIZE && GLOBAL_OBJList[s_nesBigChestIndex].data.bigChest.state != 0u) {
+        nes_renderer_write_big_chest_direct();
+    }
+    if (s_nesFlagPanelRowsWritten != 0u) {
+        s_nesFlagPanelRowsWritten = 0u;
+        s_nesFlagPanelPending = 1u;
+    }
+    nes_show_screen(s_nesRendererScrollCurrent);
+}
+
+__attribute__((noinline, section(".prg_rom_0")))
+static void nes_check_art_switch(void) {
+    uint8_t held = s_inputState & PORT_INPUT_SELECT_MASK;
+    if (held != 0u && s_nesSelectHeld == 0u) {
+        nes_switch_art();
+    }
+    s_nesSelectHeld = held;
 }
 
 static void nes_renderer_load_room(uint16_t roomID) {
@@ -1760,23 +1843,8 @@ static void nes_renderer_load_room(uint16_t roomID) {
     GLOBAL_ActiveLevel.roomSizeY = LEVEL_HEIGHT;
     GLOBAL_ActiveLevel.isLevelLoadedVRAM = true;
 
-    nes_renderer_load_authored_room(render_room, s_nesArtVariant);
-    if (render_room == 12u) {
-        char prevBank = set_prg_bank(0);
-        nes_text_preload_monument_banked(s_nesArtVariant);
-        nes_text_set_fast_static_banked(0u);
-        set_bank_state(prevBank);
-    }
-#if NES_ENABLE_GAMEPLAY_SPRITE_LAYER
-    nes_load_sprite_chr(0x1000u);
-    nes_renderer_load_sprite_palettes(render_room);
-    if (render_room == 31u) {
-        char prevBank = set_prg_bank(0);
-        nes_text_preload_flag_sprite_banked();
-        nes_text_preload_monument_sprite_banked();
-        set_bank_state(prevBank);
-    }
-#endif
+    set_prg_bank(0);
+    nes_load_room_graphics();
     PPUCTRL_VAR = NES_ENABLE_GAMEPLAY_SPRITE_LAYER ? 0x88u : 0x80u;
     nes_show_screen(s_nesRendererScrollCurrent);
     set_prg_bank(0);
@@ -1786,9 +1854,6 @@ static void nes_renderer_vblank(void) {
     uint8_t didPpuWork = 0u;
     nes_set_oam_dma_for_tile_frame();
     nes_waitFrame();
-    if (GLOBAL_MonumentTextDisplayed && s_delta_active) {
-        s_delta_active = 0u;
-    }
     if (s_delta_active) {
         nes_level_preview_flush_ppu_writes(s_nesRendererRoom, s_nesArtVariant);
         didPpuWork = 1u;
@@ -1803,9 +1868,11 @@ static void nes_renderer_vblank(void) {
         set_prg_bank(7);
         nes_renderer_write_flag_panel_row_direct();
         didPpuWork = 1u;
+    } else if (s_nesDirtyColorCount != 0u) {
+        nes_write_palette_range_direct(0u, palette_ram, s_nesDirtyColorCount);
+        s_nesDirtyColorCount = 0u;
     } else if (g_nesTextPending != 0u) {
-        set_prg_bank(0);
-        nes_text_flush_one_banked(s_nesRendererScrollCurrent);
+        nes_text_flush_banked();
         didPpuWork = 1u;
     }
     if (!didPpuWork) {
@@ -1818,6 +1885,8 @@ static void nes_renderer_vblank(void) {
     PPU_MASK = PPUMASK_VAR;
     nes_poll_input_mapped();
     set_prg_bank(0);
+    nes_text_prepare_banked();
+    nes_check_art_switch();
 }
 
 void port_nesRendererAdvance(void) {
@@ -1831,7 +1900,7 @@ void port_nesRendererAdvance(void) {
         s_nesRendererScrollCurrent--;
     }
 
-    if (!s_delta_active && !GLOBAL_MonumentTextDisplayed) {
+    if (!s_delta_active) {
         s_nesRendererFrameTimer = (uint8_t)(s_nesRendererFrameTimer + GAME_ANIM_SPEED);
         if (s_nesRendererFrameTimer >= NES_GAME_ANIM_TICKS_PER_SECOND) {
             s_nesRendererFrameTimer = (uint8_t)(s_nesRendererFrameTimer - NES_GAME_ANIM_TICKS_PER_SECOND);
@@ -1856,11 +1925,10 @@ void port_init(void) {
 
     oam_clear();
 
-    nes_load_sprite_chr(0x0000u);
     memset(palette_ram, 0x0F, 32u);
 
     bank_bg(0);
-    bank_spr(0);  // Sprites use $0000 (all game sprite tiles are in BG pattern table)
+    bank_spr(0);
     nes_show_screen(0u);  // First NMI sets NTSC_MODE — must happen before music init
 
     port_audioInit();
@@ -1934,13 +2002,39 @@ static void nes_findDrawnObjects(void) {
     }
 }
 
+// The tiles of a 2 x 2 sprite: top left, top right, bottom left and bottom right.
+#define NES_SPRITE_TILES(name) NES_TILE_##name##_TL, NES_TILE_##name##_TR, NES_TILE_##name##_BL, NES_TILE_##name##_BR
+enum {FRUIT_PART_WINGS_UP, FRUIT_PART_WINGS_MID, FRUIT_PART_WINGS_DOWN, FRUIT_PART_BERRY, FRUIT_PART_FLYING_BERRY, FRUIT_PART_SCORE};
+__attribute__((section(".prg_rom_4.rodata")))
+static const uint8_t s_nesFruitTiles[][4] = {
+    {NES_SPRITE_TILES(WING_1)}, {NES_SPRITE_TILES(WING_2)}, {NES_SPRITE_TILES(WING_3)},
+    {NES_SPRITE_TILES(STRAWBERRY)}, {NES_SPRITE_TILES(FLYING_BERRY)},
+    {NES_SCORE_TILE_BASE, NES_SCORE_TILE_BASE + 1u, NES_SCORE_TILE_BASE + 2u, NES_SCORE_TILE_BASE + 3u}
+};
+
+__attribute__((noinline, section(".prg_rom_4")))
+static void nes_draw_fruit_part(uint8_t oam, uint8_t part, uint8_t x, uint8_t y, uint8_t props) {
+    uint8_t mirror = (props & 0x40u) ? 1u : 0u;
+    for (uint8_t i = 0u; i < 4u; i++) {
+        OAM_BUF[oam++] = (uint8_t)(y + ((i & 2u) << 2));
+        OAM_BUF[oam++] = s_nesFruitTiles[part][i ^ mirror];
+        OAM_BUF[oam++] = props;
+        OAM_BUF[oam++] = (uint8_t)(x + ((i & 1u) << 3));
+    }
+}
+
 __attribute__((noinline, section(".prg_rom_4")))
 static void nes_drawRuntimeStrawberryOam(void) {
     enum { NES_STRAWBERRY_OAM_START = OAM_PLAYER_END };
     enum { NES_FLYING_BERRY_WING_LEFT_OAM_START = OAM_PLAYER_END + 80u };
     enum { NES_FLYING_BERRY_WING_RIGHT_OAM_START = OAM_PLAYER_END + 96u };
+    // The wings end where the berry starts.
+    enum { WING_OFFSET_X = 14u, WING_OFFSET_Y = 4u };
     OBJ_DATA *fruit = s_nesDrawFruit;
-    bool isFlyingBerry;
+    uint8_t part = FRUIT_PART_BERRY;
+    uint8_t props = 0u;
+    uint8_t x;
+    uint8_t y;
     OAM_BUF[NES_STRAWBERRY_OAM_START + 0] = 240u;
     OAM_BUF[NES_STRAWBERRY_OAM_START + 4] = 240u;
     OAM_BUF[NES_STRAWBERRY_OAM_START + 8] = 240u;
@@ -1948,114 +2042,28 @@ static void nes_drawRuntimeStrawberryOam(void) {
     if (fruit == NULL) {
         return;
     }
-    isFlyingBerry = fruit->eType == OBJ_FLYING_BERRY;
 
-    uint8_t scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
-    uint8_t baseX = (uint8_t)(fruit->pos.x << 1);
-    uint8_t baseY = (uint8_t)((int16_t)(fruit->pos.y << 1) - (int16_t)scrollY - 32);
-    if (baseY > 231u) {
+    x = (uint8_t)(fruit->pos.x << 1);
+    y = (uint8_t)((uint8_t)(fruit->pos.y << 1) - s_nesRendererScrollCurrent - 32u);
+    if (fruit->eType == OBJ_FLYING_BERRY) {
+        part = fruit->data.flyingBerry.isCollected ? FRUIT_PART_SCORE : FRUIT_PART_FLYING_BERRY;
+        y = (uint8_t)(y + ((int8_t)fruit->data.flyingBerry.remY >> 1)); // in quarters of a PICO-8 pixel
+    } else if (fruit->data.strawberry.isCollected) {
+        part = FRUIT_PART_SCORE;
+    }
+    if (y > 231u) {
         return;
     }
-
-    uint8_t props;
-    uint8_t tileTl;
-    uint8_t tileTr;
-    uint8_t tileBl;
-    uint8_t tileBr;
-    if ((!isFlyingBerry && fruit->data.strawberry.isCollected) ||
-        (isFlyingBerry && fruit->data.flyingBerry.isCollected)) {
+    if (part == FRUIT_PART_SCORE) {
         props = 2u;
-        tileTl = NES_SCORE_TILE_BASE;
-        tileTr = NES_SCORE_TILE_BASE + 1u;
-        tileBl = NES_SCORE_TILE_BASE + 2u;
-        tileBr = NES_SCORE_TILE_BASE + 3u;
-    } else if (isFlyingBerry) {
-        props = 0u;
-        tileTl = NES_TILE_FLYING_BERRY_TL;
-        tileTr = NES_TILE_FLYING_BERRY_TR;
-        tileBl = NES_TILE_FLYING_BERRY_BL;
-        tileBr = NES_TILE_FLYING_BERRY_BR;
-    } else {
-        props = 0u;
-        tileTl = NES_STRAWBERRY_TILE_TL;
-        tileTr = NES_STRAWBERRY_TILE_TR;
-        tileBl = NES_STRAWBERRY_TILE_BL;
-        tileBr = NES_STRAWBERRY_TILE_BR;
     }
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 0] = baseY;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 1] = tileTl;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 2] = props;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 3] = baseX;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 4] = baseY;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 5] = tileTr;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 6] = props;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 7] = (uint8_t)(baseX + 8u);
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 8] = (uint8_t)(baseY + 8u);
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 9] = tileBl;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 10] = props;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 11] = baseX;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 12] = (uint8_t)(baseY + 8u);
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 13] = tileBr;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 14] = props;
-    OAM_BUF[NES_STRAWBERRY_OAM_START + 15] = (uint8_t)(baseX + 8u);
+    nes_draw_fruit_part(NES_STRAWBERRY_OAM_START, part, x, y, props);
 
-    if (isFlyingBerry && fruit->data.flyingBerry.isCollected == 0u) {
-        uint8_t wingY = (baseY >= 4u) ? (uint8_t)(baseY - 4u) : 240u;
-        uint8_t wingXLeft = (uint8_t)(baseX - 12u);
-        uint8_t wingXRight = (uint8_t)(baseX + 12u);
-        uint8_t wingTl;
-        uint8_t wingTr;
-        uint8_t wingBl;
-        uint8_t wingBr;
-        if (fruit->pos.y < (int16_t)fruit->data.flyingBerry.startY) {
-            wingTl = NES_TILE_WING_1_TL;
-            wingTr = NES_TILE_WING_1_TR;
-            wingBl = NES_TILE_WING_1_BL;
-            wingBr = NES_TILE_WING_1_BR;
-        } else if (fruit->pos.y > (int16_t)fruit->data.flyingBerry.startY) {
-            wingTl = NES_TILE_WING_3_TL;
-            wingTr = NES_TILE_WING_3_TR;
-            wingBl = NES_TILE_WING_3_BL;
-            wingBr = NES_TILE_WING_3_BR;
-        } else {
-            wingTl = NES_TILE_WING_2_TL;
-            wingTr = NES_TILE_WING_2_TR;
-            wingBl = NES_TILE_WING_2_BL;
-            wingBr = NES_TILE_WING_2_BR;
-        }
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 0u] = wingY;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 1u] = wingTr;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 2u] = 0x42u;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 3u] = wingXLeft;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 4u] = wingY;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 5u] = wingTl;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 6u] = 0x42u;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 7u] = (uint8_t)(wingXLeft + 8u);
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 8u] = (uint8_t)(wingY + 8u);
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 9u] = wingBr;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 10u] = 0x42u;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 11u] = wingXLeft;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 12u] = (uint8_t)(wingY + 8u);
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 13u] = wingBl;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 14u] = 0x42u;
-        OAM_BUF[NES_FLYING_BERRY_WING_LEFT_OAM_START + 15u] = (uint8_t)(wingXLeft + 8u);
-
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 0u] = wingY;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 1u] = wingTl;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 2u] = 2u;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 3u] = wingXRight;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 4u] = wingY;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 5u] = wingTr;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 6u] = 2u;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 7u] = (uint8_t)(wingXRight + 8u);
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 8u] = (uint8_t)(wingY + 8u);
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 9u] = wingBl;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 10u] = 2u;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 11u] = wingXRight;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 12u] = (uint8_t)(wingY + 8u);
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 13u] = wingBr;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 14u] = 2u;
-        OAM_BUF[NES_FLYING_BERRY_WING_RIGHT_OAM_START + 15u] = (uint8_t)(wingXRight + 8u);
+    if (part == FRUIT_PART_FLYING_BERRY && y >= WING_OFFSET_Y) {
+        part = (uint8_t)(fruit->oamTile - FLYING_BERRY_WING_UP);
+        y -= WING_OFFSET_Y;
+        nes_draw_fruit_part(NES_FLYING_BERRY_WING_LEFT_OAM_START, part, (uint8_t)(x - WING_OFFSET_X), y, 0x42u);
+        nes_draw_fruit_part(NES_FLYING_BERRY_WING_RIGHT_OAM_START, part, (uint8_t)(x + WING_OFFSET_X), y, 2u);
     }
 }
 
@@ -2117,7 +2125,7 @@ static void nes_drawRuntimeKeyOam(void) {
         return;
     }
 
-    uint8_t props = (uint8_t)((key->oamProps & 0x40u) | 2u);
+    uint8_t props = (uint8_t)((key->oamProps & 0x40u) | (s_nesArtVariant ? 1u : 2u));
     bool flipH = (key->oamProps & 0x40u) != 0u;
     uint8_t t0 = NES_TILE_KEY_1_TL;
     uint8_t t1 = NES_TILE_KEY_1_TR;
@@ -2230,10 +2238,10 @@ static void nes_drawRuntimeBalloonOam(void) {
             slot = (uint8_t)(slot + NES_BALLOON_OAM_BYTES);
             continue;
         }
-        scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
+        scrollY = s_nesRendererScrollCurrent;
         baseX = (uint8_t)(balloon->pos.x << 1);
-        baseY = (uint8_t)((int16_t)(balloon->pos.y << 1) - (int16_t)scrollY - 32);
-        stringY = (uint8_t)(baseY + 14u + (uint8_t)(balloon->data.balloon.spriteYOffset << 1));
+        baseY = (uint8_t)((uint8_t)(balloon->pos.y << 1) - scrollY - 32u + (uint8_t)balloon->data.balloon.spriteYOffset);
+        stringY = (uint8_t)(baseY + 14u);
         if (baseY <= 231u) {
             nes_write_2x2_oam(slot, baseX, baseY, 0u, NES_TILE_BALLOON_TL, NES_TILE_BALLOON_TR, NES_TILE_BALLOON_BL, NES_TILE_BALLOON_BR);
         }
@@ -2392,10 +2400,48 @@ void port_buildChest(uint8_t index) {
     }
 }
 
+// As the big chest opens the background flashes: a colour for each five steps, as in the
+// PICO-8 game. Then the room gets its new colours.
+#define NES_CHEST_FLASH_STEPS 5u
+#define NES_CHEST_FLASH_COLORS 6u
+__attribute__((section(".prg_rom_6.rodata")))
+static const uint8_t s_nesChestFlashColors[NES_CHEST_FLASH_COLORS] = {0x0Fu, 0x01u, 0x05u, 0x1Au, 0x17u, 0x00u};
+__attribute__((section(".prg_rom_6.rodata")))
+static const uint8_t s_nesOpenChestPalettes[NES_CHEST_SCHEME_COLORS] = {
+    0x05u, 0x00u, 0x21u, 0x20u, 0x05u, 0x00u, 0x15u, 0x21u
+};
+
+__attribute__((noinline, section(".prg_rom_6")))
+static void nes_color_opening_chest(const OBJ_DATA *chest) {
+    static uint8_t color;
+    static uint8_t stepsLeft;
+    if (chest->data.bigChest.state == 2u) {
+        if (s_nesBigChestOpened != 0u && palette_ram[0] == s_nesOpenChestPalettes[0]) {
+            return;
+        }
+        s_nesBigChestOpened = 1u;
+        memcpy(palette_ram, s_nesOpenChestPalettes, NES_CHEST_SCHEME_COLORS);
+        s_nesDirtyColorCount = NES_CHEST_SCHEME_COLORS;
+        stepsLeft = 0u;
+        color = 0u;
+        return;
+    }
+    if (stepsLeft == 0u) {
+        stepsLeft = NES_CHEST_FLASH_STEPS;
+        palette_ram[0] = s_nesChestFlashColors[color];
+        s_nesDirtyColorCount = 1u;
+        color = (color == NES_CHEST_FLASH_COLORS - 1u) ? 0u : (uint8_t)(color + 1u);
+    }
+    stepsLeft--;
+}
+
 __attribute__((section(".prg_rom_6")))
 void port_buildBigChest(uint8_t index) {
     if (index >= GLOBAL_OBJ_LIST_SIZE) {
         return;
+    }
+    if (GLOBAL_OBJList[index].data.bigChest.state != 0u) {
+        nes_color_opening_chest(&GLOBAL_OBJList[index]);
     }
     if (GLOBAL_OBJList[index].data.bigChest.state != 0u && !s_nesBigChestWrittenOpen) {
         if (s_nesBreakableClearDirty != 0u) {
@@ -2652,42 +2698,30 @@ void port_resetSprites(void) {
 }
 
 PORT_FUNC_MONUMENT
-void port_drawText(const unsigned char *text, uint8_t x, uint8_t y) {
-    uint8_t len = 0u;
-    while (text[len] != '\0' && len < NES_TEXT_WRAPPER_MAX_CHARS) {
-        len++;
-    }
-    port_drawTextPico8N(text, len, x, y);
-}
-
-PORT_FUNC_MONUMENT
-void port_drawTextN(const unsigned char *text, uint8_t length, uint8_t x, uint8_t y) {
-    port_drawTextPico8N(text, length, x, y);
-}
-
-PORT_FUNC_MONUMENT
 void port_drawTextPico8N(const unsigned char *text, uint8_t length, uint8_t x, uint8_t y) {
-    char prevBank = set_prg_bank(0);
-    nes_text_draw_pico8_n_banked(text, length, x, y);
-    set_bank_state(prevBank);
+    (void)length;
+    (void)x;
+    (void)y;
+    nes_text_show_letter_banked(*text);
 }
 
 PORT_FUNC_MONUMENT
 bool port_reservePico8RunN(uint8_t x, uint8_t y, uint8_t length, uint8_t advancePx) {
-    bool ok;
-    char prevBank = set_prg_bank(0);
-    ok = nes_text_reserve_banked(x, y, length, advancePx);
-    set_bank_state(prevBank);
-    return ok;
+    (void)x;
+    (void)y;
+    (void)length;
+    (void)advancePx;
+    return true;
 }
 
 PORT_FUNC_MONUMENT
 bool port_clearReservedPico8RunN(uint8_t x, uint8_t y, uint8_t length, uint8_t advancePx) {
-    bool ok;
-    char prevBank = set_prg_bank(0);
-    ok = nes_text_clear_banked(x, y, length, advancePx);
-    set_bank_state(prevBank);
-    return ok;
+    (void)x;
+    (void)y;
+    (void)length;
+    (void)advancePx;
+    nes_text_clear_banked();
+    return true;
 }
 
 void port_drawTextWhiteOnBlack(const unsigned char *text, uint8_t x, uint8_t y) {
@@ -2993,8 +3027,7 @@ void port_renderTextOverlays(void) {
 
 static void update_player_hair_color(void) {
     uint8_t hair_color_index = 16u + 3u * 4u + 1u;
-    uint8_t dashes_left = GLOBAL_PlayerData.dashesLeft;
-    uint8_t hair_color = (dashes_left == 0u) ? 0x12u : ((dashes_left == 1u) ? 0x15u : 0x1Au);
+    uint8_t hair_color = nes_player_hair_color();
     if (palette_ram[hair_color_index] != hair_color) {
         palette_ram[hair_color_index] = hair_color;
         nes_write_palette_color_direct(hair_color_index, hair_color);
@@ -3021,10 +3054,6 @@ __attribute__((noinline)) void port_vblank(void) {
 
 uint8_t port_getInputs(void) {
     return s_inputState;
-}
-
-static uint8_t nes_6bit_to_palette_index(uint8_t nes_6bit) {
-    return nes_6bit;
 }
 
 
@@ -3181,9 +3210,7 @@ bool port_shouldUpdateObject(enum eOBJType eType, uint16_t frameCount) {
     if (eType == OBJ_DECO_TREE || eType == OBJ_DECO_FLOWER) {
         return false;
     }
-    if (eType == OBJ_SMOKE || eType == OBJ_KEY || eType == OBJ_DOUBLE_JUMP_ORB ||
-        eType == OBJ_FLYING_BERRY ||
-        eType == OBJ_BALLOON) {
+    if (eType == OBJ_SMOKE || eType == OBJ_KEY || eType == OBJ_DOUBLE_JUMP_ORB) {
         return frameSlot == 0u;
     }
     return true;

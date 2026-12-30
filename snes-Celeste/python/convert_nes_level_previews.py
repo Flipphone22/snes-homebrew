@@ -31,26 +31,34 @@ SOURCE_LEVELS = tuple(range(1, 32))
 RENDERER_LEVELS = (TITLE_RENDERER_LEVEL,) + SOURCE_LEVELS
 SOURCE_VARIANTS = ("A", "B")
 FAST_INLINE_ANIM_ASM = True
-ANIMATE_ATTRIBUTE_DELTAS = False
 MERGE_HORIZONTAL_GAP_MAX = 2
 DATA_PACK_BANKS = tuple(range(31))
 # Gameplay code owns bank 6. Keep generated animation routines out of it so
 # object/player code can grow without fighting the vblank hot path placement.
 ASM_PACK_BANKS = tuple(bank for bank in DATA_PACK_BANKS if bank != 6)
 PACK_BANKS = DATA_PACK_BANKS
+# Space for what else is in a bank. The other banks hold only generated data.
 PACK_BANK_RESERVED = {
-    0: 0x2600,
-    1: 0x2600,
+    0: 0x2100,
+    1: 0x2200,
+    2: 0x0000,
     4: 0x0100,
     5: 0x2340,
     6: 0x2720,
     7: 0x148A,
+    24: 0x0300,  # banks 24 to 29 also hold the collision maps, and this one has the most
+    25: 0x0180,
+    26: 0x0180,
+    27: 0x0180,
+    28: 0x01C0,
+    29: 0x01C0,
     30: 0x0280,
 }
 PACK_BANK_LINKER_OVERHEAD = 0x00A0
 PACK_BANK_BUDGET = 0x4000
-PACK_BANK_MODEL_TOLERANCE = 0x0080
-GLOBAL_CHR_SECTION_OVERHEAD = 96
+PACK_BANK_MODEL_TOLERANCE = 0x00C0
+GLOBAL_CHR_SECTION_OVERHEAD = 256
+PALETTE_CHANGE_BANK = 7
 SHARED_SEQUENCE_MAX_RUNS = 16
 SHARED_SEQUENCE_MIN_SIZE = 16
 FIXED_HELPER_BUDGET = 0x1150
@@ -67,7 +75,9 @@ REMOTE_SHARED_MAX_DIRECT_CYCLES = 1600
 
 
 def pack_bank_reserved(bank):
-    return PACK_BANK_RESERVED.get(bank, 0) + PACK_BANK_LINKER_OVERHEAD
+    if bank not in PACK_BANK_RESERVED:
+        return 0
+    return PACK_BANK_RESERVED[bank] + PACK_BANK_LINKER_OVERHEAD
 
 
 PREVIEW_BREAKABLE_STATE_RECTS = {
@@ -85,6 +95,11 @@ MONUMENT_TEXT_PROTECTED = {
         "tile_rows": 2,
     },
 }
+
+# The background is dark red from the big chest on, but these drawings still have the colours of
+# the levels before it. They take the palettes of the next level, which has the same scheme.
+BLACK_AFTER_CHEST = {(22, "B"): 23, (24, "B"): 23}
+AFTER_CHEST_PALETTES = 8 # colours: the snow, ice and clouds. The other two palettes hold objects.
 
 NES_PALETTE = [
     (84,84,84), (0,30,116), (8,16,144), (48,0,136),
@@ -373,6 +388,28 @@ def build_frame_attributes(frame_slice, empty_palette=0):
     return attrs
 
 
+def keep_palettes_while_empty(raw_frames, frames):
+    """Lets an empty 16x16 square keep the palette it had, so that a palette is only written
+    when something with different colours moves in. The animation loops, and so does this."""
+    for attr_name, y_base in (("attr0", 0), ("attr2", VIEWPORT_HEIGHT)):
+        for tile_y in range(0, VIEWPORT_HEIGHT // 8, 2):
+            for tile_x in range(0, TILES_X, 2):
+                x0 = tile_x * 8
+                y0 = y_base + tile_y * 8
+                palettes = [
+                    attribute_quadrant_palette(frame[y0:y0 + 16, x0:x0 + 16], empty_palette=None)
+                    for frame in raw_frames
+                ]
+                used = [palette for palette in palettes if palette is not None]
+                if not used:
+                    continue
+                current = used[-1]
+                for frame, palette in zip(frames, palettes):
+                    if palette is not None:
+                        current = palette
+                    set_attribute_quadrant(frame[attr_name], tile_x, tile_y, current)
+
+
 def stable_title_quadrant_palette(raw_frames, x0, y0, empty_palette=2):
     palette_counts = np.zeros(4, dtype=np.uint16)
     for frame in raw_frames:
@@ -601,25 +638,6 @@ def runs_for_tile_changes(changes, next_nt=None, protected_positions=frozenset()
             horizontal_runs.append((pos_to_ppu_addr(pos), tuple(values), 1))
 
     return tuple(merge_horizontal_runs(horizontal_runs, next_nt, protected_positions) + vertical_runs)
-
-
-def runs_for_attr_changes(cur_attr, next_attr):
-    changes = [(i, next_attr[i]) for i in range(len(next_attr)) if cur_attr[i] != next_attr[i]]
-    runs = []
-    if changes:
-        run_start = changes[0][0]
-        run_values = [changes[0][1]]
-        prev_idx = changes[0][0]
-        for idx, value in changes[1:]:
-            if idx == prev_idx + 1 and len(run_values) < 255:
-                run_values.append(value)
-            else:
-                runs.append((run_start, run_values))
-                run_start = idx
-                run_values = [value]
-            prev_idx = idx
-        runs.append((run_start, run_values))
-    return runs
 
 
 def pos_to_tile_xy(pos):
@@ -905,17 +923,54 @@ def write_flush_source(levels, bank_usage):
 
 
 def asm_runs_for_delta(delta):
-    runs = list(runs_for_tile_changes(
+    return tuple(runs_for_tile_changes(
         delta["changes"],
         delta.get("next_nt"),
         delta.get("protected_positions", frozenset()),
     ))
-    if ANIMATE_ATTRIBUTE_DELTAS:
-        for idx, values in runs_for_attr_changes(delta["cur_attr0"], delta["next_attr0"]):
-            runs.append((0x23C0 + idx, tuple(values), 1))
-        for idx, values in runs_for_attr_changes(delta["cur_attr2"], delta["next_attr2"]):
-            runs.append((0x2BC0 + idx, tuple(values), 1))
-    return tuple(runs)
+
+
+def palette_changes_for_delta(delta):
+    """The attribute bytes a step changes: (low byte of the address in $2Bxx, value)."""
+    if delta["cur_attr0"] != delta["next_attr0"]:
+        raise RuntimeError("Palettes only change in the lower nametable")
+    return [
+        (0xC0 + idx, value)
+        for idx, (current, value) in enumerate(zip(delta["cur_attr2"], delta["next_attr2"]))
+        if current != value
+    ]
+
+
+def write_palette_changes(levels, c_f):
+    """The palettes that change as a level's background moves. They are few, and the same in both
+    art styles, so a table is much smaller than the direct writes used for the tiles."""
+    moving = [
+        level for level in RENDERER_LEVELS
+        if any(palette_changes_for_delta(delta) for delta in levels[level]["variants"]["A"]["deltas"])
+    ]
+    if len(moving) != 1:
+        raise RuntimeError(f"Expected one level with moving palettes, found {moving}")
+    level = moving[0]
+    steps_a, steps_b = (
+        [palette_changes_for_delta(delta) for delta in levels[level]["variants"][variant]["deltas"]]
+        for variant in SOURCE_VARIANTS
+    )
+    if steps_a != steps_b:
+        raise RuntimeError(f"The palettes of level {level} move differently in the two art styles")
+    starts = [0]
+    for step in steps_a:
+        starts.append(starts[-1] + len(step))
+    changes = [change for step in steps_a for change in step]
+    if len(changes) > 255:
+        raise RuntimeError(f"Level {level} has {len(changes)} palette changes, the limit is 255")
+
+    section = f'__attribute__((section(".prg_rom_{PALETTE_CHANGE_BANK}")))'
+    c_f.write("// The palettes that change as the background moves: for each step, where its changes start.\n")
+    c_f.write(f"const uint8_t lp_palette_level = {level}u;\n")
+    anim.write_array(c_f, "uint8_t", "lp_palette_step_starts", starts, section)
+    anim.write_array(c_f, "uint8_t", "lp_palette_addresses", [address for address, _ in changes], section)
+    anim.write_array(c_f, "uint8_t", "lp_palette_values", [value for _, value in changes], section)
+    print(f"Level {level}: {len(changes)} palette changes, at most {max(map(len, steps_a))} in a step")
 
 
 def writes_for_asm_runs(runs):
@@ -1628,6 +1683,7 @@ def write_asm_tile_flush_data(levels, bank_usage):
         c_f.write(f"#define LP_PREVIEW_DISPATCH_BANK_B {dispatch_bank_b}u\n")
         c_f.write(f"#define LP_PREVIEW_MAX_SEGMENTS {max_segments}u\n\n")
         c_f.write("typedef void (*lp_asm_flush_fn_t)(void);\n\n")
+        write_palette_changes(levels, c_f)
         c_f.write("const uint8_t lp_preview_dispatch_bank_a = LP_PREVIEW_DISPATCH_BANK_A;\n")
         c_f.write("const uint8_t lp_preview_dispatch_bank_b = LP_PREVIEW_DISPATCH_BANK_B;\n")
         c_f.write("const uint8_t lp_preview_max_segments = LP_PREVIEW_MAX_SEGMENTS;\n\n")
@@ -1768,8 +1824,12 @@ def process_level(level):
                 frame["attr0"] = attr0
                 frame["attr2"] = attr2
         else:
+            keep_palettes_while_empty(raw_frames, frames)
             apply_collapse_attributes(level, scroll_min or 0, collapse_palette, frames)
         palette = extract_title_palette(variant) if level == TITLE_RENDERER_LEVEL else extract_palette(img)
+        if (level, variant) in BLACK_AFTER_CHEST:
+            like = extract_palette(load_strip(BLACK_AFTER_CHEST[level, variant], variant)[1])
+            palette = like[:AFTER_CHEST_PALETTES] + palette[AFTER_CHEST_PALETTES:]
         variants[variant] = {
             "source_name": source_name,
             "palette": palette + [collapse_palette],

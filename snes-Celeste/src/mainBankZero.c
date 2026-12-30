@@ -729,6 +729,8 @@ void balloonInit(uint8_t index) {
     this->data.balloon.frameCount = 0;
 #if OLD_SITE
     this->data.balloon.yTableIndex = 655u; // as after the first update
+#elif defined(PORT_BALLOON_TURN_STEPS)
+    this->data.balloon.yTableIndex = (uint16_t)((index & 3u) * 27u); // each at its own height
 #else
     this->data.balloon.yTableIndex = 0;
 #endif
@@ -750,7 +752,11 @@ static const uint8_t balloonStringFrames[PORT_BALLOON_STRING_FRAME_COUNT] = {
 };
 #endif
 
+#ifdef PORT_BALLOON_TURN_STEPS
+#define BALLON_YTABLE_SIZE PORT_BALLOON_TURN_STEPS
+#else
 #define BALLON_YTABLE_SIZE 304
+#endif
 #define BALLOON_TURN 655u // 0.01 of a turn in each tick, in Old Site
 PORT_FUNC_NES6_SNES4
 static uint8_t balloonYOffset(uint16_t tableIndex) {
@@ -760,6 +766,19 @@ static uint8_t balloonYOffset(uint16_t tableIndex) {
     bool isAbove = tableIndex < 0x8000u;
     bool isFar = angle > 0x1555u && angle < 0x6AABu; // more than 1 pixel: from 1/12 to 5/12 of a turn
     return (uint8_t)(isAbove ? (isFar ? -2 : -1) : (isFar ? 1 : 0));
+#elif defined(PORT_BALLOON_TURN_STEPS)
+    // 4 * sine: first up, then down
+    uint8_t step = (uint8_t)tableIndex;
+    bool isBelow = step >= PORT_BALLOON_TURN_STEPS / 2u;
+    uint8_t height;
+    if (isBelow) {
+        step -= PORT_BALLOON_TURN_STEPS / 2u;
+    }
+    if (step > PORT_BALLOON_TURN_STEPS / 4u) {
+        step = (uint8_t)(PORT_BALLOON_TURN_STEPS / 2u - step);
+    }
+    height = (uint8_t)((step >= 2u) + (step >= 7u) + (step >= 11u) + (step >= 17u));
+    return isBelow ? height : (uint8_t)-height;
 #else
     if (tableIndex < 26u) {
         return 0u;
@@ -793,6 +812,10 @@ void balloonUpdate(uint8_t index) {
     this->data.balloon.frameCount += 1;
 #if PORT_BALLOON_STRING_FRAME_COUNT != 0u
     if (this->data.balloon.frameCount >= PORT_BALLOON_STRING_FRAME_COUNT) {
+        this->data.balloon.frameCount = 0;
+    }
+#elif defined(PORT_BALLOON_STRING_STEPS)
+    if (this->data.balloon.frameCount >= PORT_BALLOON_STRING_STEPS) {
         this->data.balloon.frameCount = 0;
     }
 #endif
@@ -1435,6 +1458,9 @@ void bigChestUpdate(uint8_t index) {
         case BIG_CHEST_STATE_IDLE:
             if (isPlayerTouching) {
                 port_onBigChestOpenStart();
+#if PLAYS_EVERY_SOUND && !OLD_SITE
+                port_audioStopAll();
+#endif
                 playSoundEffect(SOUND_EFFECT_BIG_CHEST);
                 PORT_BIG_CHEST_SPAWN_SMOKE(this->pos.x, this->pos.y);
                 PORT_BIG_CHEST_SPAWN_SMOKE(this->pos.x + 8, this->pos.y);
@@ -2597,8 +2623,8 @@ void LoadNextRoom(void) {
     s_pendingRoomLoad = (uint16_t)(GLOBAL_ActiveLevel.currentRoomID + 1u);
 }
 
-// For test builds: R goes to the next level and L to the one before. On the NES these
-// are Start and Select.
+// For test builds: R goes to the next level and L to the one before. On the NES, Start goes
+// to the next one, and Down and Start to the one before.
 #ifndef CELESTE_ENABLE_DEBUG_LEVEL_SKIP
 #define CELESTE_ENABLE_DEBUG_LEVEL_SKIP 0
 #endif
@@ -2608,7 +2634,14 @@ PORT_FUNC_BANK7
 static PORT_NOINLINE void debugHandleLevelSkip(void)
 {
     static uint8_t s_lastInput = PORT_INPUT_R_MASK; // Start may still be held from the title
+#ifdef __NES__
+    uint8_t input = (uint8_t)(port_getInputLo() & PORT_INPUT_START_MASK);
+    if (input != 0u && (port_getInputs() & PORT_INPUT_DOWN_MASK) != 0u) {
+        input = PORT_INPUT_L_MASK;
+    }
+#else
     uint8_t input = (uint8_t)(port_getInputLo() & (PORT_INPUT_L_MASK | PORT_INPUT_R_MASK));
+#endif
     uint8_t roomID = (uint8_t)GLOBAL_ActiveLevel.currentRoomID;
 
     if (s_lastInput == 0u) {
@@ -2994,6 +3027,13 @@ void playerUpdate(struct sPlayerData* PORT_PLAYER_THIS) {
 
     int8_t inputX = 0;
     int8_t inputY = 0;
+
+#ifdef PORT_BIG_CHEST_PAUSES_PLAYER
+    if (GLOBAL_PausePlayerFrames != 0u) { // while the big chest opens
+        GLOBAL_PausePlayerFrames--;
+        return;
+    }
+#endif
 
     // Precomputed fixed-point constants (avoids fix16_from_float calls)
     #define FP_ACCEL       0x00009999   // 0.6

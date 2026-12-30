@@ -30,7 +30,7 @@
 #define PORT_GAMEPLAY_ENABLE_PLAYER_COLLISION_RESTORE 1
 #define PORT_GAMEPLAY_ENABLE_INITIAL_PLAYER_SPRITE 1
 #define PORT_MONUMENT_TEXT_LINE_LEN 23u
-#define PORT_MONUMENT_TEXT_X 40u
+#define PORT_MONUMENT_TEXT_X 48u
 #define PORT_MONUMENT_TEXT_Y 160u
 #define PORT_MONUMENT_TEXT_LINE_SPACING 16u
 #define PORT_MONUMENT_TEXT_CHAR_ADVANCE 8u
@@ -68,8 +68,13 @@
 #define PORT_OBJECT_ENABLE_FLYING_BERRY 1
 #define PORT_OBJECT_CUSTOM_FLYING_BERRY 1
 #define PORT_DOUBLE_DASH_ORB_SIMPLE_UPDATE 1
+// The balloons move as in the PICO-8 game: 100 steps for a turn, in which the string goes
+// through its three sprites 2 2/3 times. Heights are in pixels of the NES.
+#define PORT_BALLOON_TURN_STEPS 100u
 #define PORT_BALLOON_STRING_FRAME_COUNT 0u
-#define PORT_BALLOON_STRING_TILE(frameCount) BALLOON_STRING_1
+#define PORT_BALLOON_STRING_TILE(frameCount) \
+    ((frameCount) < 13u ? BALLOON_STRING_1 : ((frameCount) < 25u ? BALLOON_STRING_2 : BALLOON_STRING_3))
+#define PORT_BALLOON_STRING_STEPS 38u
 #define PORT_INIT_FLYING_BERRY_OBJECT(index) port_initFlyingBerryObject(index)
 #define PORT_UPDATE_FLYING_BERRY_OBJECT(index) port_updateFlyingBerryObject(index)
 #define PORT_PLATMOV_INITIAL_ACC(obj) \
@@ -86,7 +91,8 @@
 #define PORT_PLATMOV_POST_HITBOX_WRAP(obj) do { (void)(obj); } while (0)
 #define PORT_PLAYER_OAM_PROPS(player, dashEffectTime) \
     ((uint8_t)(0x03u | ((player)->isFliped ? 0x40u : 0u)))
-#define PORT_BIG_CHEST_OPEN_DELAY 0
+#define PORT_BIG_CHEST_OPEN_DELAY 60
+#define PORT_BIG_CHEST_PAUSES_PLAYER 1
 #define PORT_BIG_CHEST_PLAYER_TOUCHING(obj) \
     ((uint8_t)((uint8_t)GLOBAL_PlayerData.objData.pos.x - (uint8_t)(obj)->pos.x + 3u) < 19u && \
      (uint8_t)((uint8_t)GLOBAL_PlayerData.objData.pos.y - (uint8_t)(obj)->pos.y - 1u) < 15u)
@@ -138,21 +144,12 @@ extern uint8_t g_nesFlagIndex;
     GLOBAL_ActiveLevel.swapActivePalette = true; \
     initObject(OBJ_DOUBLE_JUMP_ORB, (obj)->pos.x + 4, (obj)->pos.y - 8); \
 } while (0)
-#define PORT_FLYING_BERRY_STEP(obj) do { \
-    (obj)->data.flyingBerry.remY++; \
-    if (((uint16_t)(obj)->data.flyingBerry.remY & 1u) == 0u) { \
-        (obj)->pos.y += (int16_t)(obj)->data.flyingBerry.speedY; \
-        if ((obj)->data.flyingBerry.speedY > -4) { \
-            (obj)->data.flyingBerry.speedY--; \
-        } \
-    } \
-} while (0)
 
 #define PORT_FUNC_NES6_SNES1 PORT_FUNC_BANK6
 #define PORT_FUNC_NES6_SNES2 PORT_FUNC_BANK6
 #define PORT_FUNC_NES6_SNES3 PORT_FUNC_BANK6
 #define PORT_FUNC_NES6_SNES4 PORT_FUNC_BANK6
-#define PORT_FUNC_STRAWBERRY_UPDATE PORT_FUNC_BANK6
+#define PORT_FUNC_STRAWBERRY_UPDATE // in the fixed bank: bank 6 is full
 #define PORT_FUNC_COLLECT_FRUIT
 #define PORT_FUNC_HAIR __attribute__((section(".prg_rom_1.text")))
 #define PORT_FUNC_MONUMENT __attribute__((section(".prg_rom_0")))

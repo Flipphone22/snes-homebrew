@@ -68,7 +68,7 @@ $(BUILD_DIR)/mainBankZero.o: $(SRC_DIR)/mainBankZero.c $(PORT_DIR)/port.h
 python/nes_level_preview_data.h $(PORT_DIR)/nes_level_preview_flush.c $(PORT_DIR)/nes_level_preview_flush_asm.s: python/convert_nes_level_previews.py python/nes_anim_codegen.py $(NES_LEVEL_PREVIEW_ASSETS) $(NES_LEVEL_TILEMAP_HEADERS) $(NES_TITLE_PREVIEW_ASSETS) $(NES_COLLAPSE_PREVIEW_ASSET)
 	@python python/convert_nes_level_previews.py
 
-$(BUILD_DIR)/nes_port.o: $(PORT_DIR)/nes.c $(PORT_DIR)/port.h python/nes_level_preview_data.h python/nes_sprite_tiles.h
+$(BUILD_DIR)/nes_port.o: $(PORT_DIR)/nes.c $(PORT_DIR)/port.h python/nes_level_preview_data.h python/nes_sprite_tiles.h python/sprite_chr_original.inc python/sprite_original_sources.inc
 	@powershell -NoLogo -NoProfile -Command "& { if (-not (Test-Path '$(BUILD_DIR)')) { New-Item -ItemType Directory -Path '$(BUILD_DIR)' | Out-Null }; & '$(NES_CLANG_POSIX)' --config '$(NES_CONFIG_POSIX)' $(NES_PORT_CFLAGS) $(NES_INCLUDES) -c '$(PORT_DIR)/nes.c' -o '$(BUILD_DIR)/nes_port.o'; if (\$$LASTEXITCODE -ne 0) { exit \$$LASTEXITCODE } }"
 
 NES_NOLTO_CFLAGS := $(subst -flto,,$(NES_PORT_CFLAGS))
