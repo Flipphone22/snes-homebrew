@@ -1,6 +1,11 @@
 #ifndef PORT_CONFIG_COMMON_H
 #define PORT_CONFIG_COMMON_H
 
+// The puff of smoke where the player lands after hopping into a level.
+#ifndef PORT_SPAWN_LANDING_PUFF
+#define PORT_SPAWN_LANDING_PUFF(x, y) initObject(OBJ_SMOKE, (x), (y))
+#endif
+
 // Settings shared by every console except the SNES and NES.
 // These ports use common.c, which redraws every sprite from the object list,
 // so the per-object drawing hooks below do nothing.

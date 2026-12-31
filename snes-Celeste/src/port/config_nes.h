@@ -138,6 +138,7 @@ extern uint8_t g_nesFlagIndex;
     } \
 } while (0)
 #define PORT_STRAWBERRY_COLLECT_FINISH(obj) do { (void)(obj); } while (0)
+#define PORT_SPAWN_LANDING_PUFF(x, y) port_spawnLandingPuff((x), (y))
 #define PORT_BREAKABLE_WALL_SPAWN_SMOKE(x, y) do { (void)(x); (void)(y); } while (0)
 #define PORT_BIG_CHEST_SPAWN_SMOKE(x, y) do { (void)(x); (void)(y); } while (0)
 #define PORT_BIG_CHEST_OPEN_FINISH(obj) do { \

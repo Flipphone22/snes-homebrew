@@ -202,12 +202,37 @@ void port_syncCameraFromPlayer(const struct sPlayerData *player);
 void port_loadHairAssets(void) {
 }
 
+// The squares that fly out where the player died, and the puff of smoke at the end of the
+// hop into a level. Both follow the SNES version. nes_drawEffects draws them.
+#define NES_SQUARES_STEPS 10u
+#define NES_PUFF_STEPS 14u
+static uint8_t s_nesSquaresTime; // steps left, 0 if there are none
+static int16_t s_nesSquaresX;
+static int16_t s_nesSquaresY;
+static uint8_t s_nesPuffTime;
+static int16_t s_nesPuffX;
+static int16_t s_nesPuffY;
+
 void port_spawnDeadParticles(int16_t cx, int16_t cy) {
-    (void)cx;
-    (void)cy;
+    s_nesSquaresX = cx;
+    s_nesSquaresY = cy;
+    s_nesSquaresTime = NES_SQUARES_STEPS - 1u;
+}
+
+void port_spawnLandingPuff(int16_t x, int16_t y) {
+    s_nesPuffX = x;
+    s_nesPuffY = y;
+    s_nesPuffTime = NES_PUFF_STEPS;
 }
 
 void port_tickDeadParticles(void) {
+    if (s_nesSquaresTime != 0u) {
+        s_nesSquaresTime--;
+    }
+    // The puff waits until the player can move, as all objects do.
+    if (s_nesPuffTime != 0u && GLOBAL_PlayerData.spawnState == 0xFFu) {
+        s_nesPuffTime--;
+    }
 }
 
 void port_showDedicationScreen(void) {
@@ -411,7 +436,7 @@ void port_resetPlayerHair(struct sPlayerData *player) {
 }
 
 PORT_FUNC_HAIR
-void port_updatePlayerHair(struct sPlayerData *player) {
+static void nes_drawPlayerHair(struct sPlayerData *player) {
     int8_t facing;
     uint8_t scrollY;
     int16_t anchor_x;
@@ -425,7 +450,7 @@ void port_updatePlayerHair(struct sPlayerData *player) {
         nes_hidePlayerHair();
         return;
     }
-    if (GLOBAL_ActiveLevel.currentRoomID == 31u || player->spawnState != 0xFFu) {
+    if (GLOBAL_ActiveLevel.currentRoomID == 31u) {
         port_resetPlayerHair(player);
         nes_hidePlayerHair();
         return;
@@ -466,6 +491,117 @@ void port_updatePlayerHair(struct sPlayerData *player) {
         last_x = (int16_t)(prev_x - (int16_t)facing * 128);
         last_y = prev_y;
     }
+}
+
+// The effects' tiles, which no other sprite uses: a sprite slot that has one is an effect's.
+#define NES_EFFECT_TILE_BASE 164u
+#define NES_SQUARE_TILE_COUNT 4u // large and small in the first colour, then in the second
+#define NES_PUFF_TILE_BASE (NES_EFFECT_TILE_BASE + NES_SQUARE_TILE_COUNT)
+#define NES_PUFF_FRAMES 3u
+#define NES_EFFECT_TILE_COUNT (NES_SQUARE_TILE_COUNT + NES_PUFF_FRAMES * 4u)
+#define NES_SQUARE_COUNT 8u
+#define NES_PUFF_PROPS 0x02u
+#define NES_SPRITE_HIDDEN_Y 240u
+
+static bool nes_isEffectTile(uint8_t tile) {
+    return (uint8_t)(tile - NES_EFFECT_TILE_BASE) < NES_EFFECT_TILE_COUNT;
+}
+
+// Draws one tile of an effect in a sprite slot that is free. In a level where the objects
+// use all of them it borrows one, from the last slot down. The object has it back when it
+// is drawn again. slot is where to look first, and the result is where to go on.
+PORT_FUNC_HAIR
+static uint8_t nes_drawEffectTile(uint8_t slot, uint8_t tile, uint8_t props, int16_t x, int16_t y) {
+    uint8_t oam;
+    if (x < 0 || x > 248 || y < 0 || y > 231) {
+        return slot;
+    }
+    while (slot != 0u && OAM_BUF[slot] < NES_SPRITE_HIDDEN_Y) {
+        slot += 4u;
+    }
+    oam = slot;
+    if (slot != 0u) {
+        slot += 4u;
+    } else {
+        do {
+            oam -= 4u;
+        } while (nes_isEffectTile(OAM_BUF[oam + 1u]));
+    }
+    OAM_BUF[oam] = (uint8_t)y;
+    OAM_BUF[oam + 1u] = tile;
+    OAM_BUF[oam + 2u] = props;
+    OAM_BUF[oam + 3u] = (uint8_t)x;
+    return slot;
+}
+
+// Call after the objects are drawn: what they leave free is known then.
+PORT_FUNC_HAIR
+static void nes_drawEffects(void) {
+    // How far a square goes each step, as an index in distance
+    __attribute__((section(".prg_rom_1.rodata")))
+    static const uint8_t directionsX[NES_SQUARE_COUNT] = {0u, 1u, 2u, 1u, 0u, 3u, 4u, 3u};
+    static bool shown;
+    uint8_t slot = OAM_PLAYER_END;
+    int16_t scroll = (int16_t)s_nesRendererScrollCurrent - NES_PLAYER_SPRITE_Y_BIAS;
+    bool puffVisible = s_nesPuffTime != 0u && GLOBAL_PlayerData.spawnState == 0xFFu;
+
+    if (shown) {
+        for (uint8_t oam = OAM_PLAYER_END; oam != 0u; oam += 4u) {
+            if (nes_isEffectTile(OAM_BUF[oam + 1u])) {
+                OAM_BUF[oam] = NES_SPRITE_HIDDEN_Y;
+                OAM_BUF[oam + 1u] = 0u;
+            }
+        }
+    }
+    shown = false;
+    if (s_nesSquaresTime != 0u) {
+        uint8_t elapsed = (uint8_t)(NES_SQUARES_STEPS - s_nesSquaresTime);
+        int16_t distance[5]; // on the screen: two pixels for each of the game's
+        int16_t x = (int16_t)(s_nesSquaresX * 2 - 4);
+        int16_t y = (int16_t)(s_nesSquaresY * 2 - 4 - scroll);
+        uint8_t tile = NES_EFFECT_TILE_BASE;
+        uint8_t props = 0u;
+        if (s_nesSquaresTime < NES_SQUARES_STEPS / 2u) {
+            tile++;
+        }
+        if (s_nesSquaresTime & 1u) {
+            tile += 2u;
+            props = 3u;
+        }
+        distance[0] = 0;
+        distance[1] = (int16_t)(elapsed * 4u);
+        distance[2] = (int16_t)(elapsed * 6u);
+        distance[3] = (int16_t)-distance[1];
+        distance[4] = (int16_t)-distance[2];
+        for (uint8_t i = 0u; i < NES_SQUARE_COUNT; i++) {
+            slot = nes_drawEffectTile(slot, tile, props,
+                                      (int16_t)(x + distance[directionsX[i]]),
+                                      (int16_t)(y + distance[directionsX[(i + 2u) & 7u]]));
+        }
+        shown = true;
+    }
+    if (puffVisible) {
+        int16_t x = (int16_t)(s_nesPuffX * 2);
+        int16_t y = (int16_t)(s_nesPuffY * 2 - scroll);
+        uint8_t tile = NES_PUFF_TILE_BASE;
+        if (s_nesPuffTime <= 10u) {
+            tile += 4u;
+        }
+        if (s_nesPuffTime <= 5u) {
+            tile += 4u;
+        }
+        for (uint8_t i = 0u; i < 4u; i++) {
+            slot = nes_drawEffectTile(slot, (uint8_t)(tile + i), NES_PUFF_PROPS,
+                                      (int16_t)(x + ((i & 1u) ? 8 : 0)), (int16_t)(y + ((i & 2u) ? 8 : 0)));
+        }
+        shown = true;
+    }
+}
+
+PORT_FUNC_HAIR
+void port_updatePlayerHair(struct sPlayerData *player) {
+    nes_drawPlayerHair(player);
+    nes_drawEffects();
 }
 
 
@@ -992,6 +1128,45 @@ static void nes_load_original_sprites(void) {
     }
 }
 
+// The puff of smoke, from the PICO-8 game
+__attribute__((section(".prg_rom_7.rodata")))
+static const uint8_t s_nesPuffPixels[NES_PUFF_FRAMES][8] = {
+    {0x00u, 0x30u, 0x3Au, 0x7Eu, 0x7Eu, 0x7Eu, 0x5Cu, 0x00u},
+    {0x00u, 0x64u, 0x70u, 0x60u, 0x08u, 0x06u, 0x16u, 0x80u},
+    {0x80u, 0x41u, 0x00u, 0x00u, 0x00u, 0x00u, 0x42u, 0x00u}
+};
+
+// The squares are 6 and 2 pixels wide.
+static uint8_t nes_square_pixels(uint8_t small, uint8_t row) {
+    if (small) {
+        return (row == 3u || row == 4u) ? 0x18u : 0u;
+    }
+    return (row == 0u || row == 7u) ? 0u : 0x7Eu;
+}
+
+__attribute__((noinline, section(".prg_rom_7.text")))
+static void nes_load_effect_tiles(void) {
+    (void)PPU_STATUS;
+    PPU_ADDR = (uint8_t)((0x1000u + NES_EFFECT_TILE_BASE * 16u) >> 8);
+    PPU_ADDR = (uint8_t)(NES_EFFECT_TILE_BASE * 16u);
+    for (uint8_t tile = 0u; tile < NES_SQUARE_TILE_COUNT; tile++) {
+        for (uint8_t row = 0u; row < 16u; row++) {
+            bool filled = (row >> 3) == (tile >> 1); // colour 1 is in plane 0 and colour 2 in plane 1
+            PPU_DATA = filled ? nes_square_pixels(tile & 1u, row & 7u) : 0u;
+        }
+    }
+    for (uint8_t tile = 0u; tile < NES_PUFF_FRAMES * 4u; tile++) {
+        const uint8_t *pixels = &s_nesPuffPixels[tile >> 2][(tile & 2u) << 1];
+        for (uint8_t row = 0u; row < 8u; row++) {
+            PPU_DATA = 0u;
+        }
+        for (uint8_t row = 0u; row < 8u; row++) {
+            uint8_t byte = pixels[row >> 1];
+            PPU_DATA = s_nesDoubledPixels[(tile & 1u) ? (byte & 0x0Fu) : (byte >> 4)];
+        }
+    }
+}
+
 // Copy data to PPU CHR-RAM at a given address (call with PPU off)
 static PORT_NOINLINE void copy_to_ppu(uint16_t ppu_addr, const unsigned char *src, uint16_t count) {
     uint8_t pages = (uint8_t)(count >> 8);
@@ -1023,10 +1198,11 @@ static PORT_NOINLINE void nes_load_sprite_chr(void) {
                 &game_chr_data[NES_SPRITE_TILE_COUNT * 16u], NES_EXTRA_TILE_COUNT * 16u);
     copy_to_ppu(0x1000u + NES_SCORE_TILE_BASE * 16u,
                 &game_chr_data[(NES_SPRITE_TILE_COUNT + NES_EXTRA_TILE_COUNT) * 16u], NES_EXTRA_TILE_COUNT * 16u);
+    set_prg_bank(7);
     if (s_nesArtVariant != 0u) {
-        set_prg_bank(7);
         nes_load_original_sprites();
     }
+    nes_load_effect_tiles();
     set_prg_bank(0);
 }
 
@@ -1852,8 +2028,21 @@ static void nes_renderer_load_room(uint16_t roomID) {
     set_prg_bank(0);
 }
 
+#define NES_SCROLL_MIN 224u // the rooms' pictures begin here, near the end of the first screen
+#define NES_SCROLL_END 240u
+
 static void nes_renderer_vblank(void) {
     uint8_t didPpuWork = 0u;
+    uint8_t scrollX = 0u;
+    uint8_t scrollY = s_nesRendererScrollCurrent;
+    // The picture shakes, but not the sprites, after a death and as the player lands.
+    if (GLOBAL_ActiveLevel.shakeFrames > 0 && GLOBAL_PlayerData.spawnState != 0xFFu) {
+        scrollX = (GLOBAL_FrameCount & 1u) ? 2u : (uint8_t)-2;
+        scrollY += scrollX;
+        if (scrollY < NES_SCROLL_MIN || scrollY >= NES_SCROLL_END) {
+            scrollY = s_nesRendererScrollCurrent; // there is no picture beyond
+        }
+    }
     nes_set_oam_dma_for_tile_frame();
     nes_waitFrame();
     if (s_delta_active) {
@@ -1882,8 +2071,8 @@ static void nes_renderer_vblank(void) {
     }
     set_vram_update(0);
     PPU_CTRL = PPUCTRL_VAR;
-    PPU_SCROLL = 0u;
-    PPU_SCROLL = s_nesRendererScrollCurrent;
+    PPU_SCROLL = scrollX;
+    PPU_SCROLL = scrollY;
     PPU_MASK = PPUMASK_VAR;
     nes_poll_input_mapped();
     set_prg_bank(0);
@@ -2700,6 +2889,9 @@ void port_resetSprites(void) {
     for (uint16_t i = 0; i < 256; i += 4) {
         OAM_BUF[i] = 240;
     }
+    s_nesHairReady = 0u; // the hair starts at the player
+    s_nesSquaresTime = 0u;
+    s_nesPuffTime = 0u;
     s_inputState = 0;
 }
 

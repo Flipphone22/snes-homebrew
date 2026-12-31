@@ -2985,8 +2985,7 @@ static void playerSpawnUpdate(struct sPlayerData* PORT_PLAYER_THIS) {
 #if OLD_SITE
             makeSmoke(HISTORY_SMOKE_FEET);
 #else
-            initObject(OBJ_SMOKE, this->objData.pos.x,
-                       (int16_t)(this->objData.pos.y + 4));
+            PORT_SPAWN_LANDING_PUFF(this->objData.pos.x, (int16_t)(this->objData.pos.y + 4));
 #endif
         }
     } else {

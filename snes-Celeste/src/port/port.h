@@ -366,6 +366,7 @@ void port_updatePlayerHair(struct sPlayerData *player);
 void port_resetPlayerHair(struct sPlayerData *player);
 void port_spawnDeadParticles(int16_t cx, int16_t cy);
 void port_tickDeadParticles(void);
+void port_spawnLandingPuff(int16_t x, int16_t y); // only the NES
 void port_showDedicationScreen(void);
 void port_endDedicationScreen(void);
 void port_drawDedicationText(void);
