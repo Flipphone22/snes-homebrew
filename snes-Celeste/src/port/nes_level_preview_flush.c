@@ -58,130 +58,130 @@ extern void lpf_2_b25(void);
 extern void lpf_3_b26(void);
 extern void lpf_4_b12(void);
 extern void lpf_5_b21(void);
-extern void lpf_6_b25(void);
-extern void lpf_7_b2(void);
-extern void lpf_8_b10(void);
-extern void lpf_9_b9(void);
-extern void lpf_10_b2(void);
-extern void lpf_11_b29(void);
-extern void lpf_12_b12(void);
-extern void lpf_13_b8(void);
-extern void lpf_14_b29(void);
-extern void lpf_15_b3(void);
+extern void lpf_6_b3(void);
+extern void lpf_7_b13(void);
+extern void lpf_8_b1(void);
+extern void lpf_9_b8(void);
+extern void lpf_10_b10(void);
+extern void lpf_11_b5(void);
+extern void lpf_12_b16(void);
+extern void lpf_13_b2(void);
+extern void lpf_14_b28(void);
+extern void lpf_15_b12(void);
 extern void lpf_16_b19(void);
-extern void lpf_17_b3(void);
+extern void lpf_17_b16(void);
 extern void lpf_18_b23(void);
-extern void lpf_19_b30(void);
-extern void lpf_20_b2(void);
-extern void lpf_21_b11(void);
-extern void lpf_22_b26(void);
-extern void lpf_23_b15(void);
-extern void lpf_24_b18(void);
-extern void lpf_25_b9(void);
-extern void lpf_26_b20(void);
-extern void lpf_27_b13(void);
-extern void lpf_28_b21(void);
+extern void lpf_19_b10(void);
+extern void lpf_20_b30(void);
+extern void lpf_21_b9(void);
+extern void lpf_22_b3(void);
+extern void lpf_23_b24(void);
+extern void lpf_24_b0(void);
+extern void lpf_25_b17(void);
+extern void lpf_26_b23(void);
+extern void lpf_27_b1(void);
+extern void lpf_28_b25(void);
 extern void lpf_29_b7(void);
 extern void lpf_30_b29(void);
-extern void lpf_31_b17(void);
+extern void lpf_31_b18(void);
 extern void lpf_32_b23(void);
 extern void lpf_33_b4(void);
 extern void lpf_34_b12(void);
 extern void lpf_35_b27(void);
-extern void lpf_36_b18(void);
-extern void lpf_37_b5(void);
-extern void lpf_38_b22(void);
-extern void lpf_39_b23(void);
+extern void lpf_36_b7(void);
+extern void lpf_37_b8(void);
+extern void lpf_38_b19(void);
+extern void lpf_39_b26(void);
 extern void lpf_40_b11(void);
-extern void lpf_41_b24(void);
-extern void lpf_42_b15(void);
-extern void lpf_43_b30(void);
-extern void lpf_44_b12(void);
-extern void lpf_45_b7(void);
-extern void lpf_46_b21(void);
-extern void lpf_47_b17(void);
+extern void lpf_41_b30(void);
+extern void lpf_42_b18(void);
+extern void lpf_43_b13(void);
+extern void lpf_44_b30(void);
+extern void lpf_45_b0(void);
+extern void lpf_46_b25(void);
+extern void lpf_47_b7(void);
 extern void lpf_48_b22(void);
-extern void lpf_49_b13(void);
-extern void lpf_50_b5(void);
-extern void lpf_51_b21(void);
-extern void lpf_52_b15(void);
-extern void lpf_53_b1(void);
-extern void lpf_54_b0(void);
-extern void lpf_55_b17(void);
-extern void lpf_56_b28(void);
-extern void lpf_57_b10(void);
-extern void lpf_58_b23(void);
+extern void lpf_49_b18(void);
+extern void lpf_50_b2(void);
+extern void lpf_51_b27(void);
+extern void lpf_52_b14(void);
+extern void lpf_53_b15(void);
+extern void lpf_54_b26(void);
+extern void lpf_55_b7(void);
+extern void lpf_56_b5(void);
+extern void lpf_57_b14(void);
+extern void lpf_58_b25(void);
 extern void lpf_59_b14(void);
 extern void lpf_60_b14(void);
-extern void lpf_61_b30(void);
+extern void lpf_61_b10(void);
 extern void lpf_62_b19(void);
 extern void lpf_63_b20(void);
-extern void lpf_64_b17(void);
-extern void lpf_65_b16(void);
-extern void lpf_66_b20(void);
+extern void lpf_64_b7(void);
+extern void lpf_65_b14(void);
+extern void lpf_66_b22(void);
 extern void lpf_67_b7(void);
-extern void lpf_68_b4(void);
-extern void lpf_69_b27(void);
-extern void lpf_70_b28(void);
+extern void lpf_68_b23(void);
+extern void lpf_69_b29(void);
+extern void lpf_70_b5(void);
 extern void lpf_71_b12(void);
 extern void lpf_72_b27(void);
-extern void lpf_73_b3(void);
+extern void lpf_73_b15(void);
 extern void lpf_74_b26(void);
-extern void lpf_75_b18(void);
-extern void lpf_76_b23(void);
-extern void lpf_77_b30(void);
-extern void lpf_78_b22(void);
-extern void lpf_79_b11(void);
+extern void lpf_75_b20(void);
+extern void lpf_76_b27(void);
+extern void lpf_77_b2(void);
+extern void lpf_78_b0(void);
+extern void lpf_79_b10(void);
 extern void lpf_80_b27(void);
-extern void lpf_81_b24(void);
-extern void lpf_82_b16(void);
+extern void lpf_81_b16(void);
+extern void lpf_82_b14(void);
 extern void lpf_83_b13(void);
 extern void lpf_84_b1(void);
-extern void lpf_85_b1(void);
-extern void lpf_86_b20(void);
-extern void lpf_87_b23(void);
+extern void lpf_85_b11(void);
+extern void lpf_86_b22(void);
+extern void lpf_87_b27(void);
 extern void lpf_88_b1(void);
-extern void lpf_89_b30(void);
-extern void lpf_90_b13(void);
-extern void lpf_91_b29(void);
-extern void lpf_92_b28(void);
+extern void lpf_89_b12(void);
+extern void lpf_90_b2(void);
+extern void lpf_91_b28(void);
+extern void lpf_92_b5(void);
 extern void lpf_93_b8(void);
-extern void lpf_94_b23(void);
+extern void lpf_94_b27(void);
 extern void lpf_95_b19(void);
 extern void lpf_96_b22(void);
-extern void lpf_97_b15(void);
-extern void lpf_98_b27(void);
-extern void lpf_99_b5(void);
+extern void lpf_97_b16(void);
+extern void lpf_98_b26(void);
+extern void lpf_99_b2(void);
 extern void lpf_100_b12(void);
-extern void lpf_101_b18(void);
-extern void lpf_102_b8(void);
-extern void lpf_103_b1(void);
-extern void lpf_104_b29(void);
-extern void lpf_105_b1(void);
-extern void lpf_106_b22(void);
-extern void lpf_107_b18(void);
+extern void lpf_101_b0(void);
+extern void lpf_102_b18(void);
+extern void lpf_103_b13(void);
+extern void lpf_104_b28(void);
+extern void lpf_105_b30(void);
+extern void lpf_106_b7(void);
+extern void lpf_107_b17(void);
 extern void lpf_108_b19(void);
 extern void lpf_109_b4(void);
 extern void lpf_110_b15(void);
-extern void lpf_111_b18(void);
-extern void lpf_112_b25(void);
-extern void lpf_113_b19(void);
-extern void lpf_114_b17(void);
-extern void lpf_115_b4(void);
-extern void lpf_116_b22(void);
-extern void lpf_117_b26(void);
+extern void lpf_111_b19(void);
+extern void lpf_112_b26(void);
+extern void lpf_113_b4(void);
+extern void lpf_114_b20(void);
+extern void lpf_115_b21(void);
+extern void lpf_116_b20(void);
+extern void lpf_117_b29(void);
 extern void lpf_118_b16(void);
 extern void lpf_119_b25(void);
 extern void lpf_120_b29(void);
-extern void lpf_121_b30(void);
+extern void lpf_121_b10(void);
 extern void lpf_122_b7(void);
 extern void lpf_123_b20(void);
-extern void lpf_124_b26(void);
-extern void lpf_125_b7(void);
-extern void lpf_126_b1(void);
-extern void lpf_127_b14(void);
-extern void lpf_128_b0(void);
-extern void lpf_129_b8(void);
+extern void lpf_124_b3(void);
+extern void lpf_125_b0(void);
+extern void lpf_126_b18(void);
+extern void lpf_127_b17(void);
+extern void lpf_128_b21(void);
+extern void lpf_129_b18(void);
 extern void lpf_130_b12(void);
 extern void lpf_131_b12(void);
 extern void lpf_132_b12(void);
@@ -209,12 +209,12 @@ extern void lpf_153_b9(void);
 extern void lpf_154_b29(void);
 extern void lpf_155_b25(void);
 extern void lpf_156_b26(void);
-extern void lpf_157_b30(void);
+extern void lpf_157_b10(void);
 extern void lpf_158_b26(void);
 extern void lpf_159_b28(void);
 extern void lpf_160_b26(void);
-extern void lpf_161_b9(void);
-extern void lpf_162_b11(void);
+extern void lpf_161_b24(void);
+extern void lpf_162_b2(void);
 extern void lpf_163_b29(void);
 extern void lpf_164_b20(void);
 extern void lpf_165_b27(void);
@@ -223,307 +223,307 @@ extern void lpf_167_b21(void);
 extern void lpf_168_b14(void);
 extern void lpf_169_b25(void);
 extern void lpf_170_b25(void);
-extern void lpf_171_b17(void);
-extern void lpf_172_b11(void);
+extern void lpf_171_b18(void);
+extern void lpf_172_b2(void);
 extern void lpf_173_b19(void);
-extern void lpf_174_b18(void);
-extern void lpf_175_b24(void);
+extern void lpf_174_b17(void);
+extern void lpf_175_b2(void);
 extern void lpf_176_b25(void);
 extern void lpf_177_b26(void);
 extern void lpf_178_b5(void);
-extern void lpf_179_b1(void);
-extern void lpf_180_b21(void);
-extern void lpf_181_b25(void);
+extern void lpf_179_b11(void);
+extern void lpf_180_b25(void);
+extern void lpf_181_b3(void);
 extern void lpf_182_b20(void);
-extern void lpf_183_b14(void);
+extern void lpf_183_b17(void);
 extern void lpf_184_b22(void);
 extern void lpf_185_b8(void);
-extern void lpf_186_b12(void);
-extern void lpf_187_b24(void);
+extern void lpf_186_b8(void);
+extern void lpf_187_b9(void);
 extern void lpf_188_b11(void);
-extern void lpf_189_b16(void);
-extern void lpf_190_b24(void);
-extern void lpf_191_b3(void);
-extern void lpf_192_b16(void);
-extern void lpf_193_b29(void);
-extern void lpf_194_b10(void);
-extern void lpf_195_b13(void);
-extern void lpf_196_b2(void);
+extern void lpf_189_b24(void);
+extern void lpf_190_b13(void);
+extern void lpf_191_b18(void);
+extern void lpf_192_b14(void);
+extern void lpf_193_b28(void);
+extern void lpf_194_b1(void);
+extern void lpf_195_b15(void);
+extern void lpf_196_b11(void);
 extern void lpf_197_b7(void);
-extern void lpf_198_b29(void);
-extern void lpf_199_b24(void);
-extern void lpf_200_b30(void);
-extern void lpf_201_b20(void);
-extern void lpf_202_b12(void);
-extern void lpf_203_b25(void);
-extern void lpf_204_b12(void);
-extern void lpf_205_b5(void);
-extern void lpf_206_b12(void);
+extern void lpf_198_b28(void);
+extern void lpf_199_b10(void);
+extern void lpf_200_b15(void);
+extern void lpf_201_b19(void);
+extern void lpf_202_b18(void);
+extern void lpf_203_b26(void);
+extern void lpf_204_b18(void);
+extern void lpf_205_b30(void);
+extern void lpf_206_b15(void);
 extern void lpf_207_b9(void);
-extern void lpf_208_b17(void);
-extern void lpf_209_b25(void);
-extern void lpf_210_b16(void);
+extern void lpf_208_b20(void);
+extern void lpf_209_b3(void);
+extern void lpf_210_b8(void);
 extern void lpf_211_b13(void);
-extern void lpf_212_b22(void);
-extern void lpf_213_b26(void);
-extern void lpf_214_b26(void);
+extern void lpf_212_b0(void);
+extern void lpf_213_b3(void);
+extern void lpf_214_b3(void);
 extern void lpf_215_b26(void);
-extern void lpf_216_b9(void);
-extern void lpf_217_b14(void);
+extern void lpf_216_b2(void);
+extern void lpf_217_b17(void);
 extern void lpf_218_b28(void);
-extern void lpf_219_b10(void);
-extern void lpf_220_b21(void);
-extern void lpf_221_b20(void);
-extern void lpf_222_b30(void);
-extern void lpf_223_b27(void);
+extern void lpf_219_b9(void);
+extern void lpf_220_b26(void);
+extern void lpf_221_b7(void);
+extern void lpf_222_b16(void);
+extern void lpf_223_b29(void);
 extern void lpf_224_b10(void);
-extern void lpf_225_b25(void);
-extern void lpf_226_b29(void);
-extern void lpf_227_b8(void);
-extern void lpf_228_b12(void);
-extern void lpf_229_b5(void);
+extern void lpf_225_b27(void);
+extern void lpf_226_b28(void);
+extern void lpf_227_b12(void);
+extern void lpf_228_b13(void);
+extern void lpf_229_b2(void);
 extern void lpf_230_b7(void);
 extern void lpf_231_b19(void);
-extern void lpf_232_b13(void);
-extern void lpf_233_b4(void);
-extern void lpf_234_b11(void);
-extern void lpf_235_b26(void);
+extern void lpf_232_b14(void);
+extern void lpf_233_b23(void);
+extern void lpf_234_b10(void);
+extern void lpf_235_b3(void);
 extern void lpf_236_b0(void);
 extern void lpf_237_b5(void);
-extern void lpf_238_b17(void);
+extern void lpf_238_b18(void);
 extern void lpf_239_b14(void);
 extern void lpf_240_b20(void);
 extern void lpf_241_b11(void);
 extern void lpf_242_b29(void);
-extern void lpf_243_b17(void);
+extern void lpf_243_b18(void);
 extern void lpf_244_b7(void);
 extern void lpf_245_b13(void);
 extern void lpf_246_b4(void);
-extern void lpf_247_b26(void);
-extern void lpf_248_b10(void);
+extern void lpf_247_b25(void);
+extern void lpf_248_b1(void);
 extern void lpf_249_b25(void);
 extern void lpf_250_b26(void);
-extern void lpf_251_b18(void);
-extern void lpf_252_b11(void);
-extern void lpf_253_b2(void);
+extern void lpf_251_b17(void);
+extern void lpf_252_b2(void);
+extern void lpf_253_b24(void);
 extern void lpf_254_b25(void);
-extern void lpf_255_b24(void);
-extern void lpf_256_b20(void);
-extern void lpf_257_b23(void);
-extern void lpf_258_b17(void);
-extern void lpf_259_b7(void);
-extern void lpf_260_b13(void);
+extern void lpf_255_b15(void);
+extern void lpf_256_b7(void);
+extern void lpf_257_b27(void);
+extern void lpf_258_b18(void);
+extern void lpf_259_b4(void);
+extern void lpf_260_b8(void);
 extern void lpf_261_b1(void);
-extern void lpf_262_b1(void);
-extern void lpf_263_b2(void);
+extern void lpf_262_b11(void);
+extern void lpf_263_b16(void);
 extern void lpf_264_b12(void);
-extern void lpf_265_b24(void);
+extern void lpf_265_b11(void);
 extern void lpf_266_b0(void);
-extern void lpf_267_b22(void);
+extern void lpf_267_b19(void);
 extern void lpf_268_b15(void);
 extern void lpf_269_b15(void);
-extern void lpf_270_b4(void);
-extern void lpf_271_b30(void);
+extern void lpf_270_b21(void);
+extern void lpf_271_b11(void);
 extern void lpf_272_b23(void);
 extern void lpf_273_b20(void);
-extern void lpf_274_b18(void);
+extern void lpf_274_b22(void);
 extern void lpf_275_b15(void);
-extern void lpf_276_b17(void);
-extern void lpf_277_b14(void);
-extern void lpf_278_b21(void);
-extern void lpf_279_b8(void);
-extern void lpf_280_b20(void);
-extern void lpf_281_b27(void);
-extern void lpf_282_b25(void);
-extern void lpf_283_b18(void);
-extern void lpf_284_b28(void);
-extern void lpf_285_b28(void);
-extern void lpf_286_b22(void);
-extern void lpf_287_b27(void);
-extern void lpf_288_b7(void);
-extern void lpf_289_b3(void);
-extern void lpf_290_b2(void);
-extern void lpf_291_b27(void);
+extern void lpf_276_b7(void);
+extern void lpf_277_b17(void);
+extern void lpf_278_b25(void);
+extern void lpf_279_b18(void);
+extern void lpf_280_b7(void);
+extern void lpf_281_b25(void);
+extern void lpf_282_b29(void);
+extern void lpf_283_b19(void);
+extern void lpf_284_b5(void);
+extern void lpf_285_b5(void);
+extern void lpf_286_b19(void);
+extern void lpf_287_b29(void);
+extern void lpf_288_b0(void);
+extern void lpf_289_b8(void);
+extern void lpf_290_b24(void);
+extern void lpf_291_b25(void);
 extern void lpf_292_b24(void);
-extern void lpf_293_b27(void);
-extern void lpf_294_b1(void);
-extern void lpf_295_b17(void);
-extern void lpf_296_b14(void);
-extern void lpf_297_b19(void);
-extern void lpf_298_b13(void);
-extern void lpf_299_b15(void);
-extern void lpf_300_b29(void);
+extern void lpf_293_b26(void);
+extern void lpf_294_b9(void);
+extern void lpf_295_b7(void);
+extern void lpf_296_b17(void);
+extern void lpf_297_b20(void);
+extern void lpf_298_b14(void);
+extern void lpf_299_b12(void);
+extern void lpf_300_b28(void);
 extern void lpf_301_b12(void);
-extern void lpf_302_b11(void);
-extern void lpf_303_b2(void);
-extern void lpf_304_b28(void);
-extern void lpf_305_b2(void);
-extern void lpf_306_b30(void);
-extern void lpf_307_b2(void);
+extern void lpf_302_b2(void);
+extern void lpf_303_b24(void);
+extern void lpf_304_b5(void);
+extern void lpf_305_b10(void);
+extern void lpf_306_b24(void);
+extern void lpf_307_b1(void);
 extern void lpf_308_b4(void);
-extern void lpf_309_b18(void);
+extern void lpf_309_b17(void);
 extern void lpf_310_b28(void);
 extern void lpf_311_b21(void);
 extern void lpf_312_b0(void);
-extern void lpf_313_b23(void);
-extern void lpf_314_b30(void);
+extern void lpf_313_b27(void);
+extern void lpf_314_b10(void);
 extern void lpf_315_b21(void);
 extern void lpf_316_b13(void);
 extern void lpf_317_b20(void);
-extern void lpf_318_b24(void);
-extern void lpf_319_b1(void);
-extern void lpf_320_b11(void);
+extern void lpf_318_b9(void);
+extern void lpf_319_b12(void);
+extern void lpf_320_b2(void);
 extern void lpf_321_b23(void);
 extern void lpf_322_b25(void);
 extern void lpf_323_b16(void);
-extern void lpf_324_b30(void);
+extern void lpf_324_b10(void);
 extern void lpf_325_b22(void);
 extern void lpf_326_b12(void);
-extern void lpf_327_b27(void);
-extern void lpf_328_b19(void);
-extern void lpf_329_b28(void);
-extern void lpf_330_b2(void);
+extern void lpf_327_b26(void);
+extern void lpf_328_b4(void);
+extern void lpf_329_b5(void);
+extern void lpf_330_b24(void);
 extern void lpf_331_b22(void);
-extern void lpf_332_b21(void);
-extern void lpf_333_b5(void);
+extern void lpf_332_b26(void);
+extern void lpf_333_b1(void);
 extern void lpf_334_b16(void);
-extern void lpf_335_b1(void);
+extern void lpf_335_b2(void);
 extern void lpf_336_b29(void);
 extern void lpf_337_b9(void);
 extern void lpf_338_b4(void);
-extern void lpf_339_b18(void);
+extern void lpf_339_b19(void);
 extern void lpf_340_b23(void);
 extern void lpf_341_b16(void);
 extern void lpf_342_b30(void);
-extern void lpf_343_b18(void);
+extern void lpf_343_b19(void);
 extern void lpf_344_b27(void);
-extern void lpf_345_b15(void);
-extern void lpf_346_b22(void);
+extern void lpf_345_b18(void);
+extern void lpf_346_b19(void);
 extern void lpf_347_b26(void);
-extern void lpf_348_b2(void);
+extern void lpf_348_b11(void);
 extern void lpf_349_b28(void);
 extern void lpf_350_b11(void);
 extern void lpf_351_b27(void);
 extern void lpf_352_b2(void);
 extern void lpf_353_b11(void);
-extern void lpf_354_b30(void);
+extern void lpf_354_b10(void);
 extern void lpf_355_b16(void);
 extern void lpf_356_b26(void);
 extern void lpf_357_b16(void);
-extern void lpf_358_b10(void);
-extern void lpf_359_b9(void);
+extern void lpf_358_b30(void);
+extern void lpf_359_b24(void);
 extern void lpf_360_b25(void);
-extern void lpf_361_b18(void);
+extern void lpf_361_b17(void);
 extern void lpf_362_b29(void);
-extern void lpf_363_b18(void);
+extern void lpf_363_b17(void);
 extern void lpf_364_b8(void);
 extern void lpf_365_b10(void);
-extern void lpf_366_b24(void);
-extern void lpf_367_b9(void);
-extern void lpf_368_b30(void);
+extern void lpf_366_b30(void);
+extern void lpf_367_b2(void);
+extern void lpf_368_b10(void);
 extern void lpf_369_b27(void);
-extern void lpf_370_b24(void);
+extern void lpf_370_b2(void);
 extern void lpf_371_b8(void);
 extern void lpf_372_b8(void);
 extern void lpf_373_b13(void);
 extern void lpf_374_b8(void);
 extern void lpf_375_b13(void);
-extern void lpf_376_b17(void);
-extern void lpf_377_b2(void);
+extern void lpf_376_b18(void);
+extern void lpf_377_b11(void);
 extern void lpf_378_b15(void);
 extern void lpf_379_b12(void);
 extern void lpf_380_b16(void);
 extern void lpf_381_b19(void);
 extern void lpf_382_b11(void);
 extern void lpf_383_b19(void);
-extern void lpf_384_b11(void);
+extern void lpf_384_b2(void);
 extern void lpf_385_b27(void);
 extern void lpf_386_b0(void);
-extern void lpf_387_b24(void);
-extern void lpf_388_b18(void);
+extern void lpf_387_b9(void);
+extern void lpf_388_b17(void);
 extern void lpf_389_b8(void);
 extern void lpf_390_b19(void);
-extern void lpf_391_b30(void);
+extern void lpf_391_b9(void);
 extern void lpf_392_b8(void);
 extern void lpf_393_b22(void);
-extern void lpf_394_b30(void);
+extern void lpf_394_b10(void);
 extern void lpf_395_b20(void);
 extern void lpf_396_b14(void);
 extern void lpf_397_b22(void);
 extern void lpf_398_b22(void);
 extern void lpf_399_b24(void);
-extern void lpf_400_b10(void);
+extern void lpf_400_b30(void);
 extern void lpf_401_b29(void);
 extern void lpf_402_b12(void);
 extern void lpf_403_b21(void);
 extern void lpf_404_b28(void);
 extern void lpf_405_b7(void);
 extern void lpf_406_b14(void);
-extern void lpf_407_b17(void);
+extern void lpf_407_b18(void);
 extern void lpf_408_b15(void);
 extern void lpf_409_b29(void);
 extern void lpf_410_b22(void);
 extern void lpf_411_b13(void);
 extern void lpf_412_b4(void);
 extern void lpf_413_b11(void);
-extern void lpf_414_b24(void);
+extern void lpf_414_b2(void);
 extern void lpf_415_b14(void);
 extern void lpf_416_b20(void);
 extern void lpf_417_b29(void);
 extern void lpf_418_b21(void);
-extern void lpf_419_b2(void);
-extern void lpf_420_b30(void);
+extern void lpf_419_b11(void);
+extern void lpf_420_b10(void);
 extern void lpf_421_b26(void);
-extern void lpf_422_b10(void);
+extern void lpf_422_b30(void);
 extern void lpf_423_b23(void);
 extern void lpf_424_b22(void);
 extern void lpf_425_b28(void);
-extern void lpf_426_b10(void);
+extern void lpf_426_b30(void);
 extern void lpf_427_b28(void);
 extern void lpf_428_b25(void);
-extern void lpf_429_b9(void);
+extern void lpf_429_b30(void);
 extern void lpf_430_b16(void);
 extern void lpf_431_b13(void);
 extern void lpf_432_b29(void);
 extern void lpf_433_b19(void);
 extern void lpf_434_b4(void);
 extern void lpf_435_b8(void);
-extern void lpf_436_b17(void);
+extern void lpf_436_b18(void);
 extern void lpf_437_b27(void);
 extern void lpf_438_b20(void);
-extern void lpf_439_b9(void);
-extern void lpf_440_b2(void);
-extern void lpf_441_b9(void);
+extern void lpf_439_b24(void);
+extern void lpf_440_b24(void);
+extern void lpf_441_b30(void);
 extern void lpf_442_b4(void);
-extern void lpf_443_b10(void);
-extern void lpf_444_b13(void);
-extern void lpf_445_b0(void);
-extern void lpf_446_b25(void);
-extern void lpf_447_b22(void);
-extern void lpf_448_b2(void);
-extern void lpf_449_b1(void);
-extern void lpf_450_b11(void);
-extern void lpf_451_b3(void);
-extern void lpf_452_b21(void);
-extern void lpf_453_b9(void);
-extern void lpf_454_b14(void);
-extern void lpf_455_b27(void);
-extern void lpf_456_b8(void);
-extern void lpf_457_b17(void);
+extern void lpf_443_b1(void);
+extern void lpf_444_b1(void);
+extern void lpf_445_b4(void);
+extern void lpf_446_b29(void);
+extern void lpf_447_b21(void);
+extern void lpf_448_b8(void);
+extern void lpf_449_b12(void);
+extern void lpf_450_b0(void);
+extern void lpf_451_b2(void);
+extern void lpf_452_b27(void);
+extern void lpf_453_b15(void);
+extern void lpf_454_b24(void);
+extern void lpf_455_b3(void);
+extern void lpf_456_b9(void);
+extern void lpf_457_b20(void);
 extern void lpf_458_b28(void);
-extern void lpf_459_b23(void);
-extern void lpf_460_b3(void);
-extern void lpf_461_b2(void);
-extern void lpf_462_b18(void);
-extern void lpf_463_b16(void);
-extern void lpf_464_b5(void);
-extern void lpf_465_b30(void);
-extern void lpf_466_b10(void);
-extern void lpf_467_b26(void);
+extern void lpf_459_b20(void);
+extern void lpf_460_b18(void);
+extern void lpf_461_b10(void);
+extern void lpf_462_b19(void);
+extern void lpf_463_b11(void);
+extern void lpf_464_b13(void);
+extern void lpf_465_b8(void);
+extern void lpf_466_b14(void);
+extern void lpf_467_b25(void);
 extern void lpf_468_b22(void);
-extern void lpf_469_b11(void);
-extern void lpf_470_b2(void);
-extern void lpf_471_b7(void);
+extern void lpf_469_b8(void);
+extern void lpf_470_b9(void);
+extern void lpf_471_b0(void);
 extern void lpf_472_b10(void);
 extern void lpf_473_b4(void);
 extern void lpf_474_b15(void);
@@ -531,101 +531,101 @@ extern void lpf_475_b13(void);
 extern void lpf_476_b28(void);
 extern void lpf_477_b21(void);
 extern void lpf_478_b21(void);
-extern void lpf_479_b9(void);
-extern void lpf_480_b7(void);
-extern void lpf_481_b14(void);
-extern void lpf_482_b21(void);
-extern void lpf_483_b14(void);
+extern void lpf_479_b24(void);
+extern void lpf_480_b0(void);
+extern void lpf_481_b17(void);
+extern void lpf_482_b25(void);
+extern void lpf_483_b17(void);
 extern void lpf_484_b0(void);
-extern void lpf_485_b24(void);
+extern void lpf_485_b9(void);
 extern void lpf_486_b23(void);
 extern void lpf_487_b15(void);
 extern void lpf_488_b21(void);
-extern void lpf_489_b17(void);
-extern void lpf_490_b9(void);
+extern void lpf_489_b18(void);
+extern void lpf_490_b30(void);
 extern void lpf_491_b7(void);
 extern void lpf_492_b28(void);
-extern void lpf_493_b9(void);
-extern void lpf_494_b9(void);
-extern void lpf_495_b2(void);
-extern void lpf_496_b18(void);
+extern void lpf_493_b24(void);
+extern void lpf_494_b24(void);
+extern void lpf_495_b10(void);
+extern void lpf_496_b17(void);
 extern void lpf_497_b27(void);
 extern void lpf_498_b23(void);
 extern void lpf_499_b8(void);
-extern void lpf_500_b9(void);
+extern void lpf_500_b1(void);
 extern void lpf_501_b21(void);
 extern void lpf_502_b14(void);
-extern void lpf_503_b17(void);
+extern void lpf_503_b18(void);
 extern void lpf_504_b15(void);
 extern void lpf_505_b27(void);
 extern void lpf_506_b11(void);
 extern void lpf_507_b20(void);
 extern void lpf_508_b11(void);
-extern void lpf_509_b10(void);
+extern void lpf_509_b30(void);
 extern void lpf_510_b13(void);
 extern void lpf_511_b28(void);
-extern void lpf_512_b7(void);
-extern void lpf_513_b18(void);
-extern void lpf_514_b10(void);
-extern void lpf_515_b24(void);
-extern void lpf_516_b19(void);
-extern void lpf_517_b19(void);
-extern void lpf_518_b26(void);
+extern void lpf_512_b0(void);
+extern void lpf_513_b17(void);
+extern void lpf_514_b1(void);
+extern void lpf_515_b9(void);
+extern void lpf_516_b4(void);
+extern void lpf_517_b4(void);
+extern void lpf_518_b29(void);
 extern void lpf_519_b13(void);
-extern void lpf_520_b9(void);
-extern void lpf_521_b10(void);
+extern void lpf_520_b30(void);
+extern void lpf_521_b1(void);
 extern void lpf_522_b5(void);
 extern void lpf_523_b20(void);
 extern void lpf_524_b16(void);
-extern void lpf_525_b1(void);
+extern void lpf_525_b11(void);
 extern void lpf_526_b23(void);
-extern void lpf_527_b15(void);
-extern void lpf_528_b9(void);
-extern void lpf_529_b19(void);
-extern void lpf_530_b17(void);
-extern void lpf_531_b9(void);
-extern void lpf_532_b16(void);
+extern void lpf_527_b16(void);
+extern void lpf_528_b11(void);
+extern void lpf_529_b4(void);
+extern void lpf_530_b7(void);
+extern void lpf_531_b10(void);
+extern void lpf_532_b13(void);
 extern void lpf_533_b27(void);
-extern void lpf_534_b17(void);
-extern void lpf_535_b30(void);
+extern void lpf_534_b18(void);
+extern void lpf_535_b10(void);
 extern void lpf_536_b14(void);
 extern void lpf_537_b29(void);
-extern void lpf_538_b11(void);
-extern void lpf_539_b25(void);
+extern void lpf_538_b2(void);
+extern void lpf_539_b29(void);
 extern void lpf_540_b20(void);
-extern void lpf_541_b16(void);
-extern void lpf_542_b19(void);
+extern void lpf_541_b8(void);
+extern void lpf_542_b4(void);
 extern void lpf_543_b27(void);
 extern void lpf_544_b28(void);
-extern void lpf_545_b30(void);
-extern void lpf_546_b24(void);
-extern void lpf_547_b10(void);
-extern void lpf_548_b2(void);
+extern void lpf_545_b10(void);
+extern void lpf_546_b9(void);
+extern void lpf_547_b9(void);
+extern void lpf_548_b30(void);
 extern void lpf_549_b13(void);
 extern void lpf_550_b22(void);
 extern void lpf_551_b23(void);
 extern void lpf_552_b26(void);
-extern void lpf_553_b26(void);
-extern void lpf_554_b8(void);
-extern void lpf_555_b9(void);
+extern void lpf_553_b3(void);
+extern void lpf_554_b14(void);
+extern void lpf_555_b24(void);
 extern void lpf_556_b14(void);
 extern void lpf_557_b8(void);
 extern void lpf_558_b20(void);
 extern void lpf_559_b12(void);
-extern void lpf_560_b18(void);
+extern void lpf_560_b17(void);
 extern void lpf_561_b13(void);
-extern void lpf_562_b30(void);
-extern void lpf_563_b17(void);
+extern void lpf_562_b9(void);
+extern void lpf_563_b18(void);
 extern void lpf_564_b20(void);
 extern void lpf_565_b25(void);
 extern void lpf_566_b15(void);
 extern void lpf_567_b16(void);
-extern void lpf_568_b17(void);
+extern void lpf_568_b18(void);
 extern void lpf_569_b26(void);
 extern void lpf_570_b28(void);
 extern void lpf_571_b20(void);
-extern void lpf_572_b2(void);
-extern void lpf_573_b0(void);
+extern void lpf_572_b11(void);
+extern void lpf_573_b23(void);
 extern void lpf_574_b15(void);
 extern void lpf_575_b27(void);
 extern void lpf_576_b22(void);
@@ -638,92 +638,92 @@ extern void lpf_582_b11(void);
 extern void lpf_583_b23(void);
 extern void lpf_584_b15(void);
 extern void lpf_585_b11(void);
-extern void lpf_586_b25(void);
+extern void lpf_586_b29(void);
 extern void lpf_587_b26(void);
-extern void lpf_588_b18(void);
+extern void lpf_588_b17(void);
 extern void lpf_589_b4(void);
 extern void lpf_590_b23(void);
-extern void lpf_591_b10(void);
-extern void lpf_592_b1(void);
+extern void lpf_591_b1(void);
+extern void lpf_592_b24(void);
 extern void lpf_593_b20(void);
-extern void lpf_594_b7(void);
-extern void lpf_595_b5(void);
-extern void lpf_596_b14(void);
-extern void lpf_597_b0(void);
-extern void lpf_598_b17(void);
+extern void lpf_594_b19(void);
+extern void lpf_595_b9(void);
+extern void lpf_596_b17(void);
+extern void lpf_597_b23(void);
+extern void lpf_598_b7(void);
 extern void lpf_599_b22(void);
 extern void lpf_600_b19(void);
 extern void lpf_601_b21(void);
-extern void lpf_602_b2(void);
-extern void lpf_603_b21(void);
-extern void lpf_604_b0(void);
-extern void lpf_605_b19(void);
-extern void lpf_606_b18(void);
-extern void lpf_607_b11(void);
-extern void lpf_608_b27(void);
-extern void lpf_609_b8(void);
-extern void lpf_610_b18(void);
-extern void lpf_611_b10(void);
+extern void lpf_602_b10(void);
+extern void lpf_603_b26(void);
+extern void lpf_604_b23(void);
+extern void lpf_605_b4(void);
+extern void lpf_606_b17(void);
+extern void lpf_607_b10(void);
+extern void lpf_608_b29(void);
+extern void lpf_609_b16(void);
+extern void lpf_610_b19(void);
+extern void lpf_611_b1(void);
 extern void lpf_612_b15(void);
 extern void lpf_613_b4(void);
-extern void lpf_614_b30(void);
-extern void lpf_615_b18(void);
+extern void lpf_614_b10(void);
+extern void lpf_615_b17(void);
 extern void lpf_616_b16(void);
-extern void lpf_617_b11(void);
+extern void lpf_617_b2(void);
 extern void lpf_618_b8(void);
 extern void lpf_619_b19(void);
-extern void lpf_620_b12(void);
-extern void lpf_621_b14(void);
+extern void lpf_620_b18(void);
+extern void lpf_621_b17(void);
 extern void lpf_622_b20(void);
 extern void lpf_623_b26(void);
-extern void lpf_624_b9(void);
-extern void lpf_625_b9(void);
-extern void lpf_626_b2(void);
+extern void lpf_624_b24(void);
+extern void lpf_625_b24(void);
+extern void lpf_626_b9(void);
 extern void lpf_627_b8(void);
 extern void lpf_628_b13(void);
 extern void lpf_629_b25(void);
 extern void lpf_630_b27(void);
-extern void lpf_631_b24(void);
-extern void lpf_632_b14(void);
+extern void lpf_631_b9(void);
+extern void lpf_632_b18(void);
 extern void lpf_633_b29(void);
-extern void lpf_634_b10(void);
+extern void lpf_634_b30(void);
 extern void lpf_635_b25(void);
-extern void lpf_636_b2(void);
+extern void lpf_636_b11(void);
 extern void lpf_637_b16(void);
 extern void lpf_638_b19(void);
 extern void lpf_639_b28(void);
-extern void lpf_640_b18(void);
+extern void lpf_640_b17(void);
 extern void lpf_641_b15(void);
 extern void lpf_642_b16(void);
-extern void lpf_643_b11(void);
-extern void lpf_644_b7(void);
-extern void lpf_645_b0(void);
-extern void lpf_646_b5(void);
-extern void lpf_647_b19(void);
-extern void lpf_648_b17(void);
+extern void lpf_643_b2(void);
+extern void lpf_644_b0(void);
+extern void lpf_645_b23(void);
+extern void lpf_646_b11(void);
+extern void lpf_647_b0(void);
+extern void lpf_648_b18(void);
 extern void lpf_649_b4(void);
 extern void lpf_650_b20(void);
-extern void lpf_651_b2(void);
-extern void lpf_652_b10(void);
+extern void lpf_651_b24(void);
+extern void lpf_652_b30(void);
 extern void lpf_653_b14(void);
 extern void lpf_654_b27(void);
 extern void lpf_655_b29(void);
-extern void lpf_656_b25(void);
-extern void lpf_657_b4(void);
-extern void lpf_658_b4(void);
-extern void lpf_659_b10(void);
+extern void lpf_656_b3(void);
+extern void lpf_657_b21(void);
+extern void lpf_658_b23(void);
+extern void lpf_659_b2(void);
 extern void lpf_660_b25(void);
 extern void lpf_661_b13(void);
-extern void lpf_662_b10(void);
+extern void lpf_662_b24(void);
 extern void lpf_663_b12(void);
 extern void lpf_664_b15(void);
 extern void lpf_665_b29(void);
-extern void lpf_666_b17(void);
+extern void lpf_666_b18(void);
 extern void lpf_667_b12(void);
 extern void lpf_668_b26(void);
 extern void lpf_669_b27(void);
 extern void lpf_670_b25(void);
-extern void lpf_671_b18(void);
+extern void lpf_671_b17(void);
 extern void lpf_672_b29(void);
 extern void lpf_673_b4(void);
 extern void lpf_674_b2(void);
@@ -732,124 +732,124 @@ extern void lpf_676_b14(void);
 extern void lpf_677_b26(void);
 extern void lpf_678_b21(void);
 extern void lpf_679_b21(void);
-extern void lpf_680_b24(void);
+extern void lpf_680_b9(void);
 extern void lpf_681_b16(void);
 extern void lpf_682_b19(void);
 extern void lpf_683_b15(void);
-extern void lpf_684_b16(void);
-extern void lpf_685_b19(void);
-extern void lpf_686_b11(void);
-extern void lpf_687_b24(void);
-extern void lpf_688_b0(void);
-extern void lpf_689_b16(void);
-extern void lpf_690_b26(void);
-extern void lpf_691_b4(void);
-extern void lpf_692_b23(void);
+extern void lpf_684_b9(void);
+extern void lpf_685_b22(void);
+extern void lpf_686_b14(void);
+extern void lpf_687_b30(void);
+extern void lpf_688_b7(void);
+extern void lpf_689_b24(void);
+extern void lpf_690_b27(void);
+extern void lpf_691_b19(void);
+extern void lpf_692_b26(void);
 extern void lpf_693_b22(void);
-extern void lpf_694_b19(void);
-extern void lpf_695_b14(void);
-extern void lpf_696_b10(void);
-extern void lpf_697_b20(void);
-extern void lpf_698_b13(void);
-extern void lpf_699_b14(void);
-extern void lpf_700_b27(void);
-extern void lpf_701_b28(void);
-extern void lpf_702_b5(void);
-extern void lpf_703_b7(void);
-extern void lpf_704_b25(void);
-extern void lpf_705_b25(void);
-extern void lpf_706_b18(void);
-extern void lpf_707_b24(void);
+extern void lpf_694_b20(void);
+extern void lpf_695_b16(void);
+extern void lpf_696_b1(void);
+extern void lpf_697_b23(void);
+extern void lpf_698_b10(void);
+extern void lpf_699_b9(void);
+extern void lpf_700_b3(void);
+extern void lpf_701_b5(void);
+extern void lpf_702_b11(void);
+extern void lpf_703_b4(void);
+extern void lpf_704_b29(void);
+extern void lpf_705_b29(void);
+extern void lpf_706_b4(void);
+extern void lpf_707_b12(void);
 extern void lpf_708_b0(void);
-extern void lpf_709_b29(void);
-extern void lpf_710_b8(void);
+extern void lpf_709_b28(void);
+extern void lpf_710_b15(void);
 extern void lpf_711_b5(void);
 extern void lpf_712_b22(void);
-extern void lpf_713_b10(void);
+extern void lpf_713_b24(void);
 extern void lpf_714_b14(void);
-extern void lpf_715_b0(void);
-extern void lpf_716_b2(void);
-extern void lpf_717_b7(void);
+extern void lpf_715_b4(void);
+extern void lpf_716_b30(void);
+extern void lpf_717_b0(void);
 extern void lpf_718_b15(void);
-extern void lpf_719_b17(void);
+extern void lpf_719_b18(void);
 extern void lpf_720_b4(void);
-extern void lpf_721_b15(void);
-extern void lpf_722_b11(void);
-extern void lpf_723_b4(void);
-extern void lpf_724_b24(void);
-extern void lpf_725_b0(void);
+extern void lpf_721_b12(void);
+extern void lpf_722_b9(void);
+extern void lpf_723_b23(void);
+extern void lpf_724_b16(void);
+extern void lpf_725_b23(void);
 extern void lpf_726_b28(void);
-extern void lpf_727_b0(void);
-extern void lpf_728_b3(void);
-extern void lpf_729_b4(void);
+extern void lpf_727_b23(void);
+extern void lpf_728_b13(void);
+extern void lpf_729_b21(void);
 extern void lpf_730_b16(void);
-extern void lpf_731_b18(void);
+extern void lpf_731_b17(void);
 extern void lpf_732_b12(void);
-extern void lpf_733_b1(void);
-extern void lpf_734_b4(void);
-extern void lpf_735_b26(void);
-extern void lpf_736_b12(void);
-extern void lpf_737_b10(void);
-extern void lpf_738_b29(void);
-extern void lpf_739_b14(void);
-extern void lpf_740_b3(void);
-extern void lpf_741_b21(void);
-extern void lpf_742_b0(void);
-extern void lpf_743_b24(void);
-extern void lpf_744_b11(void);
-extern void lpf_745_b30(void);
-extern void lpf_746_b18(void);
+extern void lpf_733_b11(void);
+extern void lpf_734_b21(void);
+extern void lpf_735_b3(void);
+extern void lpf_736_b14(void);
+extern void lpf_737_b11(void);
+extern void lpf_738_b28(void);
+extern void lpf_739_b17(void);
+extern void lpf_740_b15(void);
+extern void lpf_741_b25(void);
+extern void lpf_742_b4(void);
+extern void lpf_743_b11(void);
+extern void lpf_744_b2(void);
+extern void lpf_745_b10(void);
+extern void lpf_746_b22(void);
 extern void lpf_747_b24(void);
 extern void lpf_748_b25(void);
-extern void lpf_749_b29(void);
-extern void lpf_750_b29(void);
-extern void lpf_751_b12(void);
-extern void lpf_752_b16(void);
-extern void lpf_753_b4(void);
-extern void lpf_754_b20(void);
+extern void lpf_749_b28(void);
+extern void lpf_750_b28(void);
+extern void lpf_751_b24(void);
+extern void lpf_752_b30(void);
+extern void lpf_753_b21(void);
+extern void lpf_754_b21(void);
 extern void lpf_755_b20(void);
-extern void lpf_756_b17(void);
-extern void lpf_757_b24(void);
+extern void lpf_756_b20(void);
+extern void lpf_757_b9(void);
 extern void lpf_758_b19(void);
-extern void lpf_759_b13(void);
-extern void lpf_760_b28(void);
-extern void lpf_761_b29(void);
-extern void lpf_762_b5(void);
-extern void lpf_763_b28(void);
-extern void lpf_764_b27(void);
-extern void lpf_765_b23(void);
+extern void lpf_759_b12(void);
+extern void lpf_760_b5(void);
+extern void lpf_761_b28(void);
+extern void lpf_762_b10(void);
+extern void lpf_763_b5(void);
+extern void lpf_764_b26(void);
+extern void lpf_765_b25(void);
 extern void lpf_766_b2(void);
-extern void lpf_767_b15(void);
-extern void lpf_768_b16(void);
+extern void lpf_767_b13(void);
+extern void lpf_768_b13(void);
 extern void lpf_769_b8(void);
-extern void lpf_770_b11(void);
-extern void lpf_771_b28(void);
-extern void lpf_772_b12(void);
-extern void lpf_773_b24(void);
+extern void lpf_770_b2(void);
+extern void lpf_771_b5(void);
+extern void lpf_772_b8(void);
+extern void lpf_773_b9(void);
 extern void lpf_774_b17(void);
-extern void lpf_775_b28(void);
-extern void lpf_776_b3(void);
-extern void lpf_777_b21(void);
+extern void lpf_775_b5(void);
+extern void lpf_776_b8(void);
+extern void lpf_777_b27(void);
 extern void lpf_778_b9(void);
-extern void lpf_779_b3(void);
+extern void lpf_779_b16(void);
 extern void lpf_780_b22(void);
 extern void lpf_781_b23(void);
 extern void lpf_782_b22(void);
-extern void lpf_783_b8(void);
-extern void lpf_784_b4(void);
-extern void lpf_785_b24(void);
+extern void lpf_783_b14(void);
+extern void lpf_784_b21(void);
+extern void lpf_785_b9(void);
 extern void lpf_786_b8(void);
-extern void lpf_787_b24(void);
+extern void lpf_787_b2(void);
 extern void lpf_788_b28(void);
 extern void lpf_789_b25(void);
 extern void lpf_790_b5(void);
 extern void lpf_791_b13(void);
 extern void lpf_792_b7(void);
-extern void lpf_793_b18(void);
-extern void lpf_794_b30(void);
-extern void lpf_795_b16(void);
-extern void lpf_796_b30(void);
-extern void lpf_797_b9(void);
+extern void lpf_793_b17(void);
+extern void lpf_794_b10(void);
+extern void lpf_795_b12(void);
+extern void lpf_796_b11(void);
+extern void lpf_797_b24(void);
 extern void lpf_798_b28(void);
 extern void lpf_799_b14(void);
 extern void lpf_800_b27(void);
@@ -858,65 +858,65 @@ extern void lpf_802_b21(void);
 extern void lpf_803_b29(void);
 extern void lpf_804_b16(void);
 extern void lpf_805_b28(void);
-extern void lpf_806_b23(void);
-extern void lpf_807_b18(void);
-extern void lpf_808_b8(void);
-extern void lpf_809_b13(void);
-extern void lpf_810_b15(void);
-extern void lpf_811_b16(void);
-extern void lpf_812_b11(void);
-extern void lpf_813_b27(void);
+extern void lpf_806_b27(void);
+extern void lpf_807_b19(void);
+extern void lpf_808_b15(void);
+extern void lpf_809_b12(void);
+extern void lpf_810_b14(void);
+extern void lpf_811_b12(void);
+extern void lpf_812_b24(void);
+extern void lpf_813_b25(void);
 extern void lpf_814_b14(void);
-extern void lpf_815_b10(void);
-extern void lpf_816_b2(void);
+extern void lpf_815_b30(void);
+extern void lpf_816_b9(void);
 extern void lpf_817_b13(void);
 extern void lpf_818_b30(void);
-extern void lpf_819_b19(void);
-extern void lpf_820_b12(void);
-extern void lpf_821_b30(void);
-extern void lpf_822_b13(void);
-extern void lpf_823_b5(void);
-extern void lpf_824_b3(void);
-extern void lpf_825_b26(void);
+extern void lpf_819_b22(void);
+extern void lpf_820_b16(void);
+extern void lpf_821_b24(void);
+extern void lpf_822_b14(void);
+extern void lpf_823_b1(void);
+extern void lpf_824_b13(void);
+extern void lpf_825_b29(void);
 extern void lpf_826_b23(void);
 extern void lpf_827_b7(void);
-extern void lpf_828_b19(void);
-extern void lpf_829_b9(void);
-extern void lpf_830_b7(void);
-extern void lpf_831_b4(void);
-extern void lpf_832_b17(void);
-extern void lpf_833_b4(void);
+extern void lpf_828_b4(void);
+extern void lpf_829_b2(void);
+extern void lpf_830_b4(void);
+extern void lpf_831_b21(void);
+extern void lpf_832_b20(void);
+extern void lpf_833_b21(void);
 extern void lpf_834_b22(void);
-extern void lpf_835_b9(void);
-extern void lpf_836_b18(void);
-extern void lpf_837_b10(void);
-extern void lpf_838_b24(void);
-extern void lpf_839_b24(void);
-extern void lpf_840_b23(void);
-extern void lpf_841_b10(void);
-extern void lpf_842_b0(void);
-extern void lpf_843_b23(void);
-extern void lpf_844_b5(void);
-extern void lpf_845_b30(void);
-extern void lpf_846_b3(void);
-extern void lpf_847_b11(void);
-extern void lpf_848_b29(void);
-extern void lpf_849_b16(void);
-extern void lpf_850_b25(void);
-extern void lpf_851_b1(void);
+extern void lpf_835_b13(void);
+extern void lpf_836_b22(void);
+extern void lpf_837_b2(void);
+extern void lpf_838_b30(void);
+extern void lpf_839_b9(void);
+extern void lpf_840_b21(void);
+extern void lpf_841_b16(void);
+extern void lpf_842_b23(void);
+extern void lpf_843_b27(void);
+extern void lpf_844_b1(void);
+extern void lpf_845_b10(void);
+extern void lpf_846_b15(void);
+extern void lpf_847_b30(void);
+extern void lpf_848_b28(void);
+extern void lpf_849_b18(void);
+extern void lpf_850_b29(void);
+extern void lpf_851_b11(void);
 extern void lpf_852_b0(void);
 extern void lpf_853_b5(void);
-extern void lpf_854_b9(void);
-extern void lpf_855_b18(void);
+extern void lpf_854_b30(void);
+extern void lpf_855_b17(void);
 extern void lpf_856_b14(void);
 extern void lpf_857_b15(void);
 extern void lpf_858_b7(void);
 extern void lpf_859_b8(void);
-extern void lpf_860_b15(void);
-extern void lpf_861_b8(void);
+extern void lpf_860_b16(void);
+extern void lpf_861_b14(void);
 extern void lpf_862_b1(void);
 extern void lpf_863_b27(void);
-extern void lpf_864_b10(void);
+extern void lpf_864_b30(void);
 extern void lpf_865_b19(void);
 extern void lpf_866_b7(void);
 extern void lpf_867_b7(void);
@@ -924,21 +924,21 @@ extern void lpf_868_b26(void);
 extern void lpf_869_b16(void);
 extern void lpf_870_b28(void);
 extern void lpf_871_b13(void);
-extern void lpf_872_b17(void);
-extern void lpf_873_b3(void);
-extern void lpf_874_b2(void);
-extern void lpf_875_b11(void);
+extern void lpf_872_b22(void);
+extern void lpf_873_b8(void);
+extern void lpf_874_b15(void);
+extern void lpf_875_b2(void);
 extern void lpf_876_b12(void);
 extern void lpf_877_b12(void);
 extern void lpf_878_b8(void);
-extern void lpf_879_b24(void);
+extern void lpf_879_b9(void);
 extern void lpf_880_b12(void);
 extern void lpf_881_b21(void);
-extern void lpf_882_b9(void);
-extern void lpf_883_b0(void);
-extern void lpf_884_b7(void);
-extern void lpf_885_b28(void);
-extern void lpf_886_b10(void);
+extern void lpf_882_b30(void);
+extern void lpf_883_b23(void);
+extern void lpf_884_b0(void);
+extern void lpf_885_b5(void);
+extern void lpf_886_b30(void);
 extern void lpf_887_b23(void);
 extern void lpf_888_b14(void);
 extern void lpf_889_b19(void);
@@ -946,35 +946,35 @@ extern void lpf_890_b4(void);
 extern void lpf_891_b23(void);
 extern void lpf_892_b7(void);
 extern void lpf_893_b7(void);
-extern void lpf_894_b30(void);
-extern void lpf_895_b0(void);
+extern void lpf_894_b10(void);
+extern void lpf_895_b21(void);
 extern void lpf_896_b15(void);
-extern void lpf_897_b5(void);
+extern void lpf_897_b30(void);
 extern void lpf_898_b29(void);
 extern void lpf_899_b20(void);
 extern void lpf_900_b29(void);
-extern void lpf_901_b2(void);
-extern void lpf_902_b21(void);
-extern void lpf_903_b1(void);
-extern void lpf_904_b2(void);
+extern void lpf_901_b1(void);
+extern void lpf_902_b27(void);
+extern void lpf_903_b11(void);
+extern void lpf_904_b24(void);
 extern void lpf_905_b10(void);
-extern void lpf_906_b12(void);
-extern void lpf_907_b9(void);
-extern void lpf_908_b15(void);
-extern void lpf_909_b21(void);
-extern void lpf_910_b15(void);
+extern void lpf_906_b17(void);
+extern void lpf_907_b15(void);
+extern void lpf_908_b2(void);
+extern void lpf_909_b25(void);
+extern void lpf_910_b18(void);
 extern void lpf_911_b4(void);
 extern void lpf_912_b13(void);
-extern void lpf_913_b1(void);
-extern void lpf_914_b3(void);
-extern void lpf_915_b8(void);
-extern void lpf_916_b9(void);
-extern void lpf_917_b13(void);
-extern void lpf_918_b17(void);
-extern void lpf_919_b30(void);
-extern void lpf_920_b8(void);
-extern void lpf_921_b23(void);
-extern void lpf_922_b14(void);
+extern void lpf_913_b24(void);
+extern void lpf_914_b8(void);
+extern void lpf_915_b13(void);
+extern void lpf_916_b30(void);
+extern void lpf_917_b12(void);
+extern void lpf_918_b22(void);
+extern void lpf_919_b16(void);
+extern void lpf_920_b9(void);
+extern void lpf_921_b26(void);
+extern void lpf_922_b17(void);
 extern void lpf_923_b21(void);
 
 __attribute__((section(".prg_rom_0")))
@@ -991,35 +991,35 @@ const uint8_t lp_level_frame_counts[32] = {
 
 __attribute__((section(".prg_rom_0")))
 const uint8_t lp_frame_banks_a[462] = {
-    0x19, 0x08, 0x19, 0x1A, 0x0C, 0x15, 0x19, 0x02, 0x0A, 0x09, 0x02, 0x1D, 0x0C, 0x08, 0x1D, 0x03,
-    0x13, 0x03, 0x17, 0x1E, 0x02, 0x0B, 0x1A, 0x0F, 0x12, 0x09, 0x14, 0x0D, 0x15, 0x07, 0x0E, 0x1E,
-    0x13, 0x14, 0x11, 0x10, 0x14, 0x07, 0x04, 0x1B, 0x1C, 0x0C, 0x01, 0x01, 0x14, 0x17, 0x01, 0x1E,
-    0x0D, 0x1D, 0x1C, 0x08, 0x17, 0x13, 0x13, 0x04, 0x0F, 0x12, 0x19, 0x13, 0x11, 0x04, 0x16, 0x1A,
-    0x10, 0x19, 0x0C, 0x0E, 0x0B, 0x0D, 0x08, 0x02, 0x0A, 0x1E, 0x0D, 0x18, 0x1C, 0x04, 0x1A, 0x1E,
-    0x1A, 0x1C, 0x1A, 0x09, 0x0B, 0x1D, 0x14, 0x1B, 0x1A, 0x15, 0x15, 0x19, 0x14, 0x0E, 0x16, 0x08,
-    0x0C, 0x18, 0x0B, 0x10, 0x18, 0x03, 0x0C, 0x05, 0x0C, 0x09, 0x11, 0x19, 0x10, 0x0D, 0x16, 0x1A,
-    0x1A, 0x1A, 0x09, 0x0E, 0x1C, 0x0A, 0x15, 0x14, 0x1E, 0x1B, 0x0A, 0x19, 0x1D, 0x08, 0x0C, 0x05,
-    0x07, 0x13, 0x0D, 0x04, 0x0B, 0x1A, 0x00, 0x05, 0x11, 0x0E, 0x14, 0x0B, 0x1D, 0x11, 0x07, 0x0D,
-    0x04, 0x1A, 0x0A, 0x19, 0x1A, 0x12, 0x0B, 0x02, 0x19, 0x18, 0x14, 0x17, 0x11, 0x07, 0x0D, 0x01,
-    0x01, 0x02, 0x0C, 0x18, 0x00, 0x16, 0x0F, 0x0F, 0x04, 0x1E, 0x17, 0x14, 0x12, 0x0F, 0x02, 0x1C,
-    0x0B, 0x1B, 0x02, 0x0B, 0x1E, 0x10, 0x1A, 0x10, 0x0A, 0x09, 0x08, 0x0D, 0x08, 0x0D, 0x11, 0x02,
-    0x0F, 0x0C, 0x10, 0x13, 0x0B, 0x13, 0x0E, 0x16, 0x16, 0x18, 0x0A, 0x1D, 0x0C, 0x15, 0x1C, 0x07,
-    0x0E, 0x11, 0x1E, 0x1A, 0x0A, 0x17, 0x16, 0x1C, 0x0A, 0x1C, 0x19, 0x09, 0x10, 0x0D, 0x0D, 0x00,
-    0x19, 0x16, 0x02, 0x01, 0x0B, 0x03, 0x15, 0x09, 0x0E, 0x1B, 0x16, 0x0B, 0x02, 0x07, 0x0A, 0x04,
-    0x0F, 0x0D, 0x1C, 0x15, 0x15, 0x09, 0x1C, 0x09, 0x09, 0x02, 0x12, 0x1B, 0x17, 0x08, 0x09, 0x15,
-    0x0E, 0x11, 0x13, 0x13, 0x1A, 0x0D, 0x09, 0x0A, 0x05, 0x14, 0x10, 0x01, 0x17, 0x0F, 0x14, 0x10,
-    0x13, 0x1B, 0x1C, 0x1E, 0x18, 0x0A, 0x02, 0x0D, 0x16, 0x17, 0x14, 0x19, 0x0F, 0x10, 0x11, 0x1A,
-    0x1C, 0x14, 0x02, 0x00, 0x0F, 0x1B, 0x12, 0x04, 0x17, 0x0A, 0x01, 0x14, 0x07, 0x05, 0x0E, 0x00,
-    0x11, 0x16, 0x0F, 0x04, 0x1E, 0x12, 0x10, 0x0B, 0x08, 0x13, 0x0C, 0x0E, 0x14, 0x1A, 0x02, 0x10,
-    0x13, 0x1C, 0x12, 0x0F, 0x10, 0x0B, 0x07, 0x00, 0x05, 0x13, 0x19, 0x0D, 0x0A, 0x0C, 0x0F, 0x1D,
-    0x11, 0x0C, 0x1A, 0x1B, 0x19, 0x12, 0x10, 0x13, 0x0B, 0x18, 0x00, 0x10, 0x1A, 0x04, 0x17, 0x16,
-    0x13, 0x0E, 0x00, 0x1D, 0x08, 0x05, 0x16, 0x0A, 0x0E, 0x00, 0x02, 0x07, 0x0F, 0x11, 0x0C, 0x01,
-    0x04, 0x1A, 0x0C, 0x0A, 0x1D, 0x0E, 0x03, 0x15, 0x00, 0x18, 0x11, 0x18, 0x13, 0x0D, 0x1C, 0x1D,
-    0x05, 0x1C, 0x1B, 0x17, 0x02, 0x0F, 0x16, 0x17, 0x16, 0x08, 0x04, 0x18, 0x08, 0x18, 0x1C, 0x19,
-    0x05, 0x0D, 0x10, 0x1C, 0x17, 0x12, 0x08, 0x0D, 0x0F, 0x10, 0x0B, 0x1B, 0x0E, 0x0A, 0x13, 0x09,
-    0x07, 0x04, 0x11, 0x04, 0x16, 0x09, 0x12, 0x0A, 0x18, 0x18, 0x00, 0x05, 0x09, 0x12, 0x0E, 0x0F,
-    0x07, 0x08, 0x0F, 0x08, 0x01, 0x1B, 0x0C, 0x0C, 0x08, 0x18, 0x0C, 0x15, 0x09, 0x00, 0x07, 0x1C,
-    0x0A, 0x17, 0x1D, 0x02, 0x15, 0x01, 0x02, 0x0A, 0x0C, 0x09, 0x0F, 0x15, 0x0F, 0x04
+    0x19, 0x08, 0x19, 0x1A, 0x0C, 0x15, 0x03, 0x0D, 0x01, 0x08, 0x0A, 0x05, 0x10, 0x02, 0x1C, 0x0C,
+    0x13, 0x10, 0x17, 0x0A, 0x1E, 0x09, 0x03, 0x18, 0x00, 0x11, 0x17, 0x01, 0x19, 0x07, 0x0E, 0x0A,
+    0x13, 0x14, 0x07, 0x0E, 0x16, 0x07, 0x17, 0x1D, 0x05, 0x0C, 0x01, 0x0B, 0x16, 0x1B, 0x01, 0x0C,
+    0x02, 0x1C, 0x05, 0x08, 0x1B, 0x13, 0x13, 0x04, 0x0F, 0x13, 0x1A, 0x04, 0x14, 0x15, 0x14, 0x1D,
+    0x10, 0x19, 0x0C, 0x0E, 0x0B, 0x0D, 0x08, 0x02, 0x0A, 0x1E, 0x0D, 0x18, 0x1C, 0x04, 0x1A, 0x0A,
+    0x1A, 0x1C, 0x1A, 0x18, 0x02, 0x1D, 0x14, 0x1B, 0x1A, 0x15, 0x19, 0x03, 0x14, 0x11, 0x16, 0x08,
+    0x08, 0x09, 0x0B, 0x18, 0x0D, 0x12, 0x12, 0x1E, 0x0F, 0x09, 0x14, 0x03, 0x08, 0x0D, 0x00, 0x03,
+    0x03, 0x1A, 0x02, 0x11, 0x1C, 0x09, 0x1A, 0x07, 0x10, 0x1D, 0x0A, 0x1B, 0x1C, 0x0C, 0x0D, 0x02,
+    0x07, 0x13, 0x0E, 0x17, 0x0A, 0x03, 0x00, 0x05, 0x12, 0x0E, 0x14, 0x0B, 0x1D, 0x12, 0x07, 0x0D,
+    0x04, 0x19, 0x01, 0x19, 0x1A, 0x11, 0x02, 0x18, 0x19, 0x0F, 0x07, 0x1B, 0x12, 0x04, 0x08, 0x01,
+    0x0B, 0x10, 0x0C, 0x0B, 0x00, 0x13, 0x0F, 0x0F, 0x15, 0x0B, 0x17, 0x14, 0x16, 0x0F, 0x0B, 0x1C,
+    0x0B, 0x1B, 0x02, 0x0B, 0x0A, 0x10, 0x1A, 0x10, 0x1E, 0x18, 0x08, 0x0D, 0x08, 0x0D, 0x12, 0x0B,
+    0x0F, 0x0C, 0x10, 0x13, 0x0B, 0x13, 0x0E, 0x16, 0x16, 0x18, 0x1E, 0x1D, 0x0C, 0x15, 0x1C, 0x07,
+    0x0E, 0x12, 0x0A, 0x1A, 0x1E, 0x17, 0x16, 0x1C, 0x1E, 0x1C, 0x19, 0x1E, 0x10, 0x0D, 0x01, 0x04,
+    0x1D, 0x15, 0x08, 0x0C, 0x00, 0x02, 0x1B, 0x0F, 0x18, 0x03, 0x16, 0x08, 0x09, 0x00, 0x0A, 0x04,
+    0x0F, 0x0D, 0x1C, 0x15, 0x15, 0x18, 0x1C, 0x18, 0x18, 0x0A, 0x11, 0x1B, 0x17, 0x08, 0x01, 0x15,
+    0x0E, 0x12, 0x04, 0x04, 0x1D, 0x0D, 0x1E, 0x01, 0x05, 0x14, 0x10, 0x0B, 0x17, 0x10, 0x14, 0x08,
+    0x04, 0x1B, 0x1C, 0x0A, 0x09, 0x09, 0x1E, 0x0D, 0x16, 0x17, 0x14, 0x19, 0x0F, 0x10, 0x12, 0x1A,
+    0x1C, 0x14, 0x0B, 0x17, 0x0F, 0x1B, 0x11, 0x04, 0x17, 0x01, 0x18, 0x14, 0x13, 0x09, 0x11, 0x17,
+    0x07, 0x16, 0x0F, 0x04, 0x0A, 0x11, 0x10, 0x02, 0x08, 0x13, 0x12, 0x11, 0x14, 0x1A, 0x0B, 0x10,
+    0x13, 0x1C, 0x11, 0x0F, 0x10, 0x02, 0x00, 0x17, 0x0B, 0x00, 0x19, 0x0D, 0x18, 0x0C, 0x0F, 0x1D,
+    0x12, 0x0C, 0x1A, 0x1B, 0x19, 0x11, 0x09, 0x16, 0x0E, 0x1E, 0x07, 0x18, 0x1B, 0x13, 0x1A, 0x16,
+    0x14, 0x10, 0x00, 0x1C, 0x0F, 0x05, 0x16, 0x18, 0x0E, 0x04, 0x1E, 0x00, 0x0F, 0x12, 0x0C, 0x0B,
+    0x15, 0x03, 0x0E, 0x0B, 0x1C, 0x11, 0x0F, 0x19, 0x04, 0x0B, 0x14, 0x09, 0x13, 0x0C, 0x05, 0x1C,
+    0x0A, 0x05, 0x1A, 0x19, 0x02, 0x0D, 0x16, 0x17, 0x16, 0x0E, 0x15, 0x09, 0x08, 0x02, 0x1C, 0x19,
+    0x05, 0x0D, 0x10, 0x1C, 0x1B, 0x13, 0x0F, 0x0C, 0x0E, 0x0C, 0x18, 0x19, 0x0E, 0x1E, 0x04, 0x02,
+    0x04, 0x15, 0x14, 0x15, 0x16, 0x0D, 0x16, 0x02, 0x1E, 0x09, 0x00, 0x05, 0x1E, 0x11, 0x0E, 0x0F,
+    0x07, 0x08, 0x10, 0x0E, 0x01, 0x1B, 0x0C, 0x0C, 0x08, 0x09, 0x0C, 0x15, 0x1E, 0x17, 0x00, 0x05,
+    0x1E, 0x17, 0x1D, 0x01, 0x1B, 0x0B, 0x18, 0x0A, 0x11, 0x0F, 0x02, 0x19, 0x12, 0x04
 };
 
 __attribute__((section(".prg_rom_0")))
@@ -1030,64 +1030,64 @@ const lp_asm_flush_fn_t lp_flush_table_a[462] = {
     lpf_3_b26,
     lpf_4_b12,
     lpf_5_b21,
-    lpf_6_b25,
-    lpf_7_b2,
-    lpf_8_b10,
-    lpf_9_b9,
-    lpf_10_b2,
-    lpf_11_b29,
-    lpf_12_b12,
-    lpf_13_b8,
-    lpf_14_b29,
-    lpf_15_b3,
+    lpf_6_b3,
+    lpf_7_b13,
+    lpf_8_b1,
+    lpf_9_b8,
+    lpf_10_b10,
+    lpf_11_b5,
+    lpf_12_b16,
+    lpf_13_b2,
+    lpf_14_b28,
+    lpf_15_b12,
     lpf_16_b19,
-    lpf_17_b3,
+    lpf_17_b16,
     lpf_18_b23,
-    lpf_19_b30,
-    lpf_20_b2,
-    lpf_21_b11,
-    lpf_22_b26,
-    lpf_23_b15,
-    lpf_24_b18,
-    lpf_25_b9,
-    lpf_26_b20,
-    lpf_27_b13,
-    lpf_28_b21,
+    lpf_19_b10,
+    lpf_20_b30,
+    lpf_21_b9,
+    lpf_22_b3,
+    lpf_23_b24,
+    lpf_24_b0,
+    lpf_25_b17,
+    lpf_26_b23,
+    lpf_27_b1,
+    lpf_28_b25,
     lpf_29_b7,
     lpf_60_b14,
-    lpf_61_b30,
+    lpf_61_b10,
     lpf_62_b19,
     lpf_63_b20,
-    lpf_64_b17,
-    lpf_65_b16,
-    lpf_66_b20,
+    lpf_64_b7,
+    lpf_65_b14,
+    lpf_66_b22,
     lpf_67_b7,
-    lpf_68_b4,
-    lpf_69_b27,
-    lpf_70_b28,
+    lpf_68_b23,
+    lpf_69_b29,
+    lpf_70_b5,
     lpf_71_b12,
     lpf_84_b1,
-    lpf_85_b1,
-    lpf_86_b20,
-    lpf_87_b23,
+    lpf_85_b11,
+    lpf_86_b22,
+    lpf_87_b27,
     lpf_88_b1,
-    lpf_89_b30,
-    lpf_90_b13,
-    lpf_91_b29,
-    lpf_92_b28,
+    lpf_89_b12,
+    lpf_90_b2,
+    lpf_91_b28,
+    lpf_92_b5,
     lpf_93_b8,
-    lpf_94_b23,
+    lpf_94_b27,
     lpf_95_b19,
     lpf_108_b19,
     lpf_109_b4,
     lpf_110_b15,
-    lpf_111_b18,
-    lpf_112_b25,
-    lpf_113_b19,
-    lpf_114_b17,
-    lpf_115_b4,
-    lpf_116_b22,
-    lpf_117_b26,
+    lpf_111_b19,
+    lpf_112_b26,
+    lpf_113_b4,
+    lpf_114_b20,
+    lpf_115_b21,
+    lpf_116_b20,
+    lpf_117_b29,
     lpf_118_b16,
     lpf_119_b25,
     lpf_132_b12,
@@ -1103,119 +1103,119 @@ const lp_asm_flush_fn_t lp_flush_table_a[462] = {
     lpf_142_b28,
     lpf_143_b4,
     lpf_156_b26,
-    lpf_157_b30,
+    lpf_157_b10,
     lpf_158_b26,
     lpf_159_b28,
     lpf_160_b26,
-    lpf_161_b9,
-    lpf_162_b11,
+    lpf_161_b24,
+    lpf_162_b2,
     lpf_163_b29,
     lpf_164_b20,
     lpf_165_b27,
     lpf_166_b26,
     lpf_167_b21,
-    lpf_180_b21,
-    lpf_181_b25,
+    lpf_180_b25,
+    lpf_181_b3,
     lpf_182_b20,
-    lpf_183_b14,
+    lpf_183_b17,
     lpf_184_b22,
     lpf_185_b8,
-    lpf_186_b12,
-    lpf_187_b24,
+    lpf_186_b8,
+    lpf_187_b9,
     lpf_188_b11,
-    lpf_189_b16,
-    lpf_190_b24,
-    lpf_191_b3,
-    lpf_204_b12,
-    lpf_205_b5,
-    lpf_206_b12,
+    lpf_189_b24,
+    lpf_190_b13,
+    lpf_191_b18,
+    lpf_204_b18,
+    lpf_205_b30,
+    lpf_206_b15,
     lpf_207_b9,
-    lpf_208_b17,
-    lpf_209_b25,
-    lpf_210_b16,
+    lpf_208_b20,
+    lpf_209_b3,
+    lpf_210_b8,
     lpf_211_b13,
-    lpf_212_b22,
-    lpf_213_b26,
-    lpf_214_b26,
+    lpf_212_b0,
+    lpf_213_b3,
+    lpf_214_b3,
     lpf_215_b26,
-    lpf_216_b9,
-    lpf_217_b14,
+    lpf_216_b2,
+    lpf_217_b17,
     lpf_218_b28,
-    lpf_219_b10,
-    lpf_220_b21,
-    lpf_221_b20,
-    lpf_222_b30,
-    lpf_223_b27,
+    lpf_219_b9,
+    lpf_220_b26,
+    lpf_221_b7,
+    lpf_222_b16,
+    lpf_223_b29,
     lpf_224_b10,
-    lpf_225_b25,
-    lpf_226_b29,
-    lpf_227_b8,
-    lpf_228_b12,
-    lpf_229_b5,
+    lpf_225_b27,
+    lpf_226_b28,
+    lpf_227_b12,
+    lpf_228_b13,
+    lpf_229_b2,
     lpf_230_b7,
     lpf_231_b19,
-    lpf_232_b13,
-    lpf_233_b4,
-    lpf_234_b11,
-    lpf_235_b26,
+    lpf_232_b14,
+    lpf_233_b23,
+    lpf_234_b10,
+    lpf_235_b3,
     lpf_236_b0,
     lpf_237_b5,
-    lpf_238_b17,
+    lpf_238_b18,
     lpf_239_b14,
     lpf_240_b20,
     lpf_241_b11,
     lpf_242_b29,
-    lpf_243_b17,
+    lpf_243_b18,
     lpf_244_b7,
     lpf_245_b13,
     lpf_246_b4,
-    lpf_247_b26,
-    lpf_248_b10,
+    lpf_247_b25,
+    lpf_248_b1,
     lpf_249_b25,
     lpf_250_b26,
-    lpf_251_b18,
-    lpf_252_b11,
-    lpf_253_b2,
+    lpf_251_b17,
+    lpf_252_b2,
+    lpf_253_b24,
     lpf_254_b25,
-    lpf_255_b24,
-    lpf_256_b20,
-    lpf_257_b23,
-    lpf_258_b17,
-    lpf_259_b7,
-    lpf_260_b13,
+    lpf_255_b15,
+    lpf_256_b7,
+    lpf_257_b27,
+    lpf_258_b18,
+    lpf_259_b4,
+    lpf_260_b8,
     lpf_261_b1,
-    lpf_262_b1,
-    lpf_263_b2,
+    lpf_262_b11,
+    lpf_263_b16,
     lpf_264_b12,
-    lpf_265_b24,
+    lpf_265_b11,
     lpf_266_b0,
-    lpf_267_b22,
+    lpf_267_b19,
     lpf_268_b15,
     lpf_269_b15,
-    lpf_270_b4,
-    lpf_271_b30,
+    lpf_270_b21,
+    lpf_271_b11,
     lpf_272_b23,
     lpf_273_b20,
-    lpf_274_b18,
+    lpf_274_b22,
     lpf_275_b15,
-    lpf_348_b2,
+    lpf_348_b11,
     lpf_349_b28,
     lpf_350_b11,
     lpf_351_b27,
     lpf_352_b2,
     lpf_353_b11,
-    lpf_354_b30,
+    lpf_354_b10,
     lpf_355_b16,
     lpf_356_b26,
     lpf_357_b16,
-    lpf_358_b10,
-    lpf_359_b9,
+    lpf_358_b30,
+    lpf_359_b24,
     lpf_372_b8,
     lpf_373_b13,
     lpf_374_b8,
     lpf_375_b13,
-    lpf_376_b17,
-    lpf_377_b2,
+    lpf_376_b18,
+    lpf_377_b11,
     lpf_378_b15,
     lpf_379_b12,
     lpf_380_b16,
@@ -1226,42 +1226,42 @@ const lp_asm_flush_fn_t lp_flush_table_a[462] = {
     lpf_397_b22,
     lpf_398_b22,
     lpf_399_b24,
-    lpf_400_b10,
+    lpf_400_b30,
     lpf_401_b29,
     lpf_402_b12,
     lpf_403_b21,
     lpf_404_b28,
     lpf_405_b7,
     lpf_406_b14,
-    lpf_407_b17,
-    lpf_420_b30,
+    lpf_407_b18,
+    lpf_420_b10,
     lpf_421_b26,
-    lpf_422_b10,
+    lpf_422_b30,
     lpf_423_b23,
     lpf_424_b22,
     lpf_425_b28,
-    lpf_426_b10,
+    lpf_426_b30,
     lpf_427_b28,
     lpf_428_b25,
-    lpf_429_b9,
+    lpf_429_b30,
     lpf_430_b16,
     lpf_431_b13,
-    lpf_444_b13,
-    lpf_445_b0,
-    lpf_446_b25,
-    lpf_447_b22,
-    lpf_448_b2,
-    lpf_449_b1,
-    lpf_450_b11,
-    lpf_451_b3,
-    lpf_452_b21,
-    lpf_453_b9,
-    lpf_454_b14,
-    lpf_455_b27,
+    lpf_444_b1,
+    lpf_445_b4,
+    lpf_446_b29,
+    lpf_447_b21,
+    lpf_448_b8,
+    lpf_449_b12,
+    lpf_450_b0,
+    lpf_451_b2,
+    lpf_452_b27,
+    lpf_453_b15,
+    lpf_454_b24,
+    lpf_455_b3,
     lpf_468_b22,
-    lpf_469_b11,
-    lpf_470_b2,
-    lpf_471_b7,
+    lpf_469_b8,
+    lpf_470_b9,
+    lpf_471_b0,
     lpf_472_b10,
     lpf_473_b4,
     lpf_474_b15,
@@ -1269,40 +1269,40 @@ const lp_asm_flush_fn_t lp_flush_table_a[462] = {
     lpf_476_b28,
     lpf_477_b21,
     lpf_478_b21,
-    lpf_479_b9,
+    lpf_479_b24,
     lpf_492_b28,
-    lpf_493_b9,
-    lpf_494_b9,
-    lpf_495_b2,
-    lpf_496_b18,
+    lpf_493_b24,
+    lpf_494_b24,
+    lpf_495_b10,
+    lpf_496_b17,
     lpf_497_b27,
     lpf_498_b23,
     lpf_499_b8,
-    lpf_500_b9,
+    lpf_500_b1,
     lpf_501_b21,
     lpf_502_b14,
-    lpf_503_b17,
-    lpf_516_b19,
-    lpf_517_b19,
-    lpf_518_b26,
+    lpf_503_b18,
+    lpf_516_b4,
+    lpf_517_b4,
+    lpf_518_b29,
     lpf_519_b13,
-    lpf_520_b9,
-    lpf_521_b10,
+    lpf_520_b30,
+    lpf_521_b1,
     lpf_522_b5,
     lpf_523_b20,
     lpf_524_b16,
-    lpf_525_b1,
+    lpf_525_b11,
     lpf_526_b23,
-    lpf_527_b15,
+    lpf_527_b16,
     lpf_540_b20,
-    lpf_541_b16,
-    lpf_542_b19,
+    lpf_541_b8,
+    lpf_542_b4,
     lpf_543_b27,
     lpf_544_b28,
-    lpf_545_b30,
-    lpf_546_b24,
-    lpf_547_b10,
-    lpf_548_b2,
+    lpf_545_b10,
+    lpf_546_b9,
+    lpf_547_b9,
+    lpf_548_b30,
     lpf_549_b13,
     lpf_550_b22,
     lpf_551_b23,
@@ -1310,283 +1310,283 @@ const lp_asm_flush_fn_t lp_flush_table_a[462] = {
     lpf_565_b25,
     lpf_566_b15,
     lpf_567_b16,
-    lpf_568_b17,
+    lpf_568_b18,
     lpf_569_b26,
     lpf_570_b28,
     lpf_571_b20,
-    lpf_572_b2,
-    lpf_573_b0,
+    lpf_572_b11,
+    lpf_573_b23,
     lpf_574_b15,
     lpf_575_b27,
-    lpf_588_b18,
+    lpf_588_b17,
     lpf_589_b4,
     lpf_590_b23,
-    lpf_591_b10,
-    lpf_592_b1,
+    lpf_591_b1,
+    lpf_592_b24,
     lpf_593_b20,
-    lpf_594_b7,
-    lpf_595_b5,
-    lpf_596_b14,
-    lpf_597_b0,
-    lpf_598_b17,
+    lpf_594_b19,
+    lpf_595_b9,
+    lpf_596_b17,
+    lpf_597_b23,
+    lpf_598_b7,
     lpf_599_b22,
     lpf_612_b15,
     lpf_613_b4,
-    lpf_614_b30,
-    lpf_615_b18,
+    lpf_614_b10,
+    lpf_615_b17,
     lpf_616_b16,
-    lpf_617_b11,
+    lpf_617_b2,
     lpf_618_b8,
     lpf_619_b19,
-    lpf_620_b12,
-    lpf_621_b14,
+    lpf_620_b18,
+    lpf_621_b17,
     lpf_622_b20,
     lpf_623_b26,
-    lpf_636_b2,
+    lpf_636_b11,
     lpf_637_b16,
     lpf_638_b19,
     lpf_639_b28,
-    lpf_640_b18,
+    lpf_640_b17,
     lpf_641_b15,
     lpf_642_b16,
-    lpf_643_b11,
-    lpf_644_b7,
-    lpf_645_b0,
-    lpf_646_b5,
-    lpf_647_b19,
+    lpf_643_b2,
+    lpf_644_b0,
+    lpf_645_b23,
+    lpf_646_b11,
+    lpf_647_b0,
     lpf_660_b25,
     lpf_661_b13,
-    lpf_662_b10,
+    lpf_662_b24,
     lpf_663_b12,
     lpf_664_b15,
     lpf_665_b29,
-    lpf_666_b17,
+    lpf_666_b18,
     lpf_667_b12,
     lpf_668_b26,
     lpf_669_b27,
     lpf_670_b25,
-    lpf_671_b18,
-    lpf_684_b16,
-    lpf_685_b19,
-    lpf_686_b11,
-    lpf_687_b24,
-    lpf_688_b0,
-    lpf_689_b16,
-    lpf_690_b26,
-    lpf_691_b4,
-    lpf_692_b23,
+    lpf_671_b17,
+    lpf_684_b9,
+    lpf_685_b22,
+    lpf_686_b14,
+    lpf_687_b30,
+    lpf_688_b7,
+    lpf_689_b24,
+    lpf_690_b27,
+    lpf_691_b19,
+    lpf_692_b26,
     lpf_693_b22,
-    lpf_694_b19,
-    lpf_695_b14,
+    lpf_694_b20,
+    lpf_695_b16,
     lpf_708_b0,
-    lpf_709_b29,
-    lpf_710_b8,
+    lpf_709_b28,
+    lpf_710_b15,
     lpf_711_b5,
     lpf_712_b22,
-    lpf_713_b10,
+    lpf_713_b24,
     lpf_714_b14,
-    lpf_715_b0,
-    lpf_716_b2,
-    lpf_717_b7,
+    lpf_715_b4,
+    lpf_716_b30,
+    lpf_717_b0,
     lpf_718_b15,
-    lpf_719_b17,
+    lpf_719_b18,
     lpf_732_b12,
-    lpf_733_b1,
-    lpf_734_b4,
-    lpf_735_b26,
-    lpf_736_b12,
-    lpf_737_b10,
-    lpf_738_b29,
-    lpf_739_b14,
-    lpf_740_b3,
-    lpf_741_b21,
-    lpf_742_b0,
-    lpf_743_b24,
-    lpf_756_b17,
-    lpf_757_b24,
+    lpf_733_b11,
+    lpf_734_b21,
+    lpf_735_b3,
+    lpf_736_b14,
+    lpf_737_b11,
+    lpf_738_b28,
+    lpf_739_b17,
+    lpf_740_b15,
+    lpf_741_b25,
+    lpf_742_b4,
+    lpf_743_b11,
+    lpf_756_b20,
+    lpf_757_b9,
     lpf_758_b19,
-    lpf_759_b13,
-    lpf_760_b28,
-    lpf_761_b29,
-    lpf_762_b5,
-    lpf_763_b28,
-    lpf_764_b27,
-    lpf_765_b23,
+    lpf_759_b12,
+    lpf_760_b5,
+    lpf_761_b28,
+    lpf_762_b10,
+    lpf_763_b5,
+    lpf_764_b26,
+    lpf_765_b25,
     lpf_766_b2,
-    lpf_767_b15,
+    lpf_767_b13,
     lpf_780_b22,
     lpf_781_b23,
     lpf_782_b22,
-    lpf_783_b8,
-    lpf_784_b4,
-    lpf_785_b24,
+    lpf_783_b14,
+    lpf_784_b21,
+    lpf_785_b9,
     lpf_786_b8,
-    lpf_787_b24,
+    lpf_787_b2,
     lpf_788_b28,
     lpf_789_b25,
     lpf_790_b5,
     lpf_791_b13,
     lpf_804_b16,
     lpf_805_b28,
-    lpf_806_b23,
-    lpf_807_b18,
-    lpf_808_b8,
-    lpf_809_b13,
-    lpf_810_b15,
-    lpf_811_b16,
-    lpf_812_b11,
-    lpf_813_b27,
+    lpf_806_b27,
+    lpf_807_b19,
+    lpf_808_b15,
+    lpf_809_b12,
+    lpf_810_b14,
+    lpf_811_b12,
+    lpf_812_b24,
+    lpf_813_b25,
     lpf_814_b14,
-    lpf_815_b10,
-    lpf_828_b19,
-    lpf_829_b9,
-    lpf_830_b7,
-    lpf_831_b4,
-    lpf_832_b17,
-    lpf_833_b4,
+    lpf_815_b30,
+    lpf_828_b4,
+    lpf_829_b2,
+    lpf_830_b4,
+    lpf_831_b21,
+    lpf_832_b20,
+    lpf_833_b21,
     lpf_834_b22,
-    lpf_835_b9,
-    lpf_836_b18,
-    lpf_837_b10,
-    lpf_838_b24,
-    lpf_839_b24,
+    lpf_835_b13,
+    lpf_836_b22,
+    lpf_837_b2,
+    lpf_838_b30,
+    lpf_839_b9,
     lpf_852_b0,
     lpf_853_b5,
-    lpf_854_b9,
-    lpf_855_b18,
+    lpf_854_b30,
+    lpf_855_b17,
     lpf_856_b14,
     lpf_857_b15,
     lpf_858_b7,
     lpf_859_b8,
-    lpf_860_b15,
-    lpf_861_b8,
+    lpf_860_b16,
+    lpf_861_b14,
     lpf_862_b1,
     lpf_863_b27,
     lpf_876_b12,
     lpf_877_b12,
     lpf_878_b8,
-    lpf_879_b24,
+    lpf_879_b9,
     lpf_880_b12,
     lpf_881_b21,
-    lpf_882_b9,
-    lpf_883_b0,
-    lpf_884_b7,
-    lpf_885_b28,
-    lpf_886_b10,
+    lpf_882_b30,
+    lpf_883_b23,
+    lpf_884_b0,
+    lpf_885_b5,
+    lpf_886_b30,
     lpf_887_b23,
     lpf_900_b29,
-    lpf_901_b2,
-    lpf_902_b21,
-    lpf_903_b1,
-    lpf_904_b2,
+    lpf_901_b1,
+    lpf_902_b27,
+    lpf_903_b11,
+    lpf_904_b24,
     lpf_905_b10,
-    lpf_906_b12,
-    lpf_907_b9,
-    lpf_908_b15,
-    lpf_909_b21,
-    lpf_910_b15,
+    lpf_906_b17,
+    lpf_907_b15,
+    lpf_908_b2,
+    lpf_909_b25,
+    lpf_910_b18,
     lpf_911_b4,
 };
 
 __attribute__((section(".prg_rom_1")))
 const uint8_t lp_frame_banks_b[462] = {
-    0x1D, 0x11, 0x17, 0x04, 0x0C, 0x1B, 0x12, 0x05, 0x16, 0x17, 0x0B, 0x18, 0x0F, 0x1E, 0x0C, 0x07,
-    0x15, 0x11, 0x16, 0x0D, 0x05, 0x15, 0x0F, 0x01, 0x00, 0x11, 0x1C, 0x0A, 0x17, 0x0E, 0x1B, 0x03,
-    0x1A, 0x12, 0x17, 0x1E, 0x16, 0x0B, 0x1B, 0x18, 0x10, 0x0D, 0x16, 0x0F, 0x1B, 0x05, 0x0C, 0x12,
-    0x08, 0x01, 0x1D, 0x01, 0x16, 0x12, 0x1D, 0x1E, 0x07, 0x14, 0x1A, 0x07, 0x01, 0x0E, 0x00, 0x08,
+    0x1D, 0x12, 0x17, 0x04, 0x0C, 0x1B, 0x07, 0x08, 0x13, 0x1A, 0x0B, 0x1E, 0x12, 0x0D, 0x1E, 0x00,
+    0x19, 0x07, 0x16, 0x12, 0x02, 0x1B, 0x0E, 0x0F, 0x1A, 0x07, 0x05, 0x0E, 0x19, 0x0E, 0x1B, 0x0F,
+    0x1A, 0x14, 0x1B, 0x02, 0x00, 0x0A, 0x1B, 0x10, 0x0E, 0x0D, 0x16, 0x10, 0x1A, 0x02, 0x0C, 0x00,
+    0x12, 0x0D, 0x1C, 0x1E, 0x07, 0x11, 0x1D, 0x0A, 0x07, 0x14, 0x03, 0x00, 0x12, 0x11, 0x15, 0x12,
     0x0C, 0x0C, 0x0F, 0x10, 0x0C, 0x0F, 0x1B, 0x1A, 0x09, 0x0E, 0x10, 0x09, 0x1D, 0x19, 0x0E, 0x19,
-    0x19, 0x11, 0x0B, 0x13, 0x12, 0x18, 0x19, 0x1A, 0x05, 0x01, 0x10, 0x1D, 0x0A, 0x0D, 0x02, 0x07,
-    0x1D, 0x18, 0x1E, 0x14, 0x0C, 0x19, 0x11, 0x0E, 0x15, 0x08, 0x14, 0x1B, 0x19, 0x12, 0x1C, 0x1C,
-    0x16, 0x1B, 0x07, 0x03, 0x02, 0x1B, 0x18, 0x1B, 0x01, 0x11, 0x0E, 0x13, 0x0D, 0x0F, 0x1D, 0x0C,
-    0x0B, 0x02, 0x1C, 0x02, 0x1E, 0x02, 0x04, 0x12, 0x1C, 0x15, 0x00, 0x17, 0x1E, 0x15, 0x0D, 0x14,
-    0x18, 0x01, 0x0B, 0x17, 0x19, 0x10, 0x1E, 0x16, 0x0C, 0x1B, 0x13, 0x1C, 0x02, 0x16, 0x15, 0x05,
-    0x10, 0x01, 0x1D, 0x09, 0x04, 0x12, 0x17, 0x10, 0x1E, 0x12, 0x1B, 0x0F, 0x16, 0x1A, 0x19, 0x12,
-    0x1D, 0x12, 0x08, 0x0A, 0x18, 0x09, 0x1E, 0x1B, 0x18, 0x08, 0x0B, 0x1B, 0x00, 0x18, 0x12, 0x08,
-    0x13, 0x1E, 0x08, 0x16, 0x1E, 0x14, 0x0F, 0x1D, 0x16, 0x0D, 0x04, 0x0B, 0x18, 0x0E, 0x14, 0x1D,
-    0x15, 0x02, 0x1D, 0x13, 0x04, 0x08, 0x11, 0x1B, 0x14, 0x09, 0x02, 0x09, 0x04, 0x0A, 0x08, 0x11,
-    0x1C, 0x17, 0x03, 0x02, 0x12, 0x10, 0x05, 0x1E, 0x0A, 0x1A, 0x07, 0x0E, 0x15, 0x0E, 0x00, 0x18,
-    0x17, 0x0F, 0x15, 0x11, 0x09, 0x07, 0x0F, 0x1B, 0x0B, 0x14, 0x0B, 0x0A, 0x0D, 0x1C, 0x07, 0x12,
-    0x0A, 0x18, 0x09, 0x13, 0x11, 0x09, 0x10, 0x1B, 0x11, 0x1E, 0x0E, 0x1D, 0x0B, 0x19, 0x1A, 0x1A,
-    0x08, 0x09, 0x0E, 0x08, 0x14, 0x0C, 0x12, 0x0D, 0x1E, 0x11, 0x16, 0x16, 0x08, 0x0C, 0x04, 0x04,
-    0x0B, 0x17, 0x0F, 0x0B, 0x19, 0x1A, 0x13, 0x15, 0x02, 0x15, 0x00, 0x13, 0x12, 0x0B, 0x1B, 0x08,
-    0x12, 0x0A, 0x09, 0x09, 0x02, 0x08, 0x0D, 0x19, 0x1B, 0x18, 0x0E, 0x1D, 0x0A, 0x19, 0x11, 0x04,
-    0x14, 0x02, 0x0A, 0x0E, 0x1B, 0x1D, 0x19, 0x04, 0x04, 0x0A, 0x1D, 0x04, 0x02, 0x09, 0x0E, 0x1A,
-    0x15, 0x15, 0x18, 0x10, 0x13, 0x0F, 0x0A, 0x14, 0x0D, 0x0E, 0x1B, 0x1C, 0x05, 0x07, 0x19, 0x19,
-    0x12, 0x18, 0x04, 0x0F, 0x0B, 0x04, 0x18, 0x00, 0x1C, 0x00, 0x03, 0x04, 0x10, 0x12, 0x0B, 0x1E,
-    0x12, 0x18, 0x19, 0x1D, 0x1D, 0x0C, 0x10, 0x04, 0x14, 0x14, 0x10, 0x08, 0x0B, 0x1C, 0x0C, 0x18,
-    0x11, 0x1C, 0x03, 0x15, 0x09, 0x03, 0x07, 0x12, 0x1E, 0x10, 0x1E, 0x09, 0x1C, 0x0E, 0x1B, 0x16,
-    0x15, 0x1D, 0x02, 0x0D, 0x1E, 0x13, 0x0C, 0x1E, 0x0D, 0x05, 0x03, 0x1A, 0x17, 0x07, 0x17, 0x0A,
-    0x00, 0x17, 0x05, 0x1E, 0x03, 0x0B, 0x1D, 0x10, 0x19, 0x01, 0x0A, 0x13, 0x07, 0x07, 0x1A, 0x10,
-    0x1C, 0x0D, 0x11, 0x03, 0x02, 0x0B, 0x0E, 0x13, 0x04, 0x17, 0x07, 0x07, 0x1E, 0x00, 0x0F, 0x05,
-    0x1D, 0x14, 0x0D, 0x01, 0x03, 0x08, 0x09, 0x0D, 0x11, 0x1E, 0x08, 0x17, 0x0E, 0x15
+    0x19, 0x12, 0x02, 0x13, 0x11, 0x02, 0x19, 0x1A, 0x05, 0x0B, 0x0E, 0x1C, 0x01, 0x0F, 0x0B, 0x07,
+    0x1C, 0x0A, 0x0F, 0x13, 0x12, 0x1A, 0x07, 0x11, 0x19, 0x12, 0x07, 0x19, 0x1D, 0x13, 0x05, 0x05,
+    0x13, 0x1D, 0x00, 0x08, 0x18, 0x19, 0x18, 0x1A, 0x09, 0x07, 0x11, 0x14, 0x0E, 0x0C, 0x1C, 0x0C,
+    0x02, 0x18, 0x05, 0x0A, 0x18, 0x01, 0x04, 0x11, 0x1C, 0x15, 0x00, 0x1B, 0x0A, 0x15, 0x0D, 0x14,
+    0x09, 0x0C, 0x02, 0x17, 0x19, 0x10, 0x0A, 0x16, 0x0C, 0x1A, 0x04, 0x05, 0x18, 0x16, 0x1A, 0x01,
+    0x10, 0x02, 0x1D, 0x09, 0x04, 0x13, 0x17, 0x10, 0x1E, 0x13, 0x1B, 0x12, 0x13, 0x1A, 0x19, 0x11,
+    0x1D, 0x11, 0x08, 0x0A, 0x1E, 0x02, 0x0A, 0x1B, 0x02, 0x08, 0x02, 0x1B, 0x00, 0x09, 0x11, 0x08,
+    0x13, 0x09, 0x08, 0x16, 0x0A, 0x14, 0x0F, 0x1D, 0x16, 0x0D, 0x04, 0x0B, 0x02, 0x0E, 0x14, 0x1D,
+    0x15, 0x0B, 0x1D, 0x13, 0x04, 0x08, 0x12, 0x1B, 0x14, 0x18, 0x18, 0x1E, 0x04, 0x01, 0x09, 0x14,
+    0x1C, 0x14, 0x12, 0x0A, 0x13, 0x0B, 0x0D, 0x08, 0x0E, 0x19, 0x00, 0x11, 0x19, 0x11, 0x00, 0x09,
+    0x17, 0x0F, 0x15, 0x12, 0x1E, 0x07, 0x0F, 0x1B, 0x0B, 0x14, 0x0B, 0x1E, 0x0D, 0x1C, 0x00, 0x11,
+    0x01, 0x09, 0x0B, 0x04, 0x07, 0x0A, 0x0D, 0x1B, 0x12, 0x0A, 0x0E, 0x1D, 0x02, 0x1D, 0x1A, 0x03,
+    0x0E, 0x18, 0x0E, 0x08, 0x14, 0x0C, 0x11, 0x0D, 0x09, 0x12, 0x16, 0x16, 0x08, 0x0C, 0x04, 0x04,
+    0x0B, 0x17, 0x0F, 0x0B, 0x1D, 0x1A, 0x13, 0x15, 0x0A, 0x1A, 0x17, 0x04, 0x11, 0x0A, 0x1D, 0x10,
+    0x13, 0x01, 0x18, 0x18, 0x09, 0x08, 0x0D, 0x19, 0x1B, 0x09, 0x12, 0x1D, 0x1E, 0x19, 0x12, 0x04,
+    0x14, 0x18, 0x1E, 0x0E, 0x1B, 0x1D, 0x03, 0x15, 0x17, 0x02, 0x1D, 0x04, 0x02, 0x09, 0x0E, 0x1A,
+    0x15, 0x15, 0x09, 0x10, 0x13, 0x0F, 0x01, 0x17, 0x0A, 0x09, 0x03, 0x05, 0x0B, 0x04, 0x1D, 0x1D,
+    0x04, 0x0C, 0x04, 0x0C, 0x09, 0x17, 0x10, 0x17, 0x1C, 0x17, 0x0D, 0x15, 0x10, 0x11, 0x02, 0x0A,
+    0x16, 0x18, 0x19, 0x1C, 0x1C, 0x18, 0x1E, 0x15, 0x15, 0x14, 0x0D, 0x08, 0x02, 0x05, 0x08, 0x09,
+    0x11, 0x05, 0x08, 0x1B, 0x09, 0x10, 0x07, 0x11, 0x0A, 0x0C, 0x0B, 0x18, 0x1C, 0x0E, 0x1B, 0x16,
+    0x15, 0x1D, 0x09, 0x0D, 0x1E, 0x16, 0x10, 0x18, 0x0E, 0x01, 0x0D, 0x1D, 0x17, 0x07, 0x15, 0x10,
+    0x17, 0x1B, 0x01, 0x0A, 0x0F, 0x1E, 0x1C, 0x12, 0x1D, 0x0B, 0x1E, 0x13, 0x07, 0x07, 0x1A, 0x10,
+    0x1C, 0x0D, 0x16, 0x08, 0x0F, 0x02, 0x0E, 0x13, 0x04, 0x17, 0x07, 0x07, 0x0A, 0x15, 0x0F, 0x1E,
+    0x1D, 0x14, 0x0D, 0x18, 0x08, 0x0D, 0x1E, 0x0C, 0x16, 0x10, 0x09, 0x1A, 0x11, 0x15
 };
 
 __attribute__((section(".prg_rom_1")))
 const lp_asm_flush_fn_t lp_flush_table_b[462] = {
     lpf_30_b29,
-    lpf_31_b17,
+    lpf_31_b18,
     lpf_32_b23,
     lpf_33_b4,
     lpf_34_b12,
     lpf_35_b27,
-    lpf_36_b18,
-    lpf_37_b5,
-    lpf_38_b22,
-    lpf_39_b23,
+    lpf_36_b7,
+    lpf_37_b8,
+    lpf_38_b19,
+    lpf_39_b26,
     lpf_40_b11,
-    lpf_41_b24,
-    lpf_42_b15,
-    lpf_43_b30,
-    lpf_44_b12,
-    lpf_45_b7,
-    lpf_46_b21,
-    lpf_47_b17,
+    lpf_41_b30,
+    lpf_42_b18,
+    lpf_43_b13,
+    lpf_44_b30,
+    lpf_45_b0,
+    lpf_46_b25,
+    lpf_47_b7,
     lpf_48_b22,
-    lpf_49_b13,
-    lpf_50_b5,
-    lpf_51_b21,
-    lpf_52_b15,
-    lpf_53_b1,
-    lpf_54_b0,
-    lpf_55_b17,
-    lpf_56_b28,
-    lpf_57_b10,
-    lpf_58_b23,
+    lpf_49_b18,
+    lpf_50_b2,
+    lpf_51_b27,
+    lpf_52_b14,
+    lpf_53_b15,
+    lpf_54_b26,
+    lpf_55_b7,
+    lpf_56_b5,
+    lpf_57_b14,
+    lpf_58_b25,
     lpf_59_b14,
     lpf_72_b27,
-    lpf_73_b3,
+    lpf_73_b15,
     lpf_74_b26,
-    lpf_75_b18,
-    lpf_76_b23,
-    lpf_77_b30,
-    lpf_78_b22,
-    lpf_79_b11,
+    lpf_75_b20,
+    lpf_76_b27,
+    lpf_77_b2,
+    lpf_78_b0,
+    lpf_79_b10,
     lpf_80_b27,
-    lpf_81_b24,
-    lpf_82_b16,
+    lpf_81_b16,
+    lpf_82_b14,
     lpf_83_b13,
     lpf_96_b22,
-    lpf_97_b15,
-    lpf_98_b27,
-    lpf_99_b5,
+    lpf_97_b16,
+    lpf_98_b26,
+    lpf_99_b2,
     lpf_100_b12,
-    lpf_101_b18,
-    lpf_102_b8,
-    lpf_103_b1,
-    lpf_104_b29,
-    lpf_105_b1,
-    lpf_106_b22,
-    lpf_107_b18,
+    lpf_101_b0,
+    lpf_102_b18,
+    lpf_103_b13,
+    lpf_104_b28,
+    lpf_105_b30,
+    lpf_106_b7,
+    lpf_107_b17,
     lpf_120_b29,
-    lpf_121_b30,
+    lpf_121_b10,
     lpf_122_b7,
     lpf_123_b20,
-    lpf_124_b26,
-    lpf_125_b7,
-    lpf_126_b1,
-    lpf_127_b14,
-    lpf_128_b0,
-    lpf_129_b8,
+    lpf_124_b3,
+    lpf_125_b0,
+    lpf_126_b18,
+    lpf_127_b17,
+    lpf_128_b21,
+    lpf_129_b18,
     lpf_130_b12,
     lpf_131_b12,
     lpf_144_b15,
@@ -1604,122 +1604,122 @@ const lp_asm_flush_fn_t lp_flush_table_b[462] = {
     lpf_168_b14,
     lpf_169_b25,
     lpf_170_b25,
-    lpf_171_b17,
-    lpf_172_b11,
+    lpf_171_b18,
+    lpf_172_b2,
     lpf_173_b19,
-    lpf_174_b18,
-    lpf_175_b24,
+    lpf_174_b17,
+    lpf_175_b2,
     lpf_176_b25,
     lpf_177_b26,
     lpf_178_b5,
-    lpf_179_b1,
-    lpf_192_b16,
-    lpf_193_b29,
-    lpf_194_b10,
-    lpf_195_b13,
-    lpf_196_b2,
+    lpf_179_b11,
+    lpf_192_b14,
+    lpf_193_b28,
+    lpf_194_b1,
+    lpf_195_b15,
+    lpf_196_b11,
     lpf_197_b7,
-    lpf_198_b29,
-    lpf_199_b24,
-    lpf_200_b30,
-    lpf_201_b20,
-    lpf_202_b12,
-    lpf_203_b25,
-    lpf_276_b17,
-    lpf_277_b14,
-    lpf_278_b21,
-    lpf_279_b8,
-    lpf_280_b20,
-    lpf_281_b27,
-    lpf_282_b25,
-    lpf_283_b18,
-    lpf_284_b28,
-    lpf_285_b28,
-    lpf_286_b22,
-    lpf_287_b27,
-    lpf_288_b7,
-    lpf_289_b3,
-    lpf_290_b2,
-    lpf_291_b27,
+    lpf_198_b28,
+    lpf_199_b10,
+    lpf_200_b15,
+    lpf_201_b19,
+    lpf_202_b18,
+    lpf_203_b26,
+    lpf_276_b7,
+    lpf_277_b17,
+    lpf_278_b25,
+    lpf_279_b18,
+    lpf_280_b7,
+    lpf_281_b25,
+    lpf_282_b29,
+    lpf_283_b19,
+    lpf_284_b5,
+    lpf_285_b5,
+    lpf_286_b19,
+    lpf_287_b29,
+    lpf_288_b0,
+    lpf_289_b8,
+    lpf_290_b24,
+    lpf_291_b25,
     lpf_292_b24,
-    lpf_293_b27,
-    lpf_294_b1,
-    lpf_295_b17,
-    lpf_296_b14,
-    lpf_297_b19,
-    lpf_298_b13,
-    lpf_299_b15,
-    lpf_300_b29,
+    lpf_293_b26,
+    lpf_294_b9,
+    lpf_295_b7,
+    lpf_296_b17,
+    lpf_297_b20,
+    lpf_298_b14,
+    lpf_299_b12,
+    lpf_300_b28,
     lpf_301_b12,
-    lpf_302_b11,
-    lpf_303_b2,
-    lpf_304_b28,
-    lpf_305_b2,
-    lpf_306_b30,
-    lpf_307_b2,
+    lpf_302_b2,
+    lpf_303_b24,
+    lpf_304_b5,
+    lpf_305_b10,
+    lpf_306_b24,
+    lpf_307_b1,
     lpf_308_b4,
-    lpf_309_b18,
+    lpf_309_b17,
     lpf_310_b28,
     lpf_311_b21,
     lpf_312_b0,
-    lpf_313_b23,
-    lpf_314_b30,
+    lpf_313_b27,
+    lpf_314_b10,
     lpf_315_b21,
     lpf_316_b13,
     lpf_317_b20,
-    lpf_318_b24,
-    lpf_319_b1,
-    lpf_320_b11,
+    lpf_318_b9,
+    lpf_319_b12,
+    lpf_320_b2,
     lpf_321_b23,
     lpf_322_b25,
     lpf_323_b16,
-    lpf_324_b30,
+    lpf_324_b10,
     lpf_325_b22,
     lpf_326_b12,
-    lpf_327_b27,
-    lpf_328_b19,
-    lpf_329_b28,
-    lpf_330_b2,
+    lpf_327_b26,
+    lpf_328_b4,
+    lpf_329_b5,
+    lpf_330_b24,
     lpf_331_b22,
-    lpf_332_b21,
-    lpf_333_b5,
+    lpf_332_b26,
+    lpf_333_b1,
     lpf_334_b16,
-    lpf_335_b1,
+    lpf_335_b2,
     lpf_336_b29,
     lpf_337_b9,
     lpf_338_b4,
-    lpf_339_b18,
+    lpf_339_b19,
     lpf_340_b23,
     lpf_341_b16,
     lpf_342_b30,
-    lpf_343_b18,
+    lpf_343_b19,
     lpf_344_b27,
-    lpf_345_b15,
-    lpf_346_b22,
+    lpf_345_b18,
+    lpf_346_b19,
     lpf_347_b26,
     lpf_360_b25,
-    lpf_361_b18,
+    lpf_361_b17,
     lpf_362_b29,
-    lpf_363_b18,
+    lpf_363_b17,
     lpf_364_b8,
     lpf_365_b10,
-    lpf_366_b24,
-    lpf_367_b9,
-    lpf_368_b30,
+    lpf_366_b30,
+    lpf_367_b2,
+    lpf_368_b10,
     lpf_369_b27,
-    lpf_370_b24,
+    lpf_370_b2,
     lpf_371_b8,
-    lpf_384_b11,
+    lpf_384_b2,
     lpf_385_b27,
     lpf_386_b0,
-    lpf_387_b24,
-    lpf_388_b18,
+    lpf_387_b9,
+    lpf_388_b17,
     lpf_389_b8,
     lpf_390_b19,
-    lpf_391_b30,
+    lpf_391_b9,
     lpf_392_b8,
     lpf_393_b22,
-    lpf_394_b30,
+    lpf_394_b10,
     lpf_395_b20,
     lpf_408_b15,
     lpf_409_b29,
@@ -1727,84 +1727,84 @@ const lp_asm_flush_fn_t lp_flush_table_b[462] = {
     lpf_411_b13,
     lpf_412_b4,
     lpf_413_b11,
-    lpf_414_b24,
+    lpf_414_b2,
     lpf_415_b14,
     lpf_416_b20,
     lpf_417_b29,
     lpf_418_b21,
-    lpf_419_b2,
+    lpf_419_b11,
     lpf_432_b29,
     lpf_433_b19,
     lpf_434_b4,
     lpf_435_b8,
-    lpf_436_b17,
+    lpf_436_b18,
     lpf_437_b27,
     lpf_438_b20,
-    lpf_439_b9,
-    lpf_440_b2,
-    lpf_441_b9,
+    lpf_439_b24,
+    lpf_440_b24,
+    lpf_441_b30,
     lpf_442_b4,
-    lpf_443_b10,
-    lpf_456_b8,
-    lpf_457_b17,
+    lpf_443_b1,
+    lpf_456_b9,
+    lpf_457_b20,
     lpf_458_b28,
-    lpf_459_b23,
-    lpf_460_b3,
-    lpf_461_b2,
-    lpf_462_b18,
-    lpf_463_b16,
-    lpf_464_b5,
-    lpf_465_b30,
-    lpf_466_b10,
-    lpf_467_b26,
-    lpf_480_b7,
-    lpf_481_b14,
-    lpf_482_b21,
-    lpf_483_b14,
+    lpf_459_b20,
+    lpf_460_b18,
+    lpf_461_b10,
+    lpf_462_b19,
+    lpf_463_b11,
+    lpf_464_b13,
+    lpf_465_b8,
+    lpf_466_b14,
+    lpf_467_b25,
+    lpf_480_b0,
+    lpf_481_b17,
+    lpf_482_b25,
+    lpf_483_b17,
     lpf_484_b0,
-    lpf_485_b24,
+    lpf_485_b9,
     lpf_486_b23,
     lpf_487_b15,
     lpf_488_b21,
-    lpf_489_b17,
-    lpf_490_b9,
+    lpf_489_b18,
+    lpf_490_b30,
     lpf_491_b7,
     lpf_504_b15,
     lpf_505_b27,
     lpf_506_b11,
     lpf_507_b20,
     lpf_508_b11,
-    lpf_509_b10,
+    lpf_509_b30,
     lpf_510_b13,
     lpf_511_b28,
-    lpf_512_b7,
-    lpf_513_b18,
-    lpf_514_b10,
-    lpf_515_b24,
-    lpf_528_b9,
-    lpf_529_b19,
-    lpf_530_b17,
-    lpf_531_b9,
-    lpf_532_b16,
+    lpf_512_b0,
+    lpf_513_b17,
+    lpf_514_b1,
+    lpf_515_b9,
+    lpf_528_b11,
+    lpf_529_b4,
+    lpf_530_b7,
+    lpf_531_b10,
+    lpf_532_b13,
     lpf_533_b27,
-    lpf_534_b17,
-    lpf_535_b30,
+    lpf_534_b18,
+    lpf_535_b10,
     lpf_536_b14,
     lpf_537_b29,
-    lpf_538_b11,
-    lpf_539_b25,
+    lpf_538_b2,
+    lpf_539_b29,
     lpf_552_b26,
-    lpf_553_b26,
-    lpf_554_b8,
-    lpf_555_b9,
+    lpf_553_b3,
+    lpf_554_b14,
+    lpf_555_b24,
     lpf_556_b14,
     lpf_557_b8,
     lpf_558_b20,
     lpf_559_b12,
-    lpf_560_b18,
+    lpf_560_b17,
     lpf_561_b13,
-    lpf_562_b30,
-    lpf_563_b17,
+    lpf_562_b9,
+    lpf_563_b18,
     lpf_576_b22,
     lpf_577_b22,
     lpf_578_b8,
@@ -1815,44 +1815,44 @@ const lp_asm_flush_fn_t lp_flush_table_b[462] = {
     lpf_583_b23,
     lpf_584_b15,
     lpf_585_b11,
-    lpf_586_b25,
+    lpf_586_b29,
     lpf_587_b26,
     lpf_600_b19,
     lpf_601_b21,
-    lpf_602_b2,
-    lpf_603_b21,
-    lpf_604_b0,
-    lpf_605_b19,
-    lpf_606_b18,
-    lpf_607_b11,
-    lpf_608_b27,
-    lpf_609_b8,
-    lpf_610_b18,
-    lpf_611_b10,
-    lpf_624_b9,
-    lpf_625_b9,
-    lpf_626_b2,
+    lpf_602_b10,
+    lpf_603_b26,
+    lpf_604_b23,
+    lpf_605_b4,
+    lpf_606_b17,
+    lpf_607_b10,
+    lpf_608_b29,
+    lpf_609_b16,
+    lpf_610_b19,
+    lpf_611_b1,
+    lpf_624_b24,
+    lpf_625_b24,
+    lpf_626_b9,
     lpf_627_b8,
     lpf_628_b13,
     lpf_629_b25,
     lpf_630_b27,
-    lpf_631_b24,
-    lpf_632_b14,
+    lpf_631_b9,
+    lpf_632_b18,
     lpf_633_b29,
-    lpf_634_b10,
+    lpf_634_b30,
     lpf_635_b25,
-    lpf_648_b17,
+    lpf_648_b18,
     lpf_649_b4,
     lpf_650_b20,
-    lpf_651_b2,
-    lpf_652_b10,
+    lpf_651_b24,
+    lpf_652_b30,
     lpf_653_b14,
     lpf_654_b27,
     lpf_655_b29,
-    lpf_656_b25,
-    lpf_657_b4,
-    lpf_658_b4,
-    lpf_659_b10,
+    lpf_656_b3,
+    lpf_657_b21,
+    lpf_658_b23,
+    lpf_659_b2,
     lpf_672_b29,
     lpf_673_b4,
     lpf_674_b2,
@@ -1861,95 +1861,95 @@ const lp_asm_flush_fn_t lp_flush_table_b[462] = {
     lpf_677_b26,
     lpf_678_b21,
     lpf_679_b21,
-    lpf_680_b24,
+    lpf_680_b9,
     lpf_681_b16,
     lpf_682_b19,
     lpf_683_b15,
-    lpf_696_b10,
-    lpf_697_b20,
-    lpf_698_b13,
-    lpf_699_b14,
-    lpf_700_b27,
-    lpf_701_b28,
-    lpf_702_b5,
-    lpf_703_b7,
-    lpf_704_b25,
-    lpf_705_b25,
-    lpf_706_b18,
-    lpf_707_b24,
+    lpf_696_b1,
+    lpf_697_b23,
+    lpf_698_b10,
+    lpf_699_b9,
+    lpf_700_b3,
+    lpf_701_b5,
+    lpf_702_b11,
+    lpf_703_b4,
+    lpf_704_b29,
+    lpf_705_b29,
+    lpf_706_b4,
+    lpf_707_b12,
     lpf_720_b4,
-    lpf_721_b15,
-    lpf_722_b11,
-    lpf_723_b4,
-    lpf_724_b24,
-    lpf_725_b0,
+    lpf_721_b12,
+    lpf_722_b9,
+    lpf_723_b23,
+    lpf_724_b16,
+    lpf_725_b23,
     lpf_726_b28,
-    lpf_727_b0,
-    lpf_728_b3,
-    lpf_729_b4,
+    lpf_727_b23,
+    lpf_728_b13,
+    lpf_729_b21,
     lpf_730_b16,
-    lpf_731_b18,
-    lpf_744_b11,
-    lpf_745_b30,
-    lpf_746_b18,
+    lpf_731_b17,
+    lpf_744_b2,
+    lpf_745_b10,
+    lpf_746_b22,
     lpf_747_b24,
     lpf_748_b25,
-    lpf_749_b29,
-    lpf_750_b29,
-    lpf_751_b12,
-    lpf_752_b16,
-    lpf_753_b4,
-    lpf_754_b20,
+    lpf_749_b28,
+    lpf_750_b28,
+    lpf_751_b24,
+    lpf_752_b30,
+    lpf_753_b21,
+    lpf_754_b21,
     lpf_755_b20,
-    lpf_768_b16,
+    lpf_768_b13,
     lpf_769_b8,
-    lpf_770_b11,
-    lpf_771_b28,
-    lpf_772_b12,
-    lpf_773_b24,
+    lpf_770_b2,
+    lpf_771_b5,
+    lpf_772_b8,
+    lpf_773_b9,
     lpf_774_b17,
-    lpf_775_b28,
-    lpf_776_b3,
-    lpf_777_b21,
+    lpf_775_b5,
+    lpf_776_b8,
+    lpf_777_b27,
     lpf_778_b9,
-    lpf_779_b3,
+    lpf_779_b16,
     lpf_792_b7,
-    lpf_793_b18,
-    lpf_794_b30,
-    lpf_795_b16,
-    lpf_796_b30,
-    lpf_797_b9,
+    lpf_793_b17,
+    lpf_794_b10,
+    lpf_795_b12,
+    lpf_796_b11,
+    lpf_797_b24,
     lpf_798_b28,
     lpf_799_b14,
     lpf_800_b27,
     lpf_801_b22,
     lpf_802_b21,
     lpf_803_b29,
-    lpf_816_b2,
+    lpf_816_b9,
     lpf_817_b13,
     lpf_818_b30,
-    lpf_819_b19,
-    lpf_820_b12,
-    lpf_821_b30,
-    lpf_822_b13,
-    lpf_823_b5,
-    lpf_824_b3,
-    lpf_825_b26,
+    lpf_819_b22,
+    lpf_820_b16,
+    lpf_821_b24,
+    lpf_822_b14,
+    lpf_823_b1,
+    lpf_824_b13,
+    lpf_825_b29,
     lpf_826_b23,
     lpf_827_b7,
-    lpf_840_b23,
-    lpf_841_b10,
-    lpf_842_b0,
-    lpf_843_b23,
-    lpf_844_b5,
-    lpf_845_b30,
-    lpf_846_b3,
-    lpf_847_b11,
-    lpf_848_b29,
-    lpf_849_b16,
-    lpf_850_b25,
-    lpf_851_b1,
-    lpf_864_b10,
+    lpf_840_b21,
+    lpf_841_b16,
+    lpf_842_b23,
+    lpf_843_b27,
+    lpf_844_b1,
+    lpf_845_b10,
+    lpf_846_b15,
+    lpf_847_b30,
+    lpf_848_b28,
+    lpf_849_b18,
+    lpf_850_b29,
+    lpf_851_b11,
+    lpf_864_b30,
     lpf_865_b19,
     lpf_866_b7,
     lpf_867_b7,
@@ -1957,33 +1957,33 @@ const lp_asm_flush_fn_t lp_flush_table_b[462] = {
     lpf_869_b16,
     lpf_870_b28,
     lpf_871_b13,
-    lpf_872_b17,
-    lpf_873_b3,
-    lpf_874_b2,
-    lpf_875_b11,
+    lpf_872_b22,
+    lpf_873_b8,
+    lpf_874_b15,
+    lpf_875_b2,
     lpf_888_b14,
     lpf_889_b19,
     lpf_890_b4,
     lpf_891_b23,
     lpf_892_b7,
     lpf_893_b7,
-    lpf_894_b30,
-    lpf_895_b0,
+    lpf_894_b10,
+    lpf_895_b21,
     lpf_896_b15,
-    lpf_897_b5,
+    lpf_897_b30,
     lpf_898_b29,
     lpf_899_b20,
     lpf_912_b13,
-    lpf_913_b1,
-    lpf_914_b3,
-    lpf_915_b8,
-    lpf_916_b9,
-    lpf_917_b13,
-    lpf_918_b17,
-    lpf_919_b30,
-    lpf_920_b8,
-    lpf_921_b23,
-    lpf_922_b14,
+    lpf_913_b24,
+    lpf_914_b8,
+    lpf_915_b13,
+    lpf_916_b30,
+    lpf_917_b12,
+    lpf_918_b22,
+    lpf_919_b16,
+    lpf_920_b9,
+    lpf_921_b26,
+    lpf_922_b17,
     lpf_923_b21,
 };
 

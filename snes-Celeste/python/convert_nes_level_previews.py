@@ -11,7 +11,12 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 LEVEL_DIR = os.path.join(SCRIPT_DIR, "overrides", "nes", "levels")
 TITLE_DIR = os.path.join(SCRIPT_DIR, "overrides", "nes", "title")
-COLLAPSE_ASSET_PATH = os.path.join(SCRIPT_DIR, "overrides", "nes", "tiles", "bg", "collapse", "collapse.png")
+COLLAPSE_DIR = os.path.join(SCRIPT_DIR, "overrides", "nes", "tiles", "bg", "collapse")
+# The crumbling block of each art style: whole, cracked, falling apart.
+COLLAPSE_ASSET_PATHS = {
+    "A": os.path.join(COLLAPSE_DIR, "collapse_nes_style.png"),
+    "B": os.path.join(COLLAPSE_DIR, "collapse.png"),
+}
 TITLE_SYSTEM_PALETTE_PATH = os.path.join(TITLE_DIR, "NES system palette.png")
 OUTPUT_PATH = os.path.join(SCRIPT_DIR, "nes_level_preview_data.h")
 FLUSH_PATH = os.path.join(ROOT_DIR, "src", "port", "nes_level_preview_flush.c")
@@ -243,24 +248,24 @@ def best_asset_palette_group(asset_path, level_palette):
     return best_group
 
 
-def collapse_source_tiles(level_palette):
-    target_palette_group = best_collapse_palette_group(level_palette)
+def collapse_source_tiles(level_palette, variant):
+    target_palette_group = best_collapse_palette_group(level_palette, variant)
     origins = []
     for frame_x in (0, 16, 32):
         origins.extend((
             (frame_x, 0), (frame_x + 8, 0),
             (frame_x, 8), (frame_x + 8, 8),
         ))
-    return source_tiles_for_asset(COLLAPSE_ASSET_PATH, (48, 16), tuple(origins), target_palette_group, level_palette)
+    return source_tiles_for_asset(COLLAPSE_ASSET_PATHS[variant], (48, 16), tuple(origins), target_palette_group, level_palette)
 
 
-def best_collapse_palette_group(level_palette):
-    return best_asset_palette_group(COLLAPSE_ASSET_PATH, level_palette)
+def best_collapse_palette_group(level_palette, variant):
+    return best_asset_palette_group(COLLAPSE_ASSET_PATHS[variant], level_palette)
 
 
-def append_collapse_tiles(tile_dict, tile_list, level_palette):
+def append_collapse_tiles(tile_dict, tile_list, level_palette, variant):
     del tile_dict
-    tile_list.extend(collapse_source_tiles(level_palette))
+    tile_list.extend(collapse_source_tiles(level_palette, variant))
 
 
 def object_positions(level, object_id):
@@ -1815,8 +1820,8 @@ def process_level(level):
         frames = [convert_frame(frame, tile_dict, tile_list) for frame in raw_frames]
         broken_frame = convert_frame(broken_raw_frame, tile_dict, tile_list) if broken_raw_frame is not None else None
         level_palette = image_palette_rgb(img)
-        collapse_palette = best_collapse_palette_group(level_palette)
-        append_collapse_tiles(tile_dict, tile_list, level_palette)
+        collapse_palette = best_collapse_palette_group(level_palette, variant)
+        append_collapse_tiles(tile_dict, tile_list, level_palette, variant)
         if level == TITLE_RENDERER_LEVEL:
             attr0 = build_stable_title_attributes(raw_frames, 0)
             attr2 = build_stable_title_attributes(raw_frames, VIEWPORT_HEIGHT)

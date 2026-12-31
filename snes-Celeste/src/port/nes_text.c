@@ -256,6 +256,68 @@ NES_TEXT_CODE void nes_text_reset_banked(void) {
     g_nesTextPending = 0u;
 }
 
+// The credits before the title screen. A line is two tiles high and a letter one wide.
+#define SCREEN_COLUMNS 32u
+#define CREDIT_LENGTH 28u
+#define FIRST_LETTER ' '
+#define LETTERS_END 0x80u
+typedef struct {
+    uint8_t line;
+    uint8_t inSecondPalette; // at most one of the lines 2n and 2n + 1: they share their palettes
+    char text[CREDIT_LENGTH + 1u];
+} Credit;
+
+PORT_DATA_BANK0
+static const Credit s_credits[] = {
+    {4u, 1u, "original game by"},
+    {5u, 0u, "matt thorson"},
+    {6u, 0u, "noel berry"},
+    {8u, 1u, "nes graphics"},
+    {9u, 0u, "benjamin_why8"},
+    {10u, 0u, "reddit.com/u/benjamin_why8"}
+};
+
+// Draws all credits. The screen is off.
+NES_TEXT_CODE void nes_text_draw_credits_banked(void) {
+    for (uint8_t letter = FIRST_LETTER; letter < LETTERS_END; letter++) {
+        for (uint8_t half = 0u; half < 2u; half++) {
+            nes_text_build_monument_glyph_tile(letter, half);
+            nes_text_copy_to_ppu((uint16_t)(((letter - FIRST_LETTER) * 2u + half) << 4), s_nesTextChrBuf, sizeof(s_nesTextChrBuf));
+        }
+    }
+
+    PPU_ADDR = 0x20u;
+    PPU_ADDR = 0x00u;
+    for (uint16_t i = 0u; i < 0x400u; i++) {
+        PPU_DATA = 0u; // a space, or the first palette
+    }
+
+    for (uint8_t i = 0u; i < sizeof(s_credits) / sizeof(s_credits[0]); i++) {
+        const Credit *credit = &s_credits[i];
+        uint8_t length = 0u;
+        uint16_t addr;
+        while (credit->text[length] != '\0') {
+            length++;
+        }
+        addr = (uint16_t)(0x2000u + ((uint16_t)credit->line << 6) + ((SCREEN_COLUMNS - length) >> 1));
+        for (uint8_t half = 0u; half < 2u; half++) {
+            PPU_ADDR = (uint8_t)(addr >> 8);
+            PPU_ADDR = (uint8_t)addr;
+            for (uint8_t column = 0u; column < length; column++) {
+                PPU_DATA = (uint8_t)((uint8_t)(credit->text[column] - FIRST_LETTER) * 2u + half);
+            }
+            addr += SCREEN_COLUMNS;
+        }
+        if (credit->inSecondPalette) {
+            PPU_ADDR = 0x23u;
+            PPU_ADDR = (uint8_t)(0xC0u + ((credit->line >> 1) << 3));
+            for (uint8_t column = 0u; column < SCREEN_COLUMNS / 4u; column++) {
+                PPU_DATA = (credit->line & 1u) ? 0x50u : 0x05u;
+            }
+        }
+    }
+}
+
 // Loads the letters, and writes the ones on the screen again if the art style has changed.
 // The screen is off.
 NES_TEXT_CODE void nes_text_load_monument_banked(uint8_t variant) {

@@ -29,6 +29,7 @@ extern const uint8_t nesEffectHolds[];
 extern const uint8_t nesEffectData[];
 extern volatile uint8_t s_inputState;
 
+static void nes_show_credits(void);
 static void nes_title_begin(void);
 static void nes_title_set_mode(bool enabled);
 static void nes_gameplay_screen_begin(void);
@@ -166,6 +167,8 @@ void port_audioStopAll(void) {
 }
 
 void port_showTitleScreen(void) {
+    set_prg_bank(0);
+    nes_show_credits();
     nes_title_begin();
 }
 
@@ -289,11 +292,7 @@ static uint8_t s_nesTitleAnimFrame = 0;
 static uint8_t s_nesTitleFrameTimer = 0;
 static uint8_t s_nesTitlePrevRawInput = 0xFFu;
 static uint8_t s_nesTitlePaletteDirty = 0u;
-static uint8_t s_nesTitlePaletteStart = 0u;
-static uint8_t s_nesTitlePaletteCount = 0u;
-static uint8_t s_nesTitlePaletteBuf[4];
-static uint8_t s_nesTitleBasePalette0[4];
-static uint8_t s_nesTitleBaseTextColor = 0x31u;
+static uint8_t s_nesTitleColors[16]; // the title's own colours, without flashes and fades
 static uint8_t s_nesRendererRoom = 1;
 static uint8_t s_nesRendererAnimFrame = 0;
 static uint8_t s_nesRendererVisibleAnimFrame = 0;
@@ -359,6 +358,7 @@ void nes_text_clear_banked(void);
 void nes_text_prepare_banked(void);
 void nes_text_flush_banked(void);
 void nes_text_reset_banked(void);
+void nes_text_draw_credits_banked(void);
 void nes_text_load_monument_banked(uint8_t variant);
 void nes_text_preload_flag_sprite_banked(void);
 void nes_text_preload_monument_sprite_banked(void);
@@ -374,7 +374,7 @@ void nes_text_preload_monument_sprite_banked(void);
 #define NES_HAIR_OAM_BYTES (NES_HAIR_COUNT * 4u)
 #define OAM_PLAYER_END (NES_HAIR_OAM_START + NES_HAIR_OAM_BYTES)
 #define OAM_LAST_SLOT  252  // Last valid OAM byte offset (slot 63)
-#define NES_PLAYER_SPRITE_Y_BIAS (-33)
+#define NES_PLAYER_SPRITE_Y_BIAS 223 // the rooms scroll by 224 to 239
 #define NES_HAIR_PROPS 0x03u
 static uint8_t s_oamCursor = OAM_PLAYER_END;
 static int8_t  s_oamDirection = 4;  // +4 = forward, -4 = backward
@@ -444,18 +444,21 @@ void port_updatePlayerHair(struct sPlayerData *player) {
     for (uint8_t i = 0u; i < NES_HAIR_COUNT; i++) {
         uint8_t oam = (uint8_t)(NES_HAIR_OAM_START + (i << 2u));
         int16_t sx;
-        uint8_t sy;
+        int16_t sy;
         prev_x = s_nesHairX[i];
         prev_y = s_nesHairY[i];
         s_nesHairX[i] = (int16_t)(s_nesHairX[i] + ((last_x - s_nesHairX[i]) >> 1));
         s_nesHairY[i] = (int16_t)(s_nesHairY[i] + ((last_y - s_nesHairY[i]) >> 1));
 
         sx = (int16_t)((s_nesHairX[i] >> 7) - 4);
-        sy = (uint8_t)((int16_t)((s_nesHairY[i] >> 7) - (int16_t)scrollY + NES_PLAYER_SPRITE_Y_BIAS - 4));
-        if (sx < 0 || sx > 248 || sy > 231u) {
+        sy = (int16_t)((s_nesHairY[i] >> 7) - (int16_t)scrollY + NES_PLAYER_SPRITE_Y_BIAS - 4);
+        if (sx < 0) {
+            sx = 0; // as the player at the left edge
+        }
+        if (sx > 248 || sy < 0 || sy > 231) {
             OAM_BUF[oam + 0u] = 240u;
         } else {
-            OAM_BUF[oam + 0u] = sy;
+            OAM_BUF[oam + 0u] = (uint8_t)sy;
             OAM_BUF[oam + 1u] = (uint8_t)(NES_HAIR_TILE_BASE + i);
             OAM_BUF[oam + 2u] = NES_HAIR_PROPS;
             OAM_BUF[oam + 3u] = (uint8_t)sx;
@@ -491,67 +494,42 @@ static void nes_write_palette_color_direct(uint8_t index, uint8_t color) {
     PPU_DATA = color;
 }
 
-static void nes_title_queue_palette_range(uint8_t start, const uint8_t *data, uint8_t count) {
-    if (count > sizeof(s_nesTitlePaletteBuf)) {
-        count = sizeof(s_nesTitlePaletteBuf);
+static void nes_title_set_color(uint8_t index, uint8_t color) {
+    if (palette_ram[index] != color) {
+        palette_ram[index] = color;
+        s_nesTitlePaletteDirty = 1u;
     }
-    s_nesTitlePaletteStart = start;
-    s_nesTitlePaletteCount = count;
-    for (uint8_t i = 0u; i < count; i++) {
-        uint8_t color = data[i];
-        s_nesTitlePaletteBuf[i] = color;
-        palette_ram[start + i] = color;
-    }
-    s_nesTitlePaletteDirty = (count != 0u) ? 1u : 0u;
-}
-
-static void nes_title_queue_palette_color(uint8_t index, uint8_t color) {
-    if (palette_ram[index] == color && !s_nesTitlePaletteDirty) {
-        return;
-    }
-    nes_title_queue_palette_range(index, &color, 1u);
 }
 
 static void nes_title_flush_palette_update(void) {
-    if (!s_nesTitlePaletteDirty) {
-        return;
+    if (s_nesTitlePaletteDirty) {
+        nes_write_palette_range_direct(0u, palette_ram, sizeof(s_nesTitleColors));
+        s_nesTitlePaletteDirty = 0u;
     }
-    nes_write_palette_range_direct(s_nesTitlePaletteStart,
-                                   s_nesTitlePaletteBuf,
-                                   s_nesTitlePaletteCount);
-    s_nesTitlePaletteDirty = 0u;
 }
 
 static void nes_title_capture_base_palette(void) {
-    for (uint8_t i = 0u; i < 4u; i++) {
-        s_nesTitleBasePalette0[i] = palette_ram[i];
-    }
-    s_nesTitleBaseTextColor = palette_ram[14u];
+    memcpy(s_nesTitleColors, palette_ram, sizeof(s_nesTitleColors));
 }
 
+// The mountain, the logo and "press start" use the first three palettes.
+#define TITLE_FLASH_COLORS 12u
+
 void port_applyTitleFlash(int8_t flash) {
-    uint8_t flash_pal[3];
+    uint8_t color = 0u;
     if (!s_nesTitleMode) {
         return;
     }
     if (flash > 10) {
-        flash_pal[0] = 0x20u;
-        flash_pal[1] = 0x20u;
-        flash_pal[2] = 0x20u;
+        color = 0x20u;
     } else if (flash > 5) {
-        flash_pal[0] = 0x14u;
-        flash_pal[1] = 0x14u;
-        flash_pal[2] = 0x14u;
+        color = 0x14u;
     } else if (flash > 0) {
-        flash_pal[0] = 0x12u;
-        flash_pal[1] = 0x12u;
-        flash_pal[2] = 0x12u;
-    } else {
-        flash_pal[0] = s_nesTitleBasePalette0[1];
-        flash_pal[1] = s_nesTitleBasePalette0[2];
-        flash_pal[2] = s_nesTitleBasePalette0[3];
+        color = 0x12u;
     }
-    nes_title_queue_palette_range(1u, flash_pal, sizeof(flash_pal));
+    for (uint8_t i = 1u; i < TITLE_FLASH_COLORS; i++) {
+        nes_title_set_color(i, (color != 0u) ? color : s_nesTitleColors[i]);
+    }
 }
 
 // Fixed level dimensions (all levels are 16x16 = 256 tiles)
@@ -953,9 +931,9 @@ static void nes_title_queue_text_fade(uint8_t anim_frame) {
     }
     color = title_text_fade[anim_frame];
     if (color == TITLE_TEXT_FADE_BASE) {
-        color = s_nesTitleBaseTextColor;
+        color = s_nesTitleColors[14u];
     }
-    nes_title_queue_palette_color(14u, color);
+    nes_title_set_color(14u, color);
 }
 
 static void nes_renderer_apply_deltas_full(uint8_t rendererLevel, uint8_t variant, uint8_t frameCount) {
@@ -1640,6 +1618,30 @@ static void nes_gameplay_screen_begin(void) {
     s_nesTitleMode = false;
 }
 
+// Shows the credits for five seconds, or until a button is pressed.
+#define CREDITS_FRAMES 300u
+__attribute__((noinline, section(".prg_rom_0")))
+static void nes_show_credits(void) {
+    uint16_t framesLeft = CREDITS_FRAMES;
+    uint8_t held;
+    ppu_off();
+    nes_nmi_off_direct();
+    nes_text_draw_credits_banked();
+    palette_ram[3] = 0x30u; // the names
+    palette_ram[7] = 0x21u; // the lines around them
+    PPUCTRL_VAR = 0x80u;
+    nes_show_screen(0u);
+    do {
+        nes_waitFrame();
+        held = nes_poll_input_mapped();
+        if (held != 0u) {
+            framesLeft = 0u; // goes on when the button is let go, so that it does not start the game
+        } else if (framesLeft != 0u) {
+            framesLeft--;
+        }
+    } while (framesLeft != 0u || held != 0u);
+}
+
 static void nes_title_begin(void) {
     ppu_off();
     nes_nmi_off_direct();
@@ -2013,13 +2015,17 @@ static const uint8_t s_nesFruitTiles[][4] = {
 };
 
 __attribute__((noinline, section(".prg_rom_4")))
-static void nes_draw_fruit_part(uint8_t oam, uint8_t part, uint8_t x, uint8_t y, uint8_t props) {
+static void nes_draw_fruit_part(uint8_t oam, uint8_t part, int16_t x, int16_t y, uint8_t props) {
     uint8_t mirror = (props & 0x40u) ? 1u : 0u;
     for (uint8_t i = 0u; i < 4u; i++) {
-        OAM_BUF[oam++] = (uint8_t)(y + ((i & 2u) << 2));
+        int16_t tileX = (int16_t)(x + ((i & 1u) << 3));
+        int16_t tileY = (int16_t)(y + ((i & 2u) << 2));
+        // A tile outside the screen would come back in at the other side.
+        bool visible = tileX >= 0 && tileX < 256 && tileY >= 0 && tileY < 240;
+        OAM_BUF[oam++] = visible ? (uint8_t)tileY : 240u;
         OAM_BUF[oam++] = s_nesFruitTiles[part][i ^ mirror];
         OAM_BUF[oam++] = props;
-        OAM_BUF[oam++] = (uint8_t)(x + ((i & 1u) << 3));
+        OAM_BUF[oam++] = (uint8_t)tileX;
     }
 }
 
@@ -2033,8 +2039,8 @@ static void nes_drawRuntimeStrawberryOam(void) {
     OBJ_DATA *fruit = s_nesDrawFruit;
     uint8_t part = FRUIT_PART_BERRY;
     uint8_t props = 0u;
-    uint8_t x;
-    uint8_t y;
+    int16_t x;
+    int16_t y;
     OAM_BUF[NES_STRAWBERRY_OAM_START + 0] = 240u;
     OAM_BUF[NES_STRAWBERRY_OAM_START + 4] = 240u;
     OAM_BUF[NES_STRAWBERRY_OAM_START + 8] = 240u;
@@ -2043,27 +2049,24 @@ static void nes_drawRuntimeStrawberryOam(void) {
         return;
     }
 
-    x = (uint8_t)(fruit->pos.x << 1);
-    y = (uint8_t)((uint8_t)(fruit->pos.y << 1) - s_nesRendererScrollCurrent - 32u);
+    x = (int16_t)(fruit->pos.x << 1);
+    y = (int16_t)((fruit->pos.y << 1) - s_nesRendererScrollCurrent + 224);
     if (fruit->eType == OBJ_FLYING_BERRY) {
         part = fruit->data.flyingBerry.isCollected ? FRUIT_PART_SCORE : FRUIT_PART_FLYING_BERRY;
-        y = (uint8_t)(y + ((int8_t)fruit->data.flyingBerry.remY >> 1)); // in quarters of a PICO-8 pixel
+        y += (int8_t)fruit->data.flyingBerry.remY >> 1; // in quarters of a PICO-8 pixel
     } else if (fruit->data.strawberry.isCollected) {
         part = FRUIT_PART_SCORE;
-    }
-    if (y > 231u) {
-        return;
     }
     if (part == FRUIT_PART_SCORE) {
         props = 2u;
     }
     nes_draw_fruit_part(NES_STRAWBERRY_OAM_START, part, x, y, props);
 
-    if (part == FRUIT_PART_FLYING_BERRY && y >= WING_OFFSET_Y) {
+    if (part == FRUIT_PART_FLYING_BERRY) {
         part = (uint8_t)(fruit->oamTile - FLYING_BERRY_WING_UP);
         y -= WING_OFFSET_Y;
-        nes_draw_fruit_part(NES_FLYING_BERRY_WING_LEFT_OAM_START, part, (uint8_t)(x - WING_OFFSET_X), y, 0x42u);
-        nes_draw_fruit_part(NES_FLYING_BERRY_WING_RIGHT_OAM_START, part, (uint8_t)(x + WING_OFFSET_X), y, 2u);
+        nes_draw_fruit_part(NES_FLYING_BERRY_WING_LEFT_OAM_START, part, x - WING_OFFSET_X, y, 0x42u);
+        nes_draw_fruit_part(NES_FLYING_BERRY_WING_RIGHT_OAM_START, part, x + WING_OFFSET_X, y, 2u);
     }
 }
 
@@ -2323,6 +2326,12 @@ static void nes_drawRuntimeAuxOam(void) {
     nes_drawSprings();
 }
 
+// Where a row of tiles goes on the screen: one outside it is hidden, and does not come back
+// in at the other side.
+static uint8_t nes_sprite_row_y(int16_t y) {
+    return (y < 0 || y >= 240) ? 240u : (uint8_t)y;
+}
+
 void port_updatePlayerSprite(const struct sPlayerData *playerObj) {
     nes_findDrawnObjects();
     set_prg_bank(30);
@@ -2339,14 +2348,11 @@ void port_updatePlayerSprite(const struct sPlayerData *playerObj) {
     }
 
     const struct sOBJ_DATA *playerData = &playerObj->objData;
-    uint8_t baseX = (uint8_t)(playerData->pos.x << 1);
-    int16_t renderY = playerData->pos.y;
-    uint8_t scrollY = s_nesRendererActive ? s_nesRendererScrollCurrent : s_scrollY;
-    uint8_t oamY = (uint8_t)((int16_t)(renderY << 1) - (int16_t)scrollY + NES_PLAYER_SPRITE_Y_BIAS);
-    if (oamY > 231u) {
-        memset(OAM_BUF, 240, OAM_PLAYER_END);
-        return;
-    }
+    // The player can be a pixel outside the left edge, where the NES cannot draw a sprite.
+    uint8_t baseX = (playerData->pos.x < 0) ? 0u : (uint8_t)(playerData->pos.x << 1);
+    int16_t y = (int16_t)((playerData->pos.y << 1) - s_nesRendererScrollCurrent + NES_PLAYER_SPRITE_Y_BIAS);
+    uint8_t topY = nes_sprite_row_y(y);
+    uint8_t bottomY = nes_sprite_row_y((int16_t)(y + 8));
     const unsigned char *sd = get_object_sprite_data(playerData->oamTile);
     if (sd == NULL) {
         set_prg_bank(0);
@@ -2358,10 +2364,10 @@ void port_updatePlayerSprite(const struct sPlayerData *playerObj) {
     bool flipH = (props & 0x40u) != 0u;
     uint8_t t0 = flipH ? sd[2] : sd[1], t1 = flipH ? sd[1] : sd[2];
     uint8_t t2 = flipH ? sd[4] : sd[3], t3 = flipH ? sd[3] : sd[4];
-    OAM_BUF[0]=oamY;    OAM_BUF[1]=t0; OAM_BUF[2]=props;  OAM_BUF[3]=baseX;
-    OAM_BUF[4]=oamY;    OAM_BUF[5]=t1; OAM_BUF[6]=props;  OAM_BUF[7]=baseX+8;
-    OAM_BUF[8]=oamY+8;  OAM_BUF[9]=t2; OAM_BUF[10]=props; OAM_BUF[11]=baseX;
-    OAM_BUF[12]=oamY+8; OAM_BUF[13]=t3;OAM_BUF[14]=props; OAM_BUF[15]=baseX+8;
+    OAM_BUF[0]=topY;    OAM_BUF[1]=t0; OAM_BUF[2]=props;  OAM_BUF[3]=baseX;
+    OAM_BUF[4]=topY;    OAM_BUF[5]=t1; OAM_BUF[6]=props;  OAM_BUF[7]=baseX+8;
+    OAM_BUF[8]=bottomY; OAM_BUF[9]=t2; OAM_BUF[10]=props; OAM_BUF[11]=baseX;
+    OAM_BUF[12]=bottomY;OAM_BUF[13]=t3;OAM_BUF[14]=props; OAM_BUF[15]=baseX+8;
     set_prg_bank(0);
 }
 

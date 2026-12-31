@@ -96,7 +96,7 @@ void nes_updateFlyingBerryObjectBanked(void) {
         berry->data.flyingBerry.isCollected = true;
         berry->data.flyingBerry.frameCount = 0u;
         berry->pos.x -= 4;
-        berry->pos.y = (int16_t)thisY - 4;
+        berry->pos.y += ((int8_t)berry->data.flyingBerry.remY >> 2) - 4;
         berry->data.flyingBerry.remY = 0;
         berry->flags |= OBJ_FLAG_DIRTY;
         return;
@@ -116,7 +116,7 @@ void nes_updateFlyingBerryObjectBanked(void) {
         step = berry->data.flyingBerry.frameCount;
         berry->oamTile = FLYING_BERRY_WING_UP + (step >> 2);
         berry->data.flyingBerry.frameCount = (step >= 11u) ? 0u : (uint8_t)(step + 1u);
-        if (berry->pos.y < 0) { // off the top of the screen
+        if (berry->pos.y < -8) { // off the top of the screen
             berry->eType = OBJ_UNUSED;
         }
         if (berry->data.flyingBerry.sfxDelay != 0u) {
